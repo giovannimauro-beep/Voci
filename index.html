@@ -1,67 +1,2882 @@
 <!DOCTYPE html>
 <html lang="de">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Willkommen</title>
-<style>
-body {
-font-family: Arial, sans-serif;
-max-width: 600px;
-margin: 50px auto;
-padding: 20px;
-text-align: center;
-background-color: #f4f4f9;
-color: #333;
-}
-h1 {
-color: #2c3e50;
-}
-ul {
-list-style-type: none;
-padding: 0;
-margin-top: 30px;
-}
-li {
-margin: 15px 0;
-}
-a {
-display: inline-block;
-padding: 12px 24px;
-background-color: #007bff;
-color: white;
-text-decoration: none;
-border-radius: 5px;
-font-weight: bold;
-transition: background-color 0.2s;
-}
-a:hover {
-background-color: #0056b3;
-}
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Kinder Spielesammlung — Raccolta Giochi Bambini</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=Pacifico&family=Comic+Neue:wght@700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* Globales Basis-Styling der Spielesammlung */
+    :root {
+      --font-display: 'Fredoka', 'Comic Neue', cursive, sans-serif;
+      --font-body: 'Nunito', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      font-family: var(--font-body);
+      background: linear-gradient(135deg, #fffbeb 0%, #e0f2fe 50%, #fce7f3 100%);
+      color: #1e293b;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: var(--font-display);
+    }
+
+    /* Sanfte Schwebanimation für Kacheln */
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .app-card {
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+    }
+
+    .app-card:hover {
+      transform: translateY(-6px) scale(1.015);
+      box-shadow: 0 16px 30px -10px rgba(15, 23, 42, 0.18);
+    }
+
+    .app-card:active {
+      transform: scale(0.98);
+    }
+
+    /* Memory 3D-Karten mit sauberer Ebenentrennung (backface-visibility) */
+    .memory-scene {
+      perspective: 900px;
+    }
+
+    .memory-card-inner {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+      transition: transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .memory-card.is-flipped .memory-card-inner,
+    .memory-card.is-matched .memory-card-inner {
+      transform: rotateY(180deg);
+    }
+
+    .memory-face {
+      position: absolute;
+      inset: 0;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      border-radius: 1rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .memory-face-front {
+      transform: rotateY(180deg);
+    }
+
+    /* Kapselung für App 5: Die Maus-Uhr */
+    #app-mouse-clock {
+      --clock-bg: #fffdf5;
+      --clock-accent: #f59e0b;
+      --clock-ink: #1e293b;
+      --clock-font: 'Fredoka', sans-serif;
+    }
+
+    #app-mouse-clock .clock-dial-wrap {
+      position: relative;
+      width: min(340px, 76vw);
+      height: min(340px, 76vw);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #app-mouse-clock .clock-shape-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      transition: all 0.35s ease;
+      filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.14));
+    }
+
+    #app-mouse-clock .clock-hand {
+      position: absolute;
+      bottom: 50%;
+      left: 50%;
+      transform-origin: 50% 100%;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+
+    /* Kapselung für App 6: Tippen-App (aus Tippen.html) */
+    #app-typing {
+      position: relative;
+      width: 100%;
+      min-height: calc(100vh - 130px);
+      border-radius: 1.5rem;
+      overflow: hidden;
+      background-color: #000000;
+      color: #ffffff;
+      user-select: none;
+      -webkit-user-select: none;
+      transition: background-color 0.3s, color 0.3s;
+    }
+
+    #app-typing .typing-hidden-input {
+      position: absolute;
+      top: -1000px;
+      left: -1000px;
+      opacity: 0;
+    }
+
+    #app-typing .typing-toolbar-btn {
+      width: 44px;
+      height: 44px;
+      font-size: 20px;
+      background: rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 10px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    #app-typing .typing-toolbar-btn:hover {
+      background: rgba(255, 255, 255, 0.32);
+      transform: scale(1.05);
+    }
+
+    #app-typing .typing-menu-btn::after {
+      content: '';
+      position: absolute;
+      top: -3px;
+      left: -3px;
+      right: -3px;
+      bottom: -3px;
+      border: 3px solid transparent;
+      border-radius: 13px;
+      pointer-events: none;
+    }
+
+    #app-typing .typing-menu-btn.timer-active::after {
+      border-color: rgba(250, 204, 21, 0.95);
+      animation: typingCountdownRing linear forwards;
+    }
+
+    @keyframes typingCountdownRing {
+      from { clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%, 0 0); }
+      to { clip-path: polygon(50% 50%, 50% 0, 50% 0, 50% 0, 50% 0); }
+    }
+
+    #app-typing .typing-display-area {
+      position: relative;
+      width: 100%;
+      height: calc(100vh - 205px);
+      min-height: 320px;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      word-break: break-word;
+      white-space: pre-wrap;
+      overflow: hidden;
+    }
+
+    #app-typing .typing-display-text {
+      width: 100%;
+      line-height: 1.12;
+      transition: opacity 1.5s ease-in-out;
+    }
+
+    #app-typing .typing-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.65);
+      z-index: 120;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    #app-typing .typing-modal.open {
+      display: flex;
+    }
+
+    #app-typing .typing-modal-card {
+      background: #f8fafc;
+      color: #0f172a;
+      width: 100%;
+      max-width: 980px;
+      height: 82vh;
+      max-height: 600px;
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.35);
+    }
+
+    #app-typing .typing-grid {
+      display: none;
+      grid-template-columns: repeat(auto-fill, minmax(115px, 1fr));
+      gap: 10px;
+      height: 100%;
+      width: 100%;
+      overflow-y: auto;
+      padding-top: 8px;
+    }
+
+    #app-typing .typing-grid.active {
+      display: grid;
+    }
+
+    #app-typing .typing-grid-item {
+      border-radius: 10px;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      min-height: 68px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      cursor: pointer;
+      padding: 6px;
+      font-size: 15px;
+      word-break: break-word;
+      white-space: pre-wrap;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.06);
+      transition: transform 0.15s ease;
+    }
+
+    #app-typing .typing-grid-item:hover {
+      transform: scale(1.03);
+    }
+  </style>
 </head>
-<body>
+<body class="min-h-screen flex flex-col">
 
-<h1>Willkommen</h1>
-<p>Bitte wähle eine der folgenden Seiten aus:</p>
+  <!-- OBERES GLOBALE BANNER -->
+  <header id="global-header" class="sticky top-0 z-50 bg-white/90 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <!-- Linke Seite: Obermenü-Button oder Titel -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <button id="btn-home-menu" onclick="navigateToHome()" class="hidden items-center gap-1.5 px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-500 active:scale-95 text-slate-900 font-bold text-sm sm:text-base shadow transition">
+          <span>🏠</span>
+          <span id="label-home-btn">Obermenü</span>
+        </button>
 
-<ul>
-<li>
-<a href="Voci17.html">Voci</a>
-</li>
-<li>
-<a href="Die%20Maus-Uhr.html">Die Maus-Uhr</a>
-</li>
-<li>
-<a href="zaehler_uhr_v3.html">Zähler & Uhr</a>
-</li>
-  <li>
-<a href="Tippen.html">Tippen</a>
-</li>
- <li>
-<a href="IQ-Test.html">IQ-Test</a>
-</li>
-</ul>
+        <div onclick="navigateToHome()" class="flex items-center gap-2.5 cursor-pointer select-none">
+          <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-400 via-indigo-500 to-pink-500 flex items-center justify-center text-white text-xl shadow-md">
+            🌈
+          </div>
+          <div>
+            <div id="global-site-title" class="font-display font-bold text-lg sm:text-xl leading-tight text-slate-800">
+              Kinder Spielesammlung
+            </div>
+            <div id="global-site-subtitle" class="text-xs text-slate-500 font-semibold hidden sm:block">
+              6 Lern- & Spielwelten für neugierige Kinder
+            </div>
+          </div>
+        </div>
+      </div>
 
+      <!-- Rechte Seite: Sprache, Ton, Vollbild -->
+      <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+        <!-- Sprachumschaltung DE / IT -->
+        <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="group" aria-label="Language switcher">
+          <button id="lang-btn-de" onclick="setLanguage('de')" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1 bg-white text-slate-900 shadow-sm">
+            <span>🇩🇪</span>
+            <span>DE</span>
+          </button>
+          <button id="lang-btn-it" onclick="setLanguage('it')" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1 text-slate-600 hover:text-slate-900">
+            <span>🇮🇹</span>
+            <span>IT</span>
+          </button>
+        </div>
+
+        <!-- Globaler Ton-Schalter -->
+        <button id="global-sound-btn" onclick="toggleGlobalMute()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 font-bold text-xs sm:text-sm transition flex items-center gap-1.5 active:scale-95">
+          <span id="global-sound-icon">🔊</span>
+          <span id="global-sound-text">Ton an</span>
+        </button>
+
+        <!-- Globaler Vollbild-Button -->
+        <button id="global-fullscreen-btn" onclick="toggleFullscreen()" class="px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 font-bold text-xs sm:text-sm transition flex items-center gap-1.5 active:scale-95">
+          <span>⛶</span>
+          <span id="global-fullscreen-text">Vollbild</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- HAUPTINHALT -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+
+    <!-- ==================== HAUPTMENÜ ==================== -->
+    <section id="view-home" class="space-y-6">
+      <!-- Willkommensbanner mit Sprachauswahl -->
+      <div class="rounded-3xl bg-white/85 backdrop-blur border border-white shadow-lg p-5 sm:p-7 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
+        <div class="space-y-1.5">
+          <span id="home-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs sm:text-sm font-extrabold">
+            ✨ Spielen, Entdecken & Lernen
+          </span>
+          <h1 id="home-heading" class="font-display text-2xl sm:text-4xl font-bold text-slate-800">
+            Was möchtest du heute spielen?
+          </h1>
+          <p id="home-description" class="text-slate-600 text-sm sm:text-base max-w-2xl">
+            Wähle eines der 6 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton und Vollbildmodus.
+          </p>
+        </div>
+
+        <!-- Sprachumschaltung direkt im Hauptmenü -->
+        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-stretch gap-2 w-full sm:w-auto lg:w-60">
+          <span id="home-lang-label" class="text-xs font-extrabold uppercase tracking-wider text-slate-500 text-center">
+            Sprache / Lingua
+          </span>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="home-lang-de" onclick="setLanguage('de')" class="py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-sky-500 bg-sky-500 text-white shadow transition flex items-center justify-center gap-1.5">
+              <span>🇩🇪</span>
+              <span>Deutsch</span>
+            </button>
+            <button id="home-lang-it" onclick="setLanguage('it')" class="py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-slate-200 bg-white text-slate-700 hover:border-sky-300 transition flex items-center justify-center gap-1.5">
+              <span>🇮🇹</span>
+              <span>Italiano</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Raster mit 6 großen App-Kacheln -->
+      <div id="apps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        <!-- App 1 -->
+        <button onclick="openApp('pony')" class="app-card text-left rounded-3xl bg-gradient-to-br from-amber-50 to-orange-100 border-2 border-amber-200/80 p-6 flex flex-col justify-between gap-4 shadow-md">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-16 h-16 rounded-2xl bg-amber-400/30 border border-amber-300 flex items-center justify-center text-4xl shadow-inner">
+              🐴
+            </div>
+            <span id="age-pony" class="px-3 py-1 rounded-full bg-amber-500 text-white text-xs font-extrabold">
+              ab 5 Jahren
+            </span>
+          </div>
+          <div>
+            <h2 id="title-pony" class="font-display text-2xl font-bold text-slate-800 mb-1">Pony-Abenteuer</h2>
+            <p id="desc-pony" class="text-slate-600 text-sm leading-relaxed">
+              Springe mit Doppelsprung über Hindernisse, wähle die Fellfarbe, streichle dein Pony und sammle Sterne, Äpfel und Schleifen!
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-amber-200/70 text-amber-900 font-bold text-sm">
+            <span id="start-pony">Spielen starten →</span>
+            <span>⭐ 🍎 🎀</span>
+          </div>
+        </button>
+
+        <!-- App 2 -->
+        <button onclick="openApp('memory')" class="app-card text-left rounded-3xl bg-gradient-to-br from-sky-50 to-indigo-100 border-2 border-sky-200/80 p-6 flex flex-col justify-between gap-4 shadow-md">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-16 h-16 rounded-2xl bg-sky-400/30 border border-sky-300 flex items-center justify-center text-4xl shadow-inner">
+              🚜
+            </div>
+            <span id="age-memory" class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-extrabold">
+              ab 6 Jahren
+            </span>
+          </div>
+          <div>
+            <h2 id="title-memory" class="font-display text-2xl font-bold text-slate-800 mb-1">Tier- & Welt-Memory</h2>
+            <p id="desc-memory" class="text-slate-600 text-sm leading-relaxed">
+              Finde Paare mit 8, 12, 16 oder 20 Karten in 4 Themenwelten, allein oder zu zweit, mit klaren Wörtern auf Deutsch und Italienisch.
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-sky-200/70 text-indigo-900 font-bold text-sm">
+            <span id="start-memory">Spielen starten →</span>
+            <span>🐾 🌍 🚜</span>
+          </div>
+        </button>
+
+        <!-- App 3 -->
+        <button onclick="openApp('coloring')" class="app-card text-left rounded-3xl bg-gradient-to-br from-pink-50 to-rose-100 border-2 border-pink-200/80 p-6 flex flex-col justify-between gap-4 shadow-md">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-16 h-16 rounded-2xl bg-pink-400/30 border border-pink-300 flex items-center justify-center text-4xl shadow-inner">
+              🎨
+            </div>
+            <span id="age-coloring" class="px-3 py-1 rounded-full bg-pink-600 text-white text-xs font-extrabold">
+              ab 4 Jahren
+            </span>
+          </div>
+          <div>
+            <h2 id="title-coloring" class="font-display text-2xl font-bold text-slate-800 mb-1">Zauber-Malbuch</h2>
+            <p id="desc-coloring" class="text-slate-600 text-sm leading-relaxed">
+              Male Pferd, Einhorn, Bagger, Schmetterling, Schloss, Rakete oder ein leeres Blatt mit Pinsel, Fülleimer, Glitzer und Feuerwerk aus!
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-pink-200/70 text-pink-900 font-bold text-sm">
+            <span id="start-coloring">Spielen starten →</span>
+            <span>🦄 ✨ 🚀</span>
+          </div>
+        </button>
+
+        <!-- App 4 -->
+        <button onclick="openApp('math')" class="app-card text-left rounded-3xl bg-gradient-to-br from-emerald-50 to-teal-100 border-2 border-emerald-200/80 p-6 flex flex-col justify-between gap-4 shadow-md">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-16 h-16 rounded-2xl bg-emerald-400/30 border border-emerald-300 flex items-center justify-center text-4xl shadow-inner">
+              🔢
+            </div>
+            <span id="age-math" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold">
+              5–9 Jahre
+            </span>
+          </div>
+          <div>
+            <h2 id="title-math" class="font-display text-2xl font-bold text-slate-800 mb-1">Zählen & Rechnen</h2>
+            <p id="desc-math" class="text-slate-600 text-sm leading-relaxed">
+              Übe Zählen, Plus und Minus bis 5, 10 oder 20 mit Zählpunkten, Zählhilfe und buntem Konfetti-Feuerwerk bei jeder richtigen Antwort.
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-emerald-200/70 text-emerald-900 font-bold text-sm">
+            <span id="start-math">Spielen starten →</span>
+            <span>➕ ➖ 🎉</span>
+          </div>
+        </button>
+
+        <!-- App 5 -->
+        <button onclick="openApp('clock')" class="app-card text-left rounded-3xl bg-gradient-to-br from-violet-50 to-purple-100 border-2 border-violet-200/80 p-6 flex flex-col justify-between gap-4 shadow-md">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-16 h-16 rounded-2xl bg-violet-400/30 border border-violet-300 flex items-center justify-center text-4xl shadow-inner">
+              🐭
+            </div>
+            <span id="age-clock" class="px-3 py-1 rounded-full bg-violet-600 text-white text-xs font-extrabold">
+              ab 4 Jahren
+            </span>
+          </div>
+          <div>
+            <h2 id="title-clock" class="font-display text-2xl font-bold text-slate-800 mb-1">Die Maus-Uhr</h2>
+            <p id="desc-clock" class="text-slate-600 text-sm leading-relaxed">
+              Gestalte deine eigene Uhr mit Herz, Kreis, Quadrat oder Blume, Farben, Schriften, Mäusegesicht, eigenem Namen und Echtzeit-Zeigern.
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-violet-200/70 text-violet-900 font-bold text-sm">
+            <span id="start-clock">Spielen starten →</span>
+            <span>🕒 🌸 ⭐</span>
+          </div>
+        </button>
+
+        <!-- App 6 -->
+        <button onclick="openApp('typing')" class="app-card text-left rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-slate-700 p-6 flex flex-col justify-between gap-4 shadow-md text-white">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-16 h-16 rounded-2xl bg-yellow-400/20 border border-yellow-400/40 flex items-center justify-center text-4xl shadow-inner">
+              ⌨️
+            </div>
+            <span id="age-typing" class="px-3 py-1 rounded-full bg-amber-400 text-slate-900 text-xs font-extrabold">
+              ab 4 Jahren
+            </span>
+          </div>
+          <div>
+            <h2 id="title-typing" class="font-display text-2xl font-bold text-white mb-1">Tippen-App</h2>
+            <p id="desc-typing" class="text-slate-300 text-sm leading-relaxed">
+              Riesige Buchstaben und Wörter beim Tippen mit automatischer Größe, Verblass-Timer, 24 Designs, 24 Schriften und Tastentönen.
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-700 text-amber-300 font-bold text-sm">
+            <span id="start-typing">Spielen starten →</span>
+            <span>🔤 🎨 ⏱️</span>
+          </div>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== APP 1: PONY-ABENTEUER ==================== -->
+    <section id="app-pony" class="hidden space-y-4">
+      <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border border-amber-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl">🐴</span>
+          <div>
+            <h2 id="pony-title" class="font-display text-xl sm:text-2xl font-bold text-slate-800">Pony-Abenteuer</h2>
+            <p id="pony-hint" class="text-xs sm:text-sm text-slate-600">Leertaste, Pfeil hoch oder Klick/Tippen für Sprung & Doppelsprung!</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Fellfarben-Auswahl -->
+          <div class="flex items-center gap-1.5 bg-amber-50 px-2.5 py-1.5 rounded-2xl border border-amber-200">
+            <span id="pony-coat-label" class="text-xs font-bold text-amber-900 mr-1">Fell:</span>
+            <button onclick="setPonyCoat('brown')" id="coat-btn-brown" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-800 text-white shadow">Braun</button>
+            <button onclick="setPonyCoat('white')" id="coat-btn-white" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-white text-slate-800 border border-slate-300">Schimmel</button>
+            <button onclick="setPonyCoat('gold')" id="coat-btn-gold" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-400 text-slate-900">Goldfuchs</button>
+            <button onclick="setPonyCoat('unicorn')" id="coat-btn-unicorn" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-pink-400 text-white">Einhorn</button>
+          </div>
+
+          <!-- Streicheln-Button -->
+          <button onclick="petPony()" id="pony-pet-btn" class="px-3.5 py-2 rounded-2xl bg-pink-500 hover:bg-pink-600 active:scale-95 text-white font-bold text-sm shadow transition flex items-center gap-1.5">
+            <span>💖</span>
+            <span id="pony-pet-label">Streicheln</span>
+          </button>
+
+          <!-- Vollbild-Button in App 1 -->
+          <button onclick="toggleFullscreen()" class="px-3.5 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-sm border border-emerald-300 transition flex items-center gap-1.5">
+            <span>⛶</span>
+            <span class="app-fs-label">Vollbild</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Zählerleiste -->
+      <div class="grid grid-cols-3 gap-3">
+        <div class="bg-white/90 rounded-2xl p-3 border border-yellow-200 shadow-sm flex items-center justify-between">
+          <span class="font-bold text-slate-700 text-sm sm:text-base">⭐ <span id="pony-stat-stars">Sterne</span></span>
+          <span id="pony-stars-count" class="font-display text-xl sm:text-2xl font-bold text-amber-500">0</span>
+        </div>
+        <div class="bg-white/90 rounded-2xl p-3 border border-red-200 shadow-sm flex items-center justify-between">
+          <span class="font-bold text-slate-700 text-sm sm:text-base">🍎 <span id="pony-stat-apples">Äpfel</span></span>
+          <span id="pony-apples-count" class="font-display text-xl sm:text-2xl font-bold text-rose-500">0</span>
+        </div>
+        <div class="bg-white/90 rounded-2xl p-3 border border-pink-200 shadow-sm flex items-center justify-between">
+          <span class="font-bold text-slate-700 text-sm sm:text-base">🎀 <span id="pony-stat-ribbons">Schleifen</span></span>
+          <span id="pony-ribbons-count" class="font-display text-xl sm:text-2xl font-bold text-pink-500">0</span>
+        </div>
+      </div>
+
+      <!-- Canvas für Pony-Abenteuer -->
+      <div class="relative w-full rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-sky-200" style="height: min(62vh, 500px);">
+        <canvas id="pony-canvas" class="w-full h-full block cursor-pointer"></canvas>
+        <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-3">
+          <button onclick="triggerPonyJump()" id="pony-jump-btn" class="px-6 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-900 font-display font-bold text-base sm:text-lg shadow-lg border-2 border-white">
+            ⬆️ <span id="pony-jump-label">Springen</span>
+          </button>
+          <button onclick="resetPonyAdventure()" class="px-4 py-2.5 rounded-full bg-white/90 hover:bg-white text-slate-800 font-bold text-sm shadow border border-slate-200">
+            🔄 <span id="pony-restart-label">Neu</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== APP 2: TIER- & WELT-MEMORY ==================== -->
+    <section id="app-memory" class="hidden space-y-4">
+      <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border border-sky-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">🚜</span>
+            <div>
+              <h2 id="memory-title" class="font-display text-xl sm:text-2xl font-bold text-slate-800">Tier- & Welt-Memory</h2>
+              <p id="memory-subtitle" class="text-xs sm:text-sm text-slate-600">Finde passende Paare und lies die Wörter auf Deutsch und Italienisch.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="initMemoryGame()" class="px-3.5 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow transition">
+              🔄 <span id="memory-new-btn">Neu mischen</span>
+            </button>
+            <button onclick="toggleFullscreen()" class="px-3.5 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-sm border border-emerald-300 transition flex items-center gap-1.5">
+              <span>⛶</span>
+              <span class="app-fs-label">Vollbild</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Einstellungen: Kartenanzahl, Themenwelt, Spielerzahl -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
+          <!-- Kartenanzahl -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="memory-count-label" class="text-xs font-extrabold text-slate-500 mr-1">Karten:</span>
+            <button onclick="setMemoryCount(8)" data-mem-count="8" class="mem-count-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">8</button>
+            <button onclick="setMemoryCount(12)" data-mem-count="12" class="mem-count-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-indigo-600 text-white">12</button>
+            <button onclick="setMemoryCount(16)" data-mem-count="16" class="mem-count-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">16</button>
+            <button onclick="setMemoryCount(20)" data-mem-count="20" class="mem-count-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">20</button>
+          </div>
+
+          <!-- 4 Themenwelten -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="memory-world-label" class="text-xs font-extrabold text-slate-500 mr-1">Welt:</span>
+            <button onclick="setMemoryWorld('animals')" data-mem-world="animals" class="mem-world-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-sky-600 text-white" id="mem-world-animals">Tiere</button>
+            <button onclick="setMemoryWorld('world')" data-mem-world="world" class="mem-world-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="mem-world-world">Welt</button>
+            <button onclick="setMemoryWorld('machines')" data-mem-world="machines" class="mem-world-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="mem-world-machines">Baustelle</button>
+            <button onclick="setMemoryWorld('nature')" data-mem-world="nature" class="mem-world-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="mem-world-nature">Natur</button>
+          </div>
+
+          <!-- 1- oder 2-Spieler -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="memory-players-label" class="text-xs font-extrabold text-slate-500 mr-1">Spieler:</span>
+            <button onclick="setMemoryPlayers(1)" data-mem-players="1" class="mem-players-btn px-3 py-1 rounded-xl text-xs font-bold bg-emerald-600 text-white" id="mem-players-1">1 Spieler</button>
+            <button onclick="setMemoryPlayers(2)" data-mem-players="2" class="mem-players-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="mem-players-2">2 Spieler</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Punktestand & Status -->
+      <div id="memory-scoreboard" class="bg-white/90 rounded-2xl px-4 py-3 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
+        <div id="memory-turn-badge" class="font-bold text-indigo-700 text-sm sm:text-base">Zug: Spieler 1</div>
+        <div class="flex items-center gap-4 text-sm sm:text-base font-extrabold">
+          <span id="memory-p1-score" class="text-sky-700">Spieler 1: 0</span>
+          <span id="memory-p2-score" class="hidden text-pink-700">Spieler 2: 0</span>
+          <span id="memory-pairs-status" class="text-emerald-700">Paare: 0 / 6</span>
+        </div>
+      </div>
+
+      <!-- Kartenraster -->
+      <div id="memory-board" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4"></div>
+
+      <!-- Gewinnmeldung -->
+      <div id="memory-win-banner" class="hidden rounded-3xl bg-gradient-to-r from-amber-300 via-pink-300 to-sky-300 p-5 text-center shadow-lg border-2 border-white">
+        <div id="memory-win-text" class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-2">🎉 Super gemacht!</div>
+        <button onclick="initMemoryGame()" class="px-5 py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-sm shadow hover:bg-slate-800">
+          <span id="memory-play-again">Nochmal spielen</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== APP 3: ZAUBER-MALBUCH ==================== -->
+    <section id="app-coloring" class="hidden space-y-4">
+      <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border border-pink-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">🎨</span>
+            <div>
+              <h2 id="coloring-title" class="font-display text-xl sm:text-2xl font-bold text-slate-800">Zauber-Malbuch</h2>
+              <p id="coloring-subtitle" class="text-xs sm:text-sm text-slate-600">Wähle ein Bild, eine Farbe und ein Werkzeug zum Ausmalen.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="undoColoring()" id="coloring-undo-btn" class="px-3 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm border border-slate-200 transition">
+              ↩️ <span id="coloring-undo-label">Rückgängig</span>
+            </button>
+            <button onclick="triggerMagicFireworks()" id="coloring-firework-btn" class="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-amber-400 to-pink-500 text-white font-bold text-sm shadow hover:opacity-95 transition">
+              ✨ <span id="coloring-firework-label">Zauber-Feuerwerk</span>
+            </button>
+            <button onclick="toggleFullscreen()" class="px-3.5 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-sm border border-emerald-300 transition flex items-center gap-1.5">
+              <span>⛶</span>
+              <span class="app-fs-label">Vollbild</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Vorlagen-Auswahl -->
+        <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
+          <span id="coloring-template-label" class="text-xs font-extrabold text-slate-500 mr-1">Vorlage:</span>
+          <button onclick="loadColoringTemplate('horse')" data-tpl="horse" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-pink-600 text-white" id="tpl-horse">🐴 Pferd</button>
+          <button onclick="loadColoringTemplate('unicorn')" data-tpl="unicorn" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tpl-unicorn">🦄 Einhorn</button>
+          <button onclick="loadColoringTemplate('excavator')" data-tpl="excavator" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tpl-excavator">🚜 Bagger</button>
+          <button onclick="loadColoringTemplate('butterfly')" data-tpl="butterfly" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tpl-butterfly">🦋 Schmetterling</button>
+          <button onclick="loadColoringTemplate('castle')" data-tpl="castle" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tpl-castle">🏰 Schloss</button>
+          <button onclick="loadColoringTemplate('rocket')" data-tpl="rocket" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tpl-rocket">🚀 Rakete</button>
+          <button onclick="loadColoringTemplate('blank')" data-tpl="blank" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tpl-blank">📄 Leeres Blatt</button>
+        </div>
+
+        <!-- Werkzeuge & Farben -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="setColorTool('brush')" data-tool="brush" class="tool-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white" id="tool-brush">🖌️ Pinsel</button>
+            <button onclick="setColorTool('fill')" data-tool="fill" class="tool-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tool-fill">🪣 Eimer</button>
+            <button onclick="setColorTool('glitter')" data-tool="glitter" class="tool-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tool-glitter">✨ Glitzer</button>
+            <button onclick="setColorTool('eraser')" data-tool="eraser" class="tool-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tool-eraser">🧽 Radierer</button>
+
+            <label class="flex items-center gap-1.5 ml-2 text-xs font-bold text-slate-600">
+              <span id="coloring-size-label">Größe:</span>
+              <input id="brush-size-slider" type="range" min="4" max="36" value="12" class="w-24 accent-pink-600" />
+            </label>
+          </div>
+
+          <div id="color-palette" class="flex flex-wrap items-center gap-1.5"></div>
+        </div>
+      </div>
+
+      <!-- Zeichenfläche -->
+      <div class="relative w-full rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-white" style="height: min(64vh, 560px);">
+        <canvas id="coloring-canvas" class="w-full h-full block touch-none cursor-crosshair"></canvas>
+      </div>
+    </section>
+
+    <!-- ==================== APP 4: ZÄHLEN & RECHNEN ==================== -->
+    <section id="app-math" class="hidden space-y-4">
+      <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl">🔢</span>
+          <div>
+            <h2 id="math-title" class="font-display text-xl sm:text-2xl font-bold text-slate-800">Zählen & Rechnen</h2>
+            <p id="math-subtitle" class="text-xs sm:text-sm text-slate-600">Löse die Aufgabe mit den Zählpunkten und großen Zahlenkarten.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- Schwierigkeitsstufen -->
+          <button onclick="setMathLevel(5)" data-math-lvl="5" class="math-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white" id="math-lvl-5">Leicht (bis 5)</button>
+          <button onclick="setMathLevel(10)" data-math-lvl="10" class="math-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700" id="math-lvl-10">Mittel (bis 10)</button>
+          <button onclick="setMathLevel(20)" data-math-lvl="20" class="math-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700" id="math-lvl-20">Knifflig (bis 20)</button>
+
+          <!-- Zählhilfe-Schalter -->
+          <button onclick="toggleMathHelp()" id="math-help-btn" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300">
+            💡 <span id="math-help-label">Zählhilfe: An</span>
+          </button>
+
+          <!-- Vollbild-Button in App 4 -->
+          <button onclick="toggleFullscreen()" class="px-3.5 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-sm border border-emerald-300 transition flex items-center gap-1.5">
+            <span>⛶</span>
+            <span class="app-fs-label">Vollbild</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Aufgabenkarte -->
+      <div class="relative bg-white/95 rounded-3xl p-6 sm:p-8 shadow-lg border-2 border-emerald-100 text-center space-y-6 overflow-hidden">
+        <canvas id="math-confetti-canvas" class="pointer-events-none absolute inset-0 w-full h-full z-20"></canvas>
+
+        <div class="flex items-center justify-between text-sm font-extrabold text-slate-500">
+          <span id="math-streak-label">Richtig in Folge: 0 ⭐</span>
+          <button onclick="generateMathQuestion()" class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs">
+            🔄 <span id="math-skip-label">Neue Aufgabe</span>
+          </button>
+        </div>
+
+        <!-- Große Aufgabe -->
+        <div id="math-question-text" class="font-display text-4xl sm:text-6xl font-bold text-slate-800 tracking-wide">
+          2 + 3 = ?
+        </div>
+
+        <!-- Visuelle Zählpunkte / Objekte -->
+        <div id="math-visual-dots" class="min-h-[92px] rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4 flex flex-wrap items-center justify-center gap-2.5"></div>
+
+        <!-- Feedback-Zeile -->
+        <div id="math-feedback" class="min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-700"></div>
+
+        <!-- Große Zahlenkarten als Antwortmöglichkeiten -->
+        <div id="math-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-3xl mx-auto"></div>
+      </div>
+    </section>
+
+    <!-- ==================== APP 5: DIE MAUS-UHR ==================== -->
+    <section id="app-mouse-clock" class="hidden space-y-4">
+      <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border border-violet-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl">🐭</span>
+          <div>
+            <h2 id="clock-title" class="font-display text-xl sm:text-2xl font-bold text-slate-800">Die Maus-Uhr</h2>
+            <p id="clock-subtitle" class="text-xs sm:text-sm text-slate-600">Gestalte deine eigene Uhr und lerne die Zeit kennen.</p>
+          </div>
+        </div>
+
+        <button onclick="toggleFullscreen()" class="px-3.5 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-sm border border-emerald-300 transition flex items-center gap-1.5">
+          <span>⛶</span>
+          <span class="app-fs-label">Vollbild</span>
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Linke Spalte: Uhren-Anzeige -->
+        <div class="lg:col-span-7 bg-white/95 rounded-3xl p-6 shadow-lg border-2 border-violet-100 flex flex-col items-center gap-4">
+          <div id="clock-owner-badge" class="font-display text-xl sm:text-2xl font-bold text-violet-800 min-h-[32px]"></div>
+
+          <div class="clock-dial-wrap" id="clock-dial-wrap">
+            <!-- Form-Hintergrund SVG -->
+            <svg id="clock-shape-svg" class="clock-shape-bg" viewBox="0 0 300 300"></svg>
+
+            <!-- Mäuse-Ohren & Gesicht -->
+            <div id="clock-mouse-face" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center z-10">
+              <div class="flex gap-24 -mt-44 mb-10">
+                <div class="w-14 h-14 rounded-full bg-slate-700 border-4 border-pink-300 shadow"></div>
+                <div class="w-14 h-14 rounded-full bg-slate-700 border-4 border-pink-300 shadow"></div>
+              </div>
+              <div class="flex gap-10 mb-2">
+                <div class="w-4 h-4 rounded-full bg-slate-900"></div>
+                <div class="w-4 h-4 rounded-full bg-slate-900"></div>
+              </div>
+              <div class="w-5 h-4 rounded-full bg-pink-400 mb-1"></div>
+              <div class="w-10 h-4 border-b-4 border-slate-800 rounded-b-full"></div>
+            </div>
+
+            <!-- Ziffernblatt-Zahlen -->
+            <div id="clock-numbers" class="absolute inset-0 z-10 pointer-events-none"></div>
+
+            <!-- Zeiger: Stunde, Minute, Sekunde -->
+            <div id="clock-hour-hand" class="clock-hand z-20" style="width: 8px; height: 68px; margin-left: -4px; background: #1e293b;"></div>
+            <div id="clock-minute-hand" class="clock-hand z-20" style="width: 6px; height: 98px; margin-left: -3px; background: #0f172a;"></div>
+            <div id="clock-second-hand" class="clock-hand z-30" style="width: 3px; height: 110px; margin-left: -1.5px; background: #ef4444;"></div>
+            <div class="w-5 h-5 rounded-full bg-amber-400 border-2 border-slate-900 z-30 relative"></div>
+          </div>
+
+          <!-- Digitalanzeige & Datum -->
+          <div class="text-center space-y-1 pt-2">
+            <div id="clock-digital" class="font-display text-3xl sm:text-4xl font-bold text-slate-900 tracking-wider">00:00:00</div>
+            <div id="clock-date" class="text-sm sm:text-base font-bold text-slate-600"></div>
+          </div>
+        </div>
+
+        <!-- Rechte Spalte: Anpassungen -->
+        <div class="lg:col-span-5 bg-white/95 rounded-3xl p-5 shadow-lg border-2 border-violet-100 space-y-4">
+          <h3 id="clock-settings-heading" class="font-display text-xl font-bold text-slate-800">Uhr gestalten</h3>
+
+          <!-- Formen -->
+          <div class="space-y-1.5">
+            <label id="clock-shape-label" class="block text-xs font-extrabold uppercase text-slate-500">Form</label>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="setClockShape('heart')" data-clock-shape="heart" class="clock-shape-btn py-2 px-3 rounded-xl text-xs font-bold bg-violet-600 text-white" id="shape-heart">❤️ Herz</button>
+              <button onclick="setClockShape('circle')" data-clock-shape="circle" class="clock-shape-btn py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="shape-circle">⭕ Kreis</button>
+              <button onclick="setClockShape('square')" data-clock-shape="square" class="clock-shape-btn py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="shape-square">⬜ Quadrat</button>
+              <button onclick="setClockShape('flower')" data-clock-shape="flower" class="clock-shape-btn py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="shape-flower">🌸 Blume</button>
+            </div>
+          </div>
+
+          <!-- Farbregler -->
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label id="clock-bg-color-label" for="clock-bg-picker" class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Zifferblattfarbe</label>
+              <input id="clock-bg-picker" type="color" value="#fef3c7" oninput="updateClockStyle()" class="w-full h-10 rounded-xl cursor-pointer border border-slate-200" />
+            </div>
+            <div>
+              <label id="clock-accent-color-label" for="clock-accent-picker" class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Randfarbe</label>
+              <input id="clock-accent-picker" type="color" value="#f59e0b" oninput="updateClockStyle()" class="w-full h-10 rounded-xl cursor-pointer border border-slate-200" />
+            </div>
+          </div>
+
+          <!-- Schriftart -->
+          <div>
+            <label id="clock-font-label" for="clock-font-select" class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Schriftart</label>
+            <select id="clock-font-select" onchange="updateClockStyle()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-sm">
+              <option value="'Fredoka', sans-serif">Fredoka (Rund)</option>
+              <option value="'Comic Neue', cursive, sans-serif">Comic Neue (Verspielt)</option>
+              <option value="'Pacifico', cursive">Pacifico (Schwungvoll)</option>
+              <option value="'Nunito', sans-serif">Nunito (Klar)</option>
+            </select>
+          </div>
+
+          <!-- Gesicht ein/aus -->
+          <div class="flex items-center justify-between bg-violet-50 px-3.5 py-2.5 rounded-2xl border border-violet-200">
+            <span id="clock-face-toggle-label" class="text-sm font-bold text-violet-950">🐭 Mäusegesicht</span>
+            <button onclick="toggleClockFace()" id="clock-face-btn" class="px-3 py-1 rounded-xl bg-violet-600 text-white text-xs font-bold">
+              <span id="clock-face-status">An</span>
+            </button>
+          </div>
+
+          <!-- Namensfeld -->
+          <div>
+            <label id="clock-name-label" for="clock-name-input" class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Name auf der Uhr</label>
+            <input id="clock-name-input" type="text" maxlength="24" oninput="updateClockOwnerName()" placeholder="z. B. Mia / Leo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white font-bold text-sm" />
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== APP 6: TIPPEN-APP (aus Tippen.html) ==================== -->
+    <section id="app-typing" class="hidden">
+      <div class="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/15">
+        <div class="flex items-center gap-2">
+          <button id="typing-btn-menu" class="typing-toolbar-btn typing-menu-btn" title="Einstellungen">⚙️</button>
+          <button id="typing-btn-sound" class="typing-toolbar-btn" title="Ton an/aus">🔊</button>
+          <button id="typing-btn-clear" class="typing-toolbar-btn" title="Löschen">🧹</button>
+          <span id="typing-app-badge" class="ml-2 font-display font-bold text-base sm:text-lg text-amber-300 hidden sm:inline">
+            Tippen-App
+          </span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button onclick="toggleFullscreen()" class="px-3.5 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-bold text-xs sm:text-sm shadow transition flex items-center gap-1.5">
+            <span>⛶</span>
+            <span class="app-fs-label">Vollbild</span>
+          </button>
+        </div>
+      </div>
+
+      <div id="typing-display-container" class="typing-display-area">
+        <div id="typing-display-text" class="typing-display-text"></div>
+      </div>
+
+      <textarea id="typing-hidden-input" class="typing-hidden-input" aria-label="Tippeingabe"></textarea>
+
+      <!-- Einstellungs-Modal der Tippen-App -->
+      <div id="typing-menu-modal" class="typing-modal">
+        <div class="typing-modal-card">
+          <div class="flex items-center justify-between pb-3 border-b border-slate-200">
+            <h3 id="typing-modal-title" class="font-display text-xl sm:text-2xl font-bold text-slate-800">Einstellungen</h3>
+            <button id="typing-btn-modal-close" class="w-9 h-9 rounded-full bg-slate-200 hover:bg-slate-300 font-bold text-slate-800 flex items-center justify-center">
+              ✖
+            </button>
+          </div>
+
+          <div id="typing-main-menu-view" class="flex flex-col gap-3 flex-1 justify-center py-4">
+            <button id="typing-open-design-btn" class="flex-1 rounded-2xl bg-white hover:bg-sky-50 border-2 border-slate-200 font-display text-3xl sm:text-5xl font-bold text-slate-800 shadow-sm transition">
+              🎨 <span id="typing-design-label">Design</span>
+            </button>
+            <button id="typing-open-font-btn" class="flex-1 rounded-2xl bg-white hover:bg-indigo-50 border-2 border-slate-200 font-display text-3xl sm:text-5xl font-bold text-slate-800 shadow-sm transition">
+              🔤 <span id="typing-font-label">Schriftart</span>
+            </button>
+            <button id="typing-btn-toggle-timer" class="rounded-2xl bg-amber-100 hover:bg-amber-200 border-2 border-amber-300 font-display text-xl sm:text-3xl font-bold text-slate-900 py-4 transition">
+              ⏱️ Verblass-Timer: 5 Sek.
+            </button>
+          </div>
+
+          <div id="typing-design-grid-view" class="typing-grid"></div>
+          <div id="typing-font-grid-view" class="typing-grid"></div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    /* =========================================================================
+       GLOBALE SPRACHE (DE / IT), TON & VOLLBILD-VERWALTUNG
+       ========================================================================= */
+    let currentLang = 'de';
+    let globalMuted = false;
+    let activeAppId = null;
+
+    // Web Audio Kontext für sanfte, kindgerechte Töne ohne externe Dateien
+    const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
+    let sharedAudioCtx = null;
+
+    function getAudioContext() {
+      if (!sharedAudioCtx && AudioCtxClass) {
+        sharedAudioCtx = new AudioCtxClass();
+      }
+      if (sharedAudioCtx && sharedAudioCtx.state === 'suspended') {
+        sharedAudioCtx.resume().catch(() => {});
+      }
+      return sharedAudioCtx;
+    }
+
+    function playTone(freq = 520, duration = 0.08, type = 'sine', gainVal = 0.12, endFreq = null) {
+      if (globalMuted) return;
+      try {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
+        if (endFreq !== null) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), ctx.currentTime + duration);
+        }
+        gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + duration);
+      } catch (e) {
+        // Ignoriere Audio-Fehler bei blockierter Wiedergabe
+      }
+    }
+
+    function playNeighSound() {
+      if (globalMuted) return;
+      playTone(380, 0.14, 'sawtooth', 0.09, 680);
+      setTimeout(() => playTone(640, 0.18, 'triangle', 0.1, 420), 130);
+    }
+
+    function playSuccessFanfare() {
+      if (globalMuted) return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((n, idx) => {
+        setTimeout(() => playTone(n, 0.14, 'triangle', 0.12), idx * 90);
+      });
+    }
+
+    function toggleGlobalMute() {
+      globalMuted = !globalMuted;
+      syncSoundUI();
+      if (!globalMuted) {
+        playTone(580, 0.07, 'sine', 0.1);
+      }
+    }
+
+    function syncSoundUI() {
+      const icon = document.getElementById('global-sound-icon');
+      const label = document.getElementById('global-sound-text');
+      const typingSoundBtn = document.getElementById('typing-btn-sound');
+
+      if (globalMuted) {
+        icon.textContent = '🔇';
+        label.textContent = currentLang === 'de' ? 'Ton aus' : 'Suono disattivato';
+        if (typingSoundBtn) typingSoundBtn.textContent = '🔇';
+      } else {
+        icon.textContent = '🔊';
+        label.textContent = currentLang === 'de' ? 'Ton an' : 'Suono attivo';
+        if (typingSoundBtn) typingSoundBtn.textContent = '🔊';
+      }
+    }
+
+    function toggleFullscreen() {
+      try {
+        if (!document.fullscreenElement) {
+          if (document.documentElement.requestFullscreen) {
+            document.documentElement.requestFullscreen().catch(() => {});
+          }
+        } else {
+          if (document.exitFullscreen) {
+            document.exitFullscreen().catch(() => {});
+          }
+        }
+      } catch (e) {
+        // Fallback falls Fullscreen in iFrame eingeschränkt ist
+      }
+    }
+
+    function syncFullscreenUI() {
+      const isFs = Boolean(document.fullscreenElement);
+      const text = isFs
+        ? (currentLang === 'de' ? 'Beenden' : 'Esci')
+        : (currentLang === 'de' ? 'Vollbild' : 'Schermo intero');
+
+      const globalFsText = document.getElementById('global-fullscreen-text');
+      if (globalFsText) globalFsText.textContent = text;
+
+      document.querySelectorAll('.app-fs-label').forEach((el) => {
+        el.textContent = text;
+      });
+    }
+
+    document.addEventListener('fullscreenchange', syncFullscreenUI);
+
+    /* =========================================================================
+       ÜBERSETZUNGEN (DEUTSCH / ITALIANO)
+       ========================================================================= */
+    const TRANSLATIONS = {
+      de: {
+        siteTitle: 'Kinder Spielesammlung',
+        siteSubtitle: '6 Lern- & Spielwelten für neugierige Kinder',
+        homeBtn: 'Obermenü',
+        homeBadge: '✨ Spielen, Entdecken & Lernen',
+        homeHeading: 'Was möchtest du heute spielen?',
+        homeDesc: 'Wähle eines der 6 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton und Vollbildmodus.',
+        homeLangLabel: 'Sprache / Lingua',
+        startBtn: 'Spielen starten →',
+
+        agePony: 'ab 5 Jahren',
+        titlePony: 'Pony-Abenteuer',
+        descPony: 'Springe mit Doppelsprung über Hindernisse, wähle die Fellfarbe, streichle dein Pony und sammle Sterne, Äpfel und Schleifen!',
+        ponyHint: 'Leertaste, Pfeil hoch oder Klick/Tippen für Sprung & Doppelsprung!',
+        ponyCoatLabel: 'Fell:',
+        coatBrown: 'Braun',
+        coatWhite: 'Schimmel',
+        coatGold: 'Goldfuchs',
+        coatUnicorn: 'Einhorn',
+        ponyPet: 'Streicheln',
+        ponyStars: 'Sterne',
+        ponyApples: 'Äpfel',
+        ponyRibbons: 'Schleifen',
+        ponyJump: 'Springen',
+        ponyRestart: 'Neu',
+
+        ageMemory: 'ab 6 Jahren',
+        titleMemory: 'Tier- & Welt-Memory',
+        descMemory: 'Finde Paare mit 8, 12, 16 oder 20 Karten in 4 Themenwelten, allein oder zu zweit, mit klaren Wörtern auf Deutsch und Italienisch.',
+        memorySubtitle: 'Finde passende Paare und lies die Wörter auf Deutsch und Italienisch.',
+        memoryNew: 'Neu mischen',
+        memoryCountLabel: 'Karten:',
+        memoryWorldLabel: 'Welt:',
+        memoryPlayersLabel: 'Spieler:',
+        worldAnimals: 'Tiere',
+        worldWorld: 'Welt',
+        worldMachines: 'Baustelle',
+        worldNature: 'Natur',
+        players1: '1 Spieler',
+        players2: '2 Spieler',
+        turnP1: 'Zug: Spieler 1',
+        turnP2: 'Zug: Spieler 2',
+        p1Score: 'Spieler 1',
+        p2Score: 'Spieler 2',
+        pairsLabel: 'Paare',
+        winSingle: '🎉 Toll gemacht! Alle Paare gefunden!',
+        winP1: '🏆 Spieler 1 gewinnt!',
+        winP2: '🏆 Spieler 2 gewinnt!',
+        winTie: '🤝 Unentschieden — super gespielt!',
+        playAgain: 'Nochmal spielen',
+
+        ageColoring: 'ab 4 Jahren',
+        titleColoring: 'Zauber-Malbuch',
+        descColoring: 'Male Pferd, Einhorn, Bagger, Schmetterling, Schloss, Rakete oder ein leeres Blatt mit Pinsel, Fülleimer, Glitzer und Feuerwerk aus!',
+        coloringSubtitle: 'Wähle ein Bild, eine Farbe und ein Werkzeug zum Ausmalen.',
+        coloringUndo: 'Rückgängig',
+        coloringFirework: 'Zauber-Feuerwerk',
+        coloringTemplateLabel: 'Vorlage:',
+        tplHorse: '🐴 Pferd',
+        tplUnicorn: '🦄 Einhorn',
+        tplExcavator: '🚜 Bagger',
+        tplButterfly: '🦋 Schmetterling',
+        tplCastle: '🏰 Schloss',
+        tplRocket: '🚀 Rakete',
+        tplBlank: '📄 Leeres Blatt',
+        toolBrush: '🖌️ Pinsel',
+        toolFill: '🪣 Eimer',
+        toolGlitter: '✨ Glitzer',
+        toolEraser: '🧽 Radierer',
+        coloringSize: 'Größe:',
+
+        ageMath: '5–9 Jahre',
+        titleMath: 'Zählen & Rechnen',
+        descMath: 'Übe Zählen, Plus und Minus bis 5, 10 oder 20 mit Zählpunkten, Zählhilfe und buntem Konfetti-Feuerwerk bei jeder richtigen Antwort.',
+        mathSubtitle: 'Löse die Aufgabe mit den Zählpunkten und großen Zahlenkarten.',
+        mathLvl5: 'Leicht (bis 5)',
+        mathLvl10: 'Mittel (bis 10)',
+        mathLvl20: 'Knifflig (bis 20)',
+        mathHelpOn: 'Zählhilfe: An',
+        mathHelpOff: 'Zählhilfe: Aus',
+        mathStreak: 'Richtig in Folge',
+        mathSkip: 'Neue Aufgabe',
+        mathCorrect: '🌟 Richtig! Toll gerechnet!',
+        mathTryAgain: '💪 Fast! Zähle die Punkte noch einmal.',
+
+        ageClock: 'ab 4 Jahren',
+        titleClock: 'Die Maus-Uhr',
+        descClock: 'Gestalte deine eigene Uhr mit Herz, Kreis, Quadrat oder Blume, Farben, Schriften, Mäusegesicht, eigenem Namen und Echtzeit-Zeigern.',
+        clockSubtitle: 'Gestalte deine eigene Uhr und lerne die Zeit kennen.',
+        clockSettings: 'Uhr gestalten',
+        clockShapeLabel: 'Form',
+        shapeHeart: '❤️ Herz',
+        shapeCircle: '⭕ Kreis',
+        shapeSquare: '⬜ Quadrat',
+        shapeFlower: '🌸 Blume',
+        clockBgColor: 'Zifferblattfarbe',
+        clockAccentColor: 'Randfarbe',
+        clockFontLabel: 'Schriftart',
+        clockFaceLabel: '🐭 Mäusegesicht',
+        clockFaceOn: 'An',
+        clockFaceOff: 'Aus',
+        clockNameLabel: 'Name auf der Uhr',
+        clockNamePlaceholder: 'z. B. Mia / Leo',
+        clockOwnerPrefix: 'Uhr von',
+        weekdays: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
+        months: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+
+        ageTyping: 'ab 4 Jahren',
+        titleTyping: 'Tippen-App',
+        descTyping: 'Riesige Buchstaben und Wörter beim Tippen mit automatischer Größe, Verblass-Timer, 24 Designs, 24 Schriften und Tastentönen.',
+        typingModalTitle: 'Einstellungen',
+        typingDesign: 'Design',
+        typingFont: 'Schriftart',
+        typingTimerPrefix: 'Verblass-Timer',
+        typingTimerOptions: ['3 Sek.', '5 Sek.', '10 Sek.', '15 Sek.', 'Endlos']
+      },
+      it: {
+        siteTitle: 'Raccolta Giochi Bambini',
+        siteSubtitle: '6 mondi di gioco e apprendimento per bambini curiosi',
+        homeBtn: 'Menu principale',
+        homeBadge: '✨ Giocare, Scoprire & Imparare',
+        homeHeading: 'Cosa ti piacerebbe giocare oggi?',
+        homeDesc: 'Scegli una delle 6 avventure. Tutti i giochi funzionano in tedesco e italiano, con audio e schermo intero.',
+        homeLangLabel: 'Lingua / Sprache',
+        startBtn: 'Inizia a giocare →',
+
+        agePony: 'dai 5 anni',
+        titlePony: 'Avventura del Pony',
+        descPony: 'Fai doppio salto sugli ostacoli, scegli il colore del manto, accarezza il pony e raccogli stelle, mele e fiocchi!',
+        ponyHint: 'Barra spaziatrice, freccia su o clic/tocco per salto e doppio salto!',
+        ponyCoatLabel: 'Manto:',
+        coatBrown: 'Castano',
+        coatWhite: 'Bianco',
+        coatGold: 'Sauro',
+        coatUnicorn: 'Unicorno',
+        ponyPet: 'Accarezza',
+        ponyStars: 'Stelle',
+        ponyApples: 'Mele',
+        ponyRibbons: 'Fiocchi',
+        ponyJump: 'Salta',
+        ponyRestart: 'Nuovo',
+
+        ageMemory: 'dai 6 anni',
+        titleMemory: 'Memory Animali & Mondo',
+        descMemory: 'Trova le coppie con 8, 12, 16 o 20 carte in 4 mondi a tema, da soli o in due, con parole in tedesco e italiano.',
+        memorySubtitle: 'Trova le coppie uguali e leggi le parole in tedesco e italiano.',
+        memoryNew: 'Mescola',
+        memoryCountLabel: 'Carte:',
+        memoryWorldLabel: 'Mondo:',
+        memoryPlayersLabel: 'Giocatori:',
+        worldAnimals: 'Animali',
+        worldWorld: 'Mondo',
+        worldMachines: 'Cantiere',
+        worldNature: 'Natura',
+        players1: '1 Giocatore',
+        players2: '2 Giocatori',
+        turnP1: 'Turno: Giocatore 1',
+        turnP2: 'Turno: Giocatore 2',
+        p1Score: 'Giocatore 1',
+        p2Score: 'Giocatore 2',
+        pairsLabel: 'Coppie',
+        winSingle: '🎉 Bravissimo! Hai trovato tutte le coppie!',
+        winP1: '🏆 Vince Giocatore 1!',
+        winP2: '🏆 Vince Giocatore 2!',
+        winTie: '🤝 Pareggio — che bella partita!',
+        playAgain: 'Gioca ancora',
+
+        ageColoring: 'dai 4 anni',
+        titleColoring: 'Album da Colorare Magico',
+        descColoring: 'Colora cavallo, unicorno, escavatore, farfalla, castello, razzo o un foglio bianco con pennello, secchiello, brillantini e fuochi!',
+        coloringSubtitle: 'Scegli un disegno, un colore e uno strumento per colorare.',
+        coloringUndo: 'Annulla',
+        coloringFirework: 'Fuochi Magici',
+        coloringTemplateLabel: 'Disegno:',
+        tplHorse: '🐴 Cavallo',
+        tplUnicorn: '🦄 Unicorno',
+        tplExcavator: '🚜 Escavatore',
+        tplButterfly: '🦋 Farfalla',
+        tplCastle: '🏰 Castello',
+        tplRocket: '🚀 Razzo',
+        tplBlank: '📄 Foglio bianco',
+        toolBrush: '🖌️ Pennello',
+        toolFill: '🪣 Secchiello',
+        toolGlitter: '✨ Brillantini',
+        toolEraser: '🧽 Gomma',
+        coloringSize: 'Spessore:',
+
+        ageMath: '5–9 anni',
+        titleMath: 'Contare & Calcolare',
+        descMath: 'Esercitati a contare, sommare e sottrarre fino a 5, 10 o 20 con puntini, aiuto visivo e coriandoli colorati ad ogni risposta giusta.',
+        mathSubtitle: 'Risolvi il calcolo con i puntini e le grandi carte dei numeri.',
+        mathLvl5: 'Facile (fino a 5)',
+        mathLvl10: 'Medio (fino a 10)',
+        mathLvl20: 'Difficile (fino a 20)',
+        mathHelpOn: 'Aiuto conteggio: Attivo',
+        mathHelpOff: 'Aiuto conteggio: Spento',
+        mathStreak: 'Di fila giuste',
+        mathSkip: 'Nuovo calcolo',
+        mathCorrect: '🌟 Esatto! Ottimo calcolo!',
+        mathTryAgain: '💪 Quasi! Conta di nuovo i puntini.',
+
+        ageClock: 'dai 4 anni',
+        titleClock: "L'Orologio del Topolino",
+        descClock: 'Crea il tuo orologio con cuore, cerchio, quadrato o fiore, colori, caratteri, musetto di topolino, nome e lancette in tempo reale.',
+        clockSubtitle: 'Personalizza il tuo orologio e impara a leggere l’ora.',
+        clockSettings: 'Personalizza orologio',
+        clockShapeLabel: 'Forma',
+        shapeHeart: '❤️ Cuore',
+        shapeCircle: '⭕ Cerchio',
+        shapeSquare: '⬜ Quadrato',
+        shapeFlower: '🌸 Fiore',
+        clockBgColor: 'Colore quadrante',
+        clockAccentColor: 'Colore bordo',
+        clockFontLabel: 'Carattere',
+        clockFaceLabel: '🐭 Musetto topolino',
+        clockFaceOn: 'Attivo',
+        clockFaceOff: 'Spento',
+        clockNameLabel: "Nome sull'orologio",
+        clockNamePlaceholder: 'es. Mia / Leo',
+        clockOwnerPrefix: 'Orologio di',
+        weekdays: ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'],
+        months: ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'],
+
+        ageTyping: 'dai 4 anni',
+        titleTyping: 'Digitazione Magica',
+        descTyping: 'Lettere e parole giganti mentre scrivi, con dimensione automatica, timer di dissolvenza, 24 temi, 24 caratteri e suoni.',
+        typingModalTitle: 'Impostazioni',
+        typingDesign: 'Tema',
+        typingFont: 'Carattere',
+        typingTimerPrefix: 'Timer dissolvenza',
+        typingTimerOptions: ['3 sec.', '5 sec.', '10 sec.', '15 sec.', 'Infinito']
+      }
+    };
+
+    function setLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      const t = TRANSLATIONS[lang];
+
+      // Sprach-Buttons hervorheben
+      const btnDe = document.getElementById('lang-btn-de');
+      const btnIt = document.getElementById('lang-btn-it');
+      const homeDe = document.getElementById('home-lang-de');
+      const homeIt = document.getElementById('home-lang-it');
+
+      if (lang === 'de') {
+        btnDe.className = 'px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1 bg-white text-slate-900 shadow-sm';
+        btnIt.className = 'px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1 text-slate-600 hover:text-slate-900';
+        homeDe.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-sky-500 bg-sky-500 text-white shadow transition flex items-center justify-center gap-1.5';
+        homeIt.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-slate-200 bg-white text-slate-700 hover:border-sky-300 transition flex items-center justify-center gap-1.5';
+      } else {
+        btnIt.className = 'px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1 bg-white text-slate-900 shadow-sm';
+        btnDe.className = 'px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1 text-slate-600 hover:text-slate-900';
+        homeIt.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-sky-500 bg-sky-500 text-white shadow transition flex items-center justify-center gap-1.5';
+        homeDe.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-slate-200 bg-white text-slate-700 hover:border-sky-300 transition flex items-center justify-center gap-1.5';
+      }
+
+      // Globale & Hauptmenü-Texte
+      document.getElementById('global-site-title').textContent = t.siteTitle;
+      document.getElementById('global-site-subtitle').textContent = t.siteSubtitle;
+      document.getElementById('label-home-btn').textContent = t.homeBtn;
+      document.getElementById('home-badge').textContent = t.homeBadge;
+      document.getElementById('home-heading').textContent = t.homeHeading;
+      document.getElementById('home-description').textContent = t.homeDesc;
+      document.getElementById('home-lang-label').textContent = t.homeLangLabel;
+
+      ['pony', 'memory', 'coloring', 'math', 'clock', 'typing'].forEach((id) => {
+        document.getElementById(`start-${id}`).textContent = t.startBtn;
+      });
+
+      // App 1
+      document.getElementById('age-pony').textContent = t.agePony;
+      document.getElementById('title-pony').textContent = t.titlePony;
+      document.getElementById('desc-pony').textContent = t.descPony;
+      document.getElementById('pony-title').textContent = t.titlePony;
+      document.getElementById('pony-hint').textContent = t.ponyHint;
+      document.getElementById('pony-coat-label').textContent = t.ponyCoatLabel;
+      document.getElementById('coat-btn-brown').textContent = t.coatBrown;
+      document.getElementById('coat-btn-white').textContent = t.coatWhite;
+      document.getElementById('coat-btn-gold').textContent = t.coatGold;
+      document.getElementById('coat-btn-unicorn').textContent = t.coatUnicorn;
+      document.getElementById('pony-pet-label').textContent = t.ponyPet;
+      document.getElementById('pony-stat-stars').textContent = t.ponyStars;
+      document.getElementById('pony-stat-apples').textContent = t.ponyApples;
+      document.getElementById('pony-stat-ribbons').textContent = t.ponyRibbons;
+      document.getElementById('pony-jump-label').textContent = t.ponyJump;
+      document.getElementById('pony-restart-label').textContent = t.ponyRestart;
+
+      // App 2
+      document.getElementById('age-memory').textContent = t.ageMemory;
+      document.getElementById('title-memory').textContent = t.titleMemory;
+      document.getElementById('desc-memory').textContent = t.descMemory;
+      document.getElementById('memory-title').textContent = t.titleMemory;
+      document.getElementById('memory-subtitle').textContent = t.memorySubtitle;
+      document.getElementById('memory-new-btn').textContent = t.memoryNew;
+      document.getElementById('memory-count-label').textContent = t.memoryCountLabel;
+      document.getElementById('memory-world-label').textContent = t.memoryWorldLabel;
+      document.getElementById('memory-players-label').textContent = t.memoryPlayersLabel;
+      document.getElementById('mem-world-animals').textContent = t.worldAnimals;
+      document.getElementById('mem-world-world').textContent = t.worldWorld;
+      document.getElementById('mem-world-machines').textContent = t.worldMachines;
+      document.getElementById('mem-world-nature').textContent = t.worldNature;
+      document.getElementById('mem-players-1').textContent = t.players1;
+      document.getElementById('mem-players-2').textContent = t.players2;
+      document.getElementById('memory-play-again').textContent = t.playAgain;
+      updateMemoryLabels();
+
+      // App 3
+      document.getElementById('age-coloring').textContent = t.ageColoring;
+      document.getElementById('title-coloring').textContent = t.titleColoring;
+      document.getElementById('desc-coloring').textContent = t.descColoring;
+      document.getElementById('coloring-title').textContent = t.titleColoring;
+      document.getElementById('coloring-subtitle').textContent = t.coloringSubtitle;
+      document.getElementById('coloring-undo-label').textContent = t.coloringUndo;
+      document.getElementById('coloring-firework-label').textContent = t.coloringFirework;
+      document.getElementById('coloring-template-label').textContent = t.coloringTemplateLabel;
+      document.getElementById('tpl-horse').textContent = t.tplHorse;
+      document.getElementById('tpl-unicorn').textContent = t.tplUnicorn;
+      document.getElementById('tpl-excavator').textContent = t.tplExcavator;
+      document.getElementById('tpl-butterfly').textContent = t.tplButterfly;
+      document.getElementById('tpl-castle').textContent = t.tplCastle;
+      document.getElementById('tpl-rocket').textContent = t.tplRocket;
+      document.getElementById('tpl-blank').textContent = t.tplBlank;
+      document.getElementById('tool-brush').textContent = t.toolBrush;
+      document.getElementById('tool-fill').textContent = t.toolFill;
+      document.getElementById('tool-glitter').textContent = t.toolGlitter;
+      document.getElementById('tool-eraser').textContent = t.toolEraser;
+      document.getElementById('coloring-size-label').textContent = t.coloringSize;
+
+      // App 4
+      document.getElementById('age-math').textContent = t.ageMath;
+      document.getElementById('title-math').textContent = t.titleMath;
+      document.getElementById('desc-math').textContent = t.descMath;
+      document.getElementById('math-title').textContent = t.titleMath;
+      document.getElementById('math-subtitle').textContent = t.mathSubtitle;
+      document.getElementById('math-lvl-5').textContent = t.mathLvl5;
+      document.getElementById('math-lvl-10').textContent = t.mathLvl10;
+      document.getElementById('math-lvl-20').textContent = t.mathLvl20;
+      document.getElementById('math-help-label').textContent = mathShowHelp ? t.mathHelpOn : t.mathHelpOff;
+      document.getElementById('math-skip-label').textContent = t.mathSkip;
+      updateMathStreakLabel();
+
+      // App 5
+      document.getElementById('age-clock').textContent = t.ageClock;
+      document.getElementById('title-clock').textContent = t.titleClock;
+      document.getElementById('desc-clock').textContent = t.descClock;
+      document.getElementById('clock-title').textContent = t.titleClock;
+      document.getElementById('clock-subtitle').textContent = t.clockSubtitle;
+      document.getElementById('clock-settings-heading').textContent = t.clockSettings;
+      document.getElementById('clock-shape-label').textContent = t.clockShapeLabel;
+      document.getElementById('shape-heart').textContent = t.shapeHeart;
+      document.getElementById('shape-circle').textContent = t.shapeCircle;
+      document.getElementById('shape-square').textContent = t.shapeSquare;
+      document.getElementById('shape-flower').textContent = t.shapeFlower;
+      document.getElementById('clock-bg-color-label').textContent = t.clockBgColor;
+      document.getElementById('clock-accent-color-label').textContent = t.clockAccentColor;
+      document.getElementById('clock-font-label').textContent = t.clockFontLabel;
+      document.getElementById('clock-face-label').textContent = t.clockFaceLabel;
+      document.getElementById('clock-face-status').textContent = clockShowFace ? t.clockFaceOn : t.clockFaceOff;
+      document.getElementById('clock-name-label').textContent = t.clockNameLabel;
+      document.getElementById('clock-name-input').placeholder = t.clockNamePlaceholder;
+      updateClockOwnerName();
+      updateClockTick();
+
+      // App 6
+      document.getElementById('age-typing').textContent = t.ageTyping;
+      document.getElementById('title-typing').textContent = t.titleTyping;
+      document.getElementById('desc-typing').textContent = t.descTyping;
+      document.getElementById('typing-app-badge').textContent = t.titleTyping;
+      document.getElementById('typing-modal-title').textContent = t.typingModalTitle;
+      document.getElementById('typing-design-label').textContent = t.typingDesign;
+      document.getElementById('typing-font-label').textContent = t.typingFont;
+      updateTypingTimerLabel();
+
+      syncSoundUI();
+      syncFullscreenUI();
+    }
+
+    /* =========================================================================
+       NAVIGATION ZWISCHEN OBERMENÜ UND DEN 6 APPS
+       ========================================================================= */
+    const APP_SECTION_MAP = {
+      pony: 'app-pony',
+      memory: 'app-memory',
+      coloring: 'app-coloring',
+      math: 'app-math',
+      clock: 'app-mouse-clock',
+      typing: 'app-typing'
+    };
+
+    function openApp(appKey) {
+      stopAllActiveLoops();
+      activeAppId = appKey;
+
+      document.getElementById('view-home').classList.add('hidden');
+      document.getElementById('btn-home-menu').classList.remove('hidden');
+      document.getElementById('btn-home-menu').classList.add('inline-flex');
+
+      Object.values(APP_SECTION_MAP).forEach((secId) => {
+        document.getElementById(secId).classList.add('hidden');
+      });
+
+      const targetId = APP_SECTION_MAP[appKey];
+      if (targetId) {
+        document.getElementById(targetId).classList.remove('hidden');
+      }
+
+      if (appKey === 'pony') {
+        startPonyLoop();
+      } else if (appKey === 'memory') {
+        if (!memoryCards.length) initMemoryGame();
+      } else if (appKey === 'coloring') {
+        resizeAndInitColoring();
+      } else if (appKey === 'math') {
+        generateMathQuestion();
+      } else if (appKey === 'clock') {
+        startClockLoop();
+      } else if (appKey === 'typing') {
+        focusTypingInput();
+      }
+
+      playTone(620, 0.08, 'sine', 0.1);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function navigateToHome() {
+      stopAllActiveLoops();
+      activeAppId = null;
+
+      Object.values(APP_SECTION_MAP).forEach((secId) => {
+        document.getElementById(secId).classList.add('hidden');
+      });
+
+      document.getElementById('btn-home-menu').classList.add('hidden');
+      document.getElementById('btn-home-menu').classList.remove('inline-flex');
+      document.getElementById('view-home').classList.remove('hidden');
+      playTone(440, 0.07, 'sine', 0.09);
+    }
+
+    function stopAllActiveLoops() {
+      if (ponyAnimId) {
+        cancelAnimationFrame(ponyAnimId);
+        ponyAnimId = null;
+      }
+      if (clockIntervalId) {
+        clearInterval(clockIntervalId);
+        clockIntervalId = null;
+      }
+      clearTypingFadeTimer();
+    }
+
+    /* =========================================================================
+       APP 1: PONY-ABENTEUER / AVVENTURA DEL PONY
+       ========================================================================= */
+    const ponyCanvas = document.getElementById('pony-canvas');
+    const ponyCtx = ponyCanvas.getContext('2d');
+    let ponyAnimId = null;
+
+    const PONY_COATS = {
+      brown: { body: '#8b4513', mane: '#3e1e08', hoof: '#1e1b18' },
+      white: { body: '#f8fafc', mane: '#cbd5e1', hoof: '#64748b' },
+      gold: { body: '#f59e0b', mane: '#fef08a', hoof: '#92400e' },
+      unicorn: { body: '#fbcfe8', mane: '#c084fc', hoof: '#f472b6', horn: true }
+    };
+
+    let ponyState = {
+      coat: 'brown',
+      y: 0,
+      vy: 0,
+      jumpsUsed: 0,
+      stars: 0,
+      apples: 0,
+      ribbons: 0,
+      obstacles: [],
+      collectibles: [],
+      hearts: [],
+      spawnTimer: 0,
+      groundScroll: 0
+    };
+
+    function setPonyCoat(coatKey) {
+      ponyState.coat = coatKey;
+      ['brown', 'white', 'gold', 'unicorn'].forEach((k) => {
+        const btn = document.getElementById(`coat-btn-${k}`);
+        if (k === coatKey) {
+          btn.classList.add('ring-2', 'ring-offset-1', 'ring-slate-900', 'scale-105');
+        } else {
+          btn.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-900', 'scale-105');
+        }
+      });
+      playTone(660, 0.08, 'triangle', 0.1);
+    }
+
+    function petPony() {
+      playNeighSound();
+      const w = ponyCanvas.width || 600;
+      const h = ponyCanvas.height || 360;
+      for (let i = 0; i < 6; i++) {
+        ponyState.hearts.push({
+          x: w * 0.18 + (Math.random() - 0.5) * 60,
+          y: h - 125 - Math.random() * 20,
+          vy: -1.4 - Math.random() * 1.2,
+          alpha: 1
+        });
+      }
+    }
+
+    function triggerPonyJump() {
+      if (activeAppId !== 'pony') return;
+      if (ponyState.jumpsUsed < 2) {
+        ponyState.vy = ponyState.jumpsUsed === 0 ? -12.5 : -11.2;
+        ponyState.jumpsUsed++;
+        playTone(ponyState.jumpsUsed === 1 ? 480 : 680, 0.11, 'sine', 0.12, ponyState.jumpsUsed === 1 ? 720 : 940);
+      }
+    }
+
+    function resetPonyAdventure() {
+      ponyState.y = 0;
+      ponyState.vy = 0;
+      ponyState.jumpsUsed = 0;
+      ponyState.stars = 0;
+      ponyState.apples = 0;
+      ponyState.ribbons = 0;
+      ponyState.obstacles = [];
+      ponyState.collectibles = [];
+      ponyState.hearts = [];
+      ponyState.spawnTimer = 0;
+      updatePonyCounters();
+    }
+
+    function updatePonyCounters() {
+      document.getElementById('pony-stars-count').textContent = ponyState.stars;
+      document.getElementById('pony-apples-count').textContent = ponyState.apples;
+      document.getElementById('pony-ribbons-count').textContent = ponyState.ribbons;
+    }
+
+    function resizePonyCanvas() {
+      const rect = ponyCanvas.parentElement.getBoundingClientRect();
+      ponyCanvas.width = Math.max(300, Math.floor(rect.width));
+      ponyCanvas.height = Math.max(240, Math.floor(rect.height));
+    }
+
+    window.addEventListener('resize', () => {
+      if (activeAppId === 'pony') resizePonyCanvas();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (activeAppId === 'pony' && (e.code === 'Space' || e.code === 'ArrowUp')) {
+        e.preventDefault();
+        triggerPonyJump();
+      }
+    });
+
+    ponyCanvas.addEventListener('pointerdown', () => {
+      triggerPonyJump();
+    });
+
+    function startPonyLoop() {
+      resizePonyCanvas();
+      const loop = () => {
+        updateAndDrawPony();
+        ponyAnimId = requestAnimationFrame(loop);
+      };
+      loop();
+    }
+
+    function updateAndDrawPony() {
+      const w = ponyCanvas.width;
+      const h = ponyCanvas.height;
+      const groundY = h - 56;
+      const ponyX = Math.min(130, w * 0.18);
+
+      // Himmel & Wiese
+      const skyGrad = ponyCtx.createLinearGradient(0, 0, 0, groundY);
+      skyGrad.addColorStop(0, '#7dd3fc');
+      skyGrad.addColorStop(1, '#e0f2fe');
+      ponyCtx.fillStyle = skyGrad;
+      ponyCtx.fillRect(0, 0, w, groundY);
+
+      // Sonne
+      ponyCtx.fillStyle = '#fde047';
+      ponyCtx.beginPath();
+      ponyCtx.arc(w - 75, 65, 32, 0, Math.PI * 2);
+      ponyCtx.fill();
+
+      // Wiese
+      ponyCtx.fillStyle = '#4ade80';
+      ponyCtx.fillRect(0, groundY, w, h - groundY);
+      ponyCtx.fillStyle = '#22c55e';
+      ponyCtx.fillRect(0, groundY, w, 10);
+
+      // Pony-Physik
+      ponyState.vy += 0.62;
+      ponyState.y += ponyState.vy;
+      if (ponyState.y >= 0) {
+        ponyState.y = 0;
+        ponyState.vy = 0;
+        ponyState.jumpsUsed = 0;
+      }
+
+      const ponyCurrentY = groundY - 42 + ponyState.y;
+
+      // Spawnen von Hindernissen & Sammelobjekten (frustfrei)
+      ponyState.spawnTimer++;
+      if (ponyState.spawnTimer > 95) {
+        ponyState.spawnTimer = 0;
+        if (Math.random() < 0.52) {
+          const types = [' bush', 'log'];
+          ponyState.obstacles.push({
+            x: w + 30,
+            w: 28,
+            h: 26,
+            kind: types[Math.floor(Math.random() * types.length)]
+          });
+        }
+        const kinds = ['star', 'apple', 'ribbon'];
+        ponyState.collectibles.push({
+          x: w + 75,
+          yOffset: 45 + Math.random() * 75,
+          kind: kinds[Math.floor(Math.random() * kinds.length)]
+        });
+      }
+
+      // Hindernisse bewegen & zeichnen (frustfrei: sanftes Abprallen ohne Game-Over-Frust)
+      for (let i = ponyState.obstacles.length - 1; i >= 0; i--) {
+        const obs = ponyState.obstacles[i];
+        obs.x -= 4.5;
+
+        ponyCtx.fillStyle = obs.kind === 'log' ? '#92400e' : '#15803d';
+        ponyCtx.beginPath();
+        ponyCtx.roundRect(obs.x, groundY - obs.h, obs.w, obs.h, 8);
+        ponyCtx.fill();
+
+        // Sanfte Kollision
+        const dx = Math.abs(ponyX - (obs.x + obs.w / 2));
+        const dy = Math.abs((ponyCurrentY + 15) - (groundY - obs.h / 2));
+        if (dx < 26 && dy < 24 && ponyState.vy >= 0) {
+          ponyState.vy = -7.5;
+          playTone(260, 0.1, 'sine', 0.08);
+        }
+
+        if (obs.x < -50) ponyState.obstacles.splice(i, 1);
+      }
+
+      // Sammelobjekte zeichnen & einsammeln
+      for (let i = ponyState.collectibles.length - 1; i >= 0; i--) {
+        const item = ponyState.collectibles[i];
+        item.x -= 4.5;
+        const iy = groundY - item.yOffset;
+
+        const emoji = item.kind === 'star' ? '⭐' : item.kind === 'apple' ? '🍎' : '🎀';
+        ponyCtx.font = '28px sans-serif';
+        ponyCtx.textAlign = 'center';
+        ponyCtx.textBaseline = 'middle';
+        ponyCtx.fillText(emoji, item.x, iy);
+
+        if (Math.hypot(ponyX - item.x, (ponyCurrentY + 10) - iy) < 38) {
+          if (item.kind === 'star') ponyState.stars++;
+          if (item.kind === 'apple') ponyState.apples++;
+          if (item.kind === 'ribbon') ponyState.ribbons++;
+          updatePonyCounters();
+          playTone(880, 0.1, 'triangle', 0.12, 1180);
+          ponyState.collectibles.splice(i, 1);
+          continue;
+        }
+
+        if (item.x < -50) ponyState.collectibles.splice(i, 1);
+      }
+
+      // Pony zeichnen
+      const coat = PONY_COATS[ponyState.coat] || PONY_COATS.brown;
+      ponyCtx.save();
+      ponyCtx.translate(ponyX, ponyCurrentY);
+
+      // Beine
+      ponyCtx.fillStyle = coat.body;
+      ponyCtx.fillRect(-16, 12, 7, 18);
+      ponyCtx.fillRect(10, 12, 7, 18);
+      ponyCtx.fillStyle = coat.hoof;
+      ponyCtx.fillRect(-16, 26, 7, 4);
+      ponyCtx.fillRect(10, 26, 7, 4);
+
+      // Körper
+      ponyCtx.fillStyle = coat.body;
+      ponyCtx.beginPath();
+      ponyCtx.ellipse(0, 6, 24, 14, 0, 0, Math.PI * 2);
+      ponyCtx.fill();
+
+      // Kopf & Hals
+      ponyCtx.beginPath();
+      ponyCtx.ellipse(20, -8, 12, 9, -0.35, 0, Math.PI * 2);
+      ponyCtx.fill();
+
+      // Mähne
+      ponyCtx.fillStyle = coat.mane;
+      ponyCtx.beginPath();
+      ponyCtx.arc(10, -8, 9, 0, Math.PI * 2);
+      ponyCtx.fill();
+
+      // Einhorn-Horn
+      if (coat.horn) {
+        ponyCtx.fillStyle = '#facc15';
+        ponyCtx.beginPath();
+        ponyCtx.moveTo(24, -15);
+        ponyCtx.lineTo(34, -29);
+        ponyCtx.lineTo(29, -12);
+        ponyCtx.closePath();
+        ponyCtx.fill();
+      }
+
+      // Auge
+      ponyCtx.fillStyle = '#0f172a';
+      ponyCtx.beginPath();
+      ponyCtx.arc(24, -10, 2.5, 0, Math.PI * 2);
+      ponyCtx.fill();
+
+      ponyCtx.restore();
+
+      // Herzen beim Streicheln
+      for (let i = ponyState.hearts.length - 1; i >= 0; i--) {
+        const hrt = ponyState.hearts[i];
+        hrt.y += hrt.vy;
+        hrt.alpha -= 0.018;
+        if (hrt.alpha <= 0) {
+          ponyState.hearts.splice(i, 1);
+          continue;
+        }
+        ponyCtx.save();
+        ponyCtx.globalAlpha = Math.max(0, hrt.alpha);
+        ponyCtx.font = '22px sans-serif';
+        ponyCtx.fillText('💖', hrt.x, hrt.y);
+        ponyCtx.restore();
+      }
+    }
+
+    /* =========================================================================
+       APP 2: TIER- & WELT-MEMORY / MEMORY ANIMALI & MONDO
+       ========================================================================= */
+    // Eigene Kettenbagger-SVG-Illustration
+    const EXCAVATOR_SVG = `
+      <svg viewBox="0 0 120 80" class="w-16 h-12 sm:w-20 sm:h-14" aria-hidden="true">
+        <rect x="14" y="54" width="66" height="16" rx="8" fill="#334155"/>
+        <circle cx="24" cy="62" r="5" fill="#94a3b8"/>
+        <circle cx="47" cy="62" r="5" fill="#94a3b8"/>
+        <circle cx="70" cy="62" r="5" fill="#94a3b8"/>
+        <rect x="20" y="30" width="44" height="24" rx="5" fill="#f59e0b"/>
+        <rect x="44" y="20" width="18" height="14" rx="3" fill="#bae6fd" stroke="#0f172a" stroke-width="2"/>
+        <path d="M64 38 L94 16 L106 38" fill="none" stroke="#ea580c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M100 36 L112 44 L102 52 L95 44 Z" fill="#475569"/>
+      </svg>
+    `;
+
+    const MEMORY_WORLDS = {
+      animals: [
+        { id: 'cat', emoji: '🐱', de: 'Katze', it: 'Gatto' },
+        { id: 'dog', emoji: '🐶', de: 'Hund', it: 'Cane' },
+        { id: 'fox', emoji: '🦊', de: 'Fuchs', it: 'Volpe' },
+        { id: 'owl', emoji: '🦉', de: 'Eule', it: 'Gufo' },
+        { id: 'frog', emoji: '🐸', de: 'Frosch', it: 'Rana' },
+        { id: 'bear', emoji: '🐻', de: 'Bär', it: 'Orso' },
+        { id: 'rabbit', emoji: '🐰', de: 'Hase', it: 'Coniglio' },
+        { id: 'turtle', emoji: '🐢', de: 'Schildkröte', it: 'Tartaruga' },
+        { id: 'whale', emoji: '🐳', de: 'Wal', it: 'Balena' },
+        { id: 'bee', emoji: '🐝', de: 'Biene', it: 'Ape' }
+      ],
+      world: [
+        { id: 'globe', emoji: '🌍', de: 'Erde', it: 'Terra' },
+        { id: 'castle', emoji: '🏰', de: 'Schloss', it: 'Castello' },
+        { id: 'rocket', emoji: '🚀', de: 'Rakete', it: 'Razzo' },
+        { id: 'ship', emoji: '⛵', de: 'Segelboot', it: 'Barca a vela' },
+        { id: 'train', emoji: '🚂', de: 'Zug', it: 'Treno' },
+        { id: 'crown', emoji: '👑', de: 'Krone', it: 'Corona' },
+        { id: 'compass', emoji: '🧭', de: 'Kompass', it: 'Bussola' },
+        { id: 'balloon', emoji: '🎈', de: 'Luftballon', it: 'Palloncino' },
+        { id: 'tent', emoji: '⛺', de: 'Zelt', it: 'Tenda' },
+        { id: 'map', emoji: '🗺️', de: 'Weltkarte', it: 'Mappa' }
+      ],
+      machines: [
+        { id: 'excavator', customSvg: EXCAVATOR_SVG, de: 'Kettenbagger', it: 'Escavatore' },
+        { id: 'tractor', emoji: '🚜', de: 'Traktor', it: 'Trattore' },
+        { id: 'truck', emoji: '🚚', de: 'Lastwagen', it: 'Camion' },
+        { id: 'crane', emoji: '🏗️', de: 'Kran', it: 'Gru' },
+        { id: 'hammer', emoji: '🔨', de: 'Hammer', it: 'Martello' },
+        { id: 'wrench', emoji: '🔧', de: 'Schraubenschlüssel', it: 'Chiave inglese' },
+        { id: 'gear', emoji: '⚙️', de: 'Zahnrad', it: 'Ingranaggio' },
+        { id: 'cone', emoji: '🚧', de: 'Absperrung', it: 'Transenna' },
+        { id: 'helmet', emoji: '⛑️', de: 'Bauhelm', it: 'Casco' },
+        { id: 'wheel', emoji: '🛞', de: 'Rad', it: 'Ruota' }
+      ],
+      nature: [
+        { id: 'sun', emoji: '☀️', de: 'Sonne', it: 'Sole' },
+        { id: 'tree', emoji: '🌳', de: 'Baum', it: 'Albero' },
+        { id: 'flower', emoji: '🌻', de: 'Sonnenblume', it: 'Girasole' },
+        { id: 'rainbow', emoji: '🌈', de: 'Regenbogen', it: 'Arcobaleno' },
+        { id: 'mountain', emoji: '⛰️', de: 'Berg', it: 'Montagna' },
+        { id: 'leaf', emoji: '🍃', de: 'Blatt', it: 'Foglia' },
+        { id: 'moon', emoji: '🌙', de: 'Mond', it: 'Luna' },
+        { id: 'wave', emoji: '🌊', de: 'Welle', it: 'Onda' },
+        { id: 'mushroom', emoji: '🍄', de: 'Pilz', it: 'Fungo' },
+        { id: 'seedling', emoji: '🌱', de: 'Spross', it: 'Germoglio' }
+      ]
+    };
+
+    let memoryCount = 12;
+    let memoryWorld = 'animals';
+    let memoryPlayers = 1;
+    let memoryCards = [];
+    let flippedIndices = [];
+    let memoryLock = false;
+    let currentPlayer = 1;
+    let scores = { 1: 0, 2: 0 };
+
+    function setMemoryCount(cnt) {
+      memoryCount = cnt;
+      document.querySelectorAll('.mem-count-btn').forEach((b) => {
+        const active = Number(b.dataset.memCount) === cnt;
+        b.className = active
+          ? 'mem-count-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-indigo-600 text-white'
+          : 'mem-count-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+      });
+      initMemoryGame();
+    }
+
+    function setMemoryWorld(world) {
+      memoryWorld = world;
+      document.querySelectorAll('.mem-world-btn').forEach((b) => {
+        const active = b.dataset.memWorld === world;
+        b.className = active
+          ? 'mem-world-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-sky-600 text-white'
+          : 'mem-world-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+      });
+      initMemoryGame();
+    }
+
+    function setMemoryPlayers(num) {
+      memoryPlayers = num;
+      document.querySelectorAll('.mem-players-btn').forEach((b) => {
+        const active = Number(b.dataset.memPlayers) === num;
+        b.className = active
+          ? 'mem-players-btn px-3 py-1 rounded-xl text-xs font-bold bg-emerald-600 text-white'
+          : 'mem-players-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+      });
+      initMemoryGame();
+    }
+
+    function initMemoryGame() {
+      const pool = MEMORY_WORLDS[memoryWorld] || MEMORY_WORLDS.animals;
+      const pairCount = Math.min(pool.length, memoryCount / 2);
+      const selected = pool.slice(0, pairCount);
+
+      const deck = [];
+      selected.forEach((item, idx) => {
+        deck.push({ uid: `${item.id}-a-${idx}`, item, matched: false });
+        deck.push({ uid: `${item.id}-b-${idx}`, item, matched: false });
+      });
+
+      // Mischen
+      for (let i = deck.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [deck[i], deck[j]] = [deck[j], deck[i]];
+      }
+
+      memoryCards = deck;
+      flippedIndices = [];
+      memoryLock = false;
+      currentPlayer = 1;
+      scores = { 1: 0, 2: 0 };
+
+      document.getElementById('memory-win-banner').classList.add('hidden');
+      renderMemoryBoard();
+      updateMemoryLabels();
+    }
+
+    function renderMemoryBoard() {
+      const board = document.getElementById('memory-board');
+      board.innerHTML = '';
+
+      memoryCards.forEach((card, idx) => {
+        const wrapper = document.createElement('div');
+        wrapper.className = 'memory-scene h-32 sm:h-36 cursor-pointer';
+
+        const cardEl = document.createElement('div');
+        cardEl.className = 'memory-card w-full h-full';
+        cardEl.dataset.idx = idx;
+
+        const word = currentLang === 'de' ? card.item.de : card.item.it;
+        const visualHtml = card.item.customSvg
+          ? card.item.customSvg
+          : `<div class="text-4xl sm:text-5xl leading-none">${card.item.emoji}</div>`;
+
+        cardEl.innerHTML = `
+          <div class="memory-card-inner">
+            <div class="memory-face bg-gradient-to-br from-indigo-500 to-sky-500 text-white border-2 border-white shadow-md">
+              <span class="font-display text-3xl font-bold">?</span>
+            </div>
+            <div class="memory-face memory-face-front bg-white border-2 border-indigo-200 shadow-md p-2 gap-1.5">
+              ${visualHtml}
+              <span class="mem-card-word font-display font-bold text-xs sm:text-sm text-slate-800 text-center leading-tight px-1">${word}</span>
+            </div>
+          </div>
+        `;
+
+        wrapper.addEventListener('click', () => handleMemoryFlip(idx, cardEl));
+        board.appendChild(wrapper);
+      });
+    }
+
+    function updateMemoryLabels() {
+      const t = TRANSLATIONS[currentLang];
+      const totalPairs = memoryCards.length / 2;
+      const foundPairs = memoryCards.filter((c) => c.matched).length / 2;
+
+      const turnBadge = document.getElementById('memory-turn-badge');
+      const p1Score = document.getElementById('memory-p1-score');
+      const p2Score = document.getElementById('memory-p2-score');
+      const pairsStatus = document.getElementById('memory-pairs-status');
+
+      if (memoryPlayers === 2) {
+        turnBadge.classList.remove('hidden');
+        turnBadge.textContent = currentPlayer === 1 ? t.turnP1 : t.turnP2;
+        p2Score.classList.remove('hidden');
+        p1Score.textContent = `${t.p1Score}: ${scores[1]}`;
+        p2Score.textContent = `${t.p2Score}: ${scores[2]}`;
+      } else {
+        turnBadge.classList.add('hidden');
+        p2Score.classList.add('hidden');
+        p1Score.textContent = `${t.p1Score}: ${scores[1]}`;
+      }
+
+      pairsStatus.textContent = `${t.pairsLabel}: ${foundPairs} / ${totalPairs}`;
+
+      // Kartenwörter in aktiver Sprache aktualisieren
+      document.querySelectorAll('.memory-card').forEach((el) => {
+        const idx = Number(el.dataset.idx);
+        const card = memoryCards[idx];
+        const wordSpan = el.querySelector('.mem-card-word');
+        if (card && wordSpan) {
+          wordSpan.textContent = currentLang === 'de' ? card.item.de : card.item.it;
+        }
+      });
+    }
+
+    function handleMemoryFlip(idx, cardEl) {
+      if (memoryLock) return;
+      const card = memoryCards[idx];
+      if (!card || card.matched || flippedIndices.includes(idx)) return;
+
+      cardEl.classList.add('is-flipped');
+      flippedIndices.push(idx);
+      playTone(540, 0.07, 'sine', 0.1);
+
+      if (flippedIndices.length === 2) {
+        memoryLock = true;
+        const [firstIdx, secondIdx] = flippedIndices;
+        const firstCard = memoryCards[firstIdx];
+        const secondCard = memoryCards[secondIdx];
+        const allCardEls = document.querySelectorAll('.memory-card');
+
+        if (firstCard.item.id === secondCard.item.id) {
+          firstCard.matched = true;
+          secondCard.matched = true;
+          allCardEls[firstIdx].classList.add('is-matched');
+          allCardEls[secondIdx].classList.add('is-matched');
+          scores[currentPlayer]++;
+          playTone(784, 0.14, 'triangle', 0.12, 1046);
+          flippedIndices = [];
+          memoryLock = false;
+          updateMemoryLabels();
+          checkMemoryWin();
+        } else {
+          setTimeout(() => {
+            allCardEls[firstIdx].classList.remove('is-flipped');
+            allCardEls[secondIdx].classList.remove('is-flipped');
+            flippedIndices = [];
+            if (memoryPlayers === 2) {
+              currentPlayer = currentPlayer === 1 ? 2 : 1;
+            }
+            memoryLock = false;
+            updateMemoryLabels();
+          }, 850);
+        }
+      }
+    }
+
+    function checkMemoryWin() {
+      if (memoryCards.length > 0 && memoryCards.every((c) => c.matched)) {
+        playSuccessFanfare();
+        const t = TRANSLATIONS[currentLang];
+        const winText = document.getElementById('memory-win-text');
+        if (memoryPlayers === 1) {
+          winText.textContent = t.winSingle;
+        } else if (scores[1] > scores[2]) {
+          winText.textContent = t.winP1;
+        } else if (scores[2] > scores[1]) {
+          winText.textContent = t.winP2;
+        } else {
+          winText.textContent = t.winTie;
+        }
+        document.getElementById('memory-win-banner').classList.remove('hidden');
+      }
+    }
+
+    /* =========================================================================
+       APP 3: ZAUBER-MALBUCH / ALBUM DA COLORARE MAGICO
+       ========================================================================= */
+    const coloringCanvas = document.getElementById('coloring-canvas');
+    const coloringCtx = coloringCanvas.getContext('2d');
+    let currentColor = '#ef4444';
+    let currentTool = 'brush';
+    let currentTemplate = 'horse';
+    let isDrawing = false;
+    let undoStack = [];
+
+    const PALETTE_COLORS = [
+      '#ef4444', '#f97316', '#f59e0b', '#eab308', '#84cc16',
+      '#22c55e', '#10b981', '#06b6d4', '#3b82f6', '#6366f1',
+      '#a855f7', '#ec4899', '#8b4513', '#1e293b', '#ffffff'
+    ];
+
+    function buildColorPalette() {
+      const container = document.getElementById('color-palette');
+      container.innerHTML = '';
+      PALETTE_COLORS.forEach((hex) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.style.backgroundColor = hex;
+        btn.className = `w-7 h-7 rounded-full border-2 transition ${
+          hex === currentColor ? 'border-slate-900 scale-115 ring-2 ring-sky-400' : 'border-slate-300'
+        }`;
+        btn.addEventListener('click', () => {
+          currentColor = hex;
+          if (currentTool === 'eraser') setColorTool('brush');
+          buildColorPalette();
+          playTone(560, 0.05, 'sine', 0.08);
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function setColorTool(tool) {
+      currentTool = tool;
+      document.querySelectorAll('.tool-btn').forEach((b) => {
+        const active = b.dataset.tool === tool;
+        b.className = active
+          ? 'tool-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white'
+          : 'tool-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+      });
+    }
+
+    function loadColoringTemplate(tpl) {
+      currentTemplate = tpl;
+      document.querySelectorAll('.tpl-btn').forEach((b) => {
+        const active = b.dataset.tpl === tpl;
+        b.className = active
+          ? 'tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-pink-600 text-white'
+          : 'tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+      });
+      drawTemplateOnCanvas(tpl);
+      saveUndoSnapshot();
+    }
+
+    function resizeAndInitColoring() {
+      const rect = coloringCanvas.parentElement.getBoundingClientRect();
+      coloringCanvas.width = Math.max(320, Math.floor(rect.width));
+      coloringCanvas.height = Math.max(260, Math.floor(rect.height));
+      buildColorPalette();
+      drawTemplateOnCanvas(currentTemplate);
+      undoStack = [];
+      saveUndoSnapshot();
+    }
+
+    function saveUndoSnapshot() {
+      if (undoStack.length > 15) undoStack.shift();
+      undoStack.push(coloringCtx.getImageData(0, 0, coloringCanvas.width, coloringCanvas.height));
+    }
+
+    function undoColoring() {
+      if (undoStack.length > 1) {
+        undoStack.pop();
+        const prev = undoStack[undoStack.length - 1];
+        coloringCtx.putImageData(prev, 0, 0);
+        playTone(400, 0.08, 'sine', 0.09);
+      }
+    }
+
+    function drawTemplateOnCanvas(tpl) {
+      const w = coloringCanvas.width;
+      const h = coloringCanvas.height;
+      const cx = w / 2;
+      const cy = h / 2;
+
+      coloringCtx.fillStyle = '#ffffff';
+      coloringCtx.fillRect(0, 0, w, h);
+
+      if (tpl === 'blank') return;
+
+      coloringCtx.save();
+      coloringCtx.strokeStyle = '#1e293b';
+      coloringCtx.lineWidth = 4;
+      coloringCtx.lineCap = 'round';
+      coloringCtx.lineJoin = 'round';
+
+      if (tpl === 'horse' || tpl === 'unicorn') {
+        // Körper
+        coloringCtx.beginPath();
+        coloringCtx.ellipse(cx - 10, cy + 25, 95, 48, 0, 0, Math.PI * 2);
+        coloringCtx.stroke();
+        // Hals & Kopf
+        coloringCtx.beginPath();
+        coloringCtx.ellipse(cx + 65, cy - 25, 42, 28, -0.4, 0, Math.PI * 2);
+        coloringCtx.stroke();
+        // Beine
+        [cx - 75, cx - 40, cx + 35, cx + 65].forEach((lx) => {
+          coloringCtx.strokeRect(lx - 8, cy + 65, 16, 65);
+        });
+        // Horn bei Einhorn
+        if (tpl === 'unicorn') {
+          coloringCtx.beginPath();
+          coloringCtx.moveTo(cx + 75, cy - 50);
+          coloringCtx.lineTo(cx + 102, cy - 102);
+          coloringCtx.lineTo(cx + 90, cy - 45);
+          coloringCtx.closePath();
+          coloringCtx.stroke();
+        }
+      } else if (tpl === 'excavator') {
+        coloringCtx.strokeRect(cx - 85, cy + 45, 150, 32);
+        coloringCtx.strokeRect(cx - 65, cy - 5, 95, 50);
+        coloringCtx.beginPath();
+        coloringCtx.moveTo(cx + 30, cy + 15);
+        coloringCtx.lineTo(cx + 110, cy - 55);
+        coloringCtx.lineTo(cx + 135, cy + 15);
+        coloringCtx.stroke();
+      } else if (tpl === 'butterfly') {
+        coloringCtx.beginPath();
+        coloringCtx.ellipse(cx - 60, cy - 25, 55, 38, -0.3, 0, Math.PI * 2);
+        coloringCtx.ellipse(cx + 60, cy - 25, 55, 38, 0.3, 0, Math.PI * 2);
+        coloringCtx.ellipse(cx - 48, cy + 32, 40, 28, 0.3, 0, Math.PI * 2);
+        coloringCtx.ellipse(cx + 48, cy + 32, 40, 28, -0.3, 0, Math.PI * 2);
+        coloringCtx.stroke();
+        coloringCtx.beginPath();
+        coloringCtx.ellipse(cx, cy + 5, 14, 65, 0, 0, Math.PI * 2);
+        coloringCtx.stroke();
+      } else if (tpl === 'castle') {
+        coloringCtx.strokeRect(cx - 90, cy - 20, 180, 110);
+        coloringCtx.strokeRect(cx - 115, cy - 65, 45, 155);
+        coloringCtx.strokeRect(cx + 70, cy - 65, 45, 155);
+        coloringCtx.beginPath();
+        coloringCtx.moveTo(cx - 120, cy - 65);
+        coloringCtx.lineTo(cx - 92, cy - 115);
+        coloringCtx.lineTo(cx - 65, cy - 65);
+        coloringCtx.closePath();
+        coloringCtx.stroke();
+        coloringCtx.beginPath();
+        coloringCtx.moveTo(cx + 65, cy - 65);
+        coloringCtx.lineTo(cx + 92, cy - 115);
+        coloringCtx.lineTo(cx + 120, cy - 65);
+        coloringCtx.closePath();
+        coloringCtx.stroke();
+      } else if (tpl === 'rocket') {
+        coloringCtx.beginPath();
+        coloringCtx.ellipse(cx, cy, 42, 95, 0, 0, Math.PI * 2);
+        coloringCtx.stroke();
+        coloringCtx.beginPath();
+        coloringCtx.arc(cx, cy - 15, 18, 0, Math.PI * 2);
+        coloringCtx.stroke();
+        coloringCtx.beginPath();
+        coloringCtx.moveTo(cx - 42, cy + 35);
+        coloringCtx.lineTo(cx - 80, cy + 85);
+        coloringCtx.lineTo(cx - 32, cy + 75);
+        coloringCtx.stroke();
+        coloringCtx.beginPath();
+        coloringCtx.moveTo(cx + 42, cy + 35);
+        coloringCtx.lineTo(cx + 80, cy + 85);
+        coloringCtx.lineTo(cx + 32, cy + 75);
+        coloringCtx.stroke();
+      }
+
+      coloringCtx.restore();
+    }
+
+    function getCanvasCoords(e) {
+      const rect = coloringCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: Math.floor(((clientX - rect.left) / rect.width) * coloringCanvas.width),
+        y: Math.floor(((clientY - rect.top) / rect.height) * coloringCanvas.height)
+      };
+    }
+
+    function floodFillColor(startX, startY, fillHex) {
+      const w = coloringCanvas.width;
+      const h = coloringCanvas.height;
+      if (startX < 0 || startX >= w || startY < 0 || startY >= h) return;
+
+      const img = coloringCtx.getImageData(0, 0, w, h);
+      const data = img.data;
+      const idx = (startY * w + startX) * 4;
+      const targetR = data[idx];
+      const targetG = data[idx + 1];
+      const targetB = data[idx + 2];
+
+      const cleanHex = fillHex.replace('#', '');
+      const fillR = parseInt(cleanHex.substring(0, 2), 16);
+      const fillG = parseInt(cleanHex.substring(2, 4), 16);
+      const fillB = parseInt(cleanHex.substring(4, 6), 16);
+
+      if (targetR === fillR && targetG === fillG && targetB === fillB) return;
+
+      const tolerance = 35;
+      const matchesTarget = (pIdx) =>
+        Math.abs(data[pIdx] - targetR) <= tolerance &&
+        Math.abs(data[pIdx + 1] - targetG) <= tolerance &&
+        Math.abs(data[pIdx + 2] - targetB) <= tolerance;
+
+      const visited = new Uint8Array(w * h);
+      const stack = [startX, startY];
+
+      while (stack.length > 0) {
+        const y = stack.pop();
+        const x = stack.pop();
+        if (x < 0 || x >= w || y < 0 || y >= h) continue;
+        const pos = y * w + x;
+        if (visited[pos]) continue;
+        const pIdx = pos * 4;
+        if (!matchesTarget(pIdx)) continue;
+
+        visited[pos] = 1;
+        data[pIdx] = fillR;
+        data[pIdx + 1] = fillG;
+        data[pIdx + 2] = fillB;
+        data[pIdx + 3] = 255;
+
+        stack.push(x + 1, y, x - 1, y, x, y + 1, x, y - 1);
+      }
+
+      coloringCtx.putImageData(img, 0, 0);
+    }
+
+    function paintAtPoint(pt, isStart) {
+      const size = Number(document.getElementById('brush-size-slider').value) || 12;
+
+      if (currentTool === 'fill') {
+        if (isStart) {
+          floodFillColor(pt.x, pt.y, currentColor);
+          playTone(640, 0.09, 'sine', 0.1);
+          saveUndoSnapshot();
+        }
+        return;
+      }
+
+      if (currentTool === 'glitter') {
+        for (let i = 0; i < 8; i++) {
+          const gx = pt.x + (Math.random() - 0.5) * size * 2.2;
+          const gy = pt.y + (Math.random() - 0.5) * size * 2.2;
+          coloringCtx.fillStyle = i % 2 === 0 ? currentColor : '#fde047';
+          coloringCtx.beginPath();
+          coloringCtx.arc(gx, gy, 2 + Math.random() * 3.5, 0, Math.PI * 2);
+          coloringCtx.fill();
+        }
+        return;
+      }
+
+      coloringCtx.strokeStyle = currentTool === 'eraser' ? '#ffffff' : currentColor;
+      coloringCtx.lineWidth = currentTool === 'eraser' ? size * 1.6 : size;
+      coloringCtx.lineCap = 'round';
+      coloringCtx.lineJoin = 'round';
+
+      if (isStart) {
+        coloringCtx.beginPath();
+        coloringCtx.moveTo(pt.x, pt.y);
+      } else {
+        coloringCtx.lineTo(pt.x, pt.y);
+        coloringCtx.stroke();
+      }
+    }
+
+    coloringCanvas.addEventListener('pointerdown', (e) => {
+      isDrawing = true;
+      paintAtPoint(getCanvasCoords(e), true);
+    });
+
+    coloringCanvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing) return;
+      paintAtPoint(getCanvasCoords(e), false);
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (isDrawing) {
+        isDrawing = false;
+        if (currentTool !== 'fill') saveUndoSnapshot();
+      }
+    });
+
+    function triggerMagicFireworks() {
+      playSuccessFanfare();
+      const w = coloringCanvas.width;
+      const h = coloringCanvas.height;
+      const colors = ['#f43f5e', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#fde047'];
+
+      for (let burst = 0; burst < 5; burst++) {
+        const bx = w * (0.15 + Math.random() * 0.7);
+        const by = h * (0.15 + Math.random() * 0.65);
+        for (let p = 0; p < 24; p++) {
+          const angle = (Math.PI * 2 * p) / 24;
+          const dist = 18 + Math.random() * 55;
+          coloringCtx.fillStyle = colors[(burst + p) % colors.length];
+          coloringCtx.beginPath();
+          coloringCtx.arc(bx + Math.cos(angle) * dist, by + Math.sin(angle) * dist, 4, 0, Math.PI * 2);
+          coloringCtx.fill();
+        }
+      }
+      saveUndoSnapshot();
+    }
+
+    /* =========================================================================
+       APP 4: ZÄHLEN & RECHNEN / CONTARE & CALCOLARE
+       ========================================================================= */
+    let mathMaxRange = 5;
+    let mathShowHelp = true;
+    let mathStreak = 0;
+    let currentMathAns = 0;
+
+    function setMathLevel(maxVal) {
+      mathMaxRange = maxVal;
+      document.querySelectorAll('.math-lvl-btn').forEach((b) => {
+        const active = Number(b.dataset.mathLvl) === maxVal;
+        b.className = active
+          ? 'math-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white'
+          : 'math-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700';
+      });
+      generateMathQuestion();
+    }
+
+    function toggleMathHelp() {
+      mathShowHelp = !mathShowHelp;
+      const t = TRANSLATIONS[currentLang];
+      document.getElementById('math-help-label').textContent = mathShowHelp ? t.mathHelpOn : t.mathHelpOff;
+      renderMathDots();
+    }
+
+    function updateMathStreakLabel() {
+      const t = TRANSLATIONS[currentLang];
+      document.getElementById('math-streak-label').textContent = `${t.mathStreak}: ${mathStreak} ⭐`;
+    }
+
+    let mathA = 2;
+    let mathB = 3;
+    let mathOp = '+';
+
+    function generateMathQuestion() {
+      const isPlus = Math.random() < 0.65;
+      mathOp = isPlus ? '+' : '-';
+
+      if (isPlus) {
+        currentMathAns = Math.max(2, Math.floor(Math.random() * (mathMaxRange - 1)) + 2);
+        mathA = Math.floor(Math.random() * (currentMathAns - 1)) + 1;
+        mathB = currentMathAns - mathA;
+      } else {
+        mathA = Math.max(2, Math.floor(Math.random() * mathMaxRange) + 1);
+        mathB = Math.floor(Math.random() * (mathA - 1)) + 1;
+        currentMathAns = mathA - mathB;
+      }
+
+      document.getElementById('math-question-text').textContent = `${mathA} ${mathOp} ${mathB} = ?`;
+      document.getElementById('math-feedback').textContent = '';
+
+      renderMathDots();
+      renderMathChoices();
+    }
+
+    function renderMathDots() {
+      const container = document.getElementById('math-visual-dots');
+      if (!mathShowHelp) {
+        container.innerHTML = '<span class="text-slate-400 font-bold text-sm">✨</span>';
+        return;
+      }
+
+      container.innerHTML = '';
+      for (let i = 0; i < mathA; i++) {
+        const dot = document.createElement('span');
+        dot.className = 'w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-bold inline-flex items-center justify-center shadow';
+        dot.textContent = i + 1;
+        container.appendChild(dot);
+      }
+
+      const sep = document.createElement('span');
+      sep.className = 'font-display text-2xl font-bold text-slate-600 mx-1';
+      sep.textContent = mathOp;
+      container.appendChild(sep);
+
+      for (let j = 0; j < mathB; j++) {
+        const dot = document.createElement('span');
+        dot.className = mathOp === '+'
+          ? 'w-6 h-6 rounded-full bg-amber-400 text-slate-900 text-xs font-bold inline-flex items-center justify-center shadow'
+          : 'w-6 h-6 rounded-full bg-rose-200 text-rose-800 line-through text-xs font-bold inline-flex items-center justify-center border border-rose-400';
+        dot.textContent = j + 1;
+        container.appendChild(dot);
+      }
+    }
+
+    function renderMathChoices() {
+      const choicesContainer = document.getElementById('math-choices');
+      choicesContainer.innerHTML = '';
+
+      const set = new Set([currentMathAns]);
+      while (set.size < 4) {
+        const offset = Math.floor(Math.random() * 5) - 2;
+        const candidate = currentMathAns + offset;
+        if (candidate >= 0 && candidate <= mathMaxRange + 2) {
+          set.add(candidate);
+        } else {
+          set.add(Math.floor(Math.random() * (mathMaxRange + 1)));
+        }
+      }
+
+      const arr = Array.from(set);
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+
+      arr.forEach((num) => {
+        const btn = document.createElement('button');
+        btn.className = 'py-4 rounded-2xl bg-emerald-50 hover:bg-emerald-500 hover:text-white active:scale-95 border-2 border-emerald-200 font-display text-3xl sm:text-4xl font-bold text-slate-800 shadow-sm transition';
+        btn.textContent = num;
+        btn.addEventListener('click', () => checkMathAnswer(num));
+        choicesContainer.appendChild(btn);
+      });
+    }
+
+    function checkMathAnswer(chosen) {
+      const t = TRANSLATIONS[currentLang];
+      const fb = document.getElementById('math-feedback');
+      if (chosen === currentMathAns) {
+        mathStreak++;
+        updateMathStreakLabel();
+        fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-600';
+        fb.textContent = t.mathCorrect;
+        playSuccessFanfare();
+        launchMathConfetti();
+        setTimeout(() => {
+          if (activeAppId === 'math') generateMathQuestion();
+        }, 1150);
+      } else {
+        mathStreak = 0;
+        updateMathStreakLabel();
+        fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-rose-500';
+        fb.textContent = t.mathTryAgain;
+        playTone(240, 0.14, 'sawtooth', 0.08);
+      }
+    }
+
+    function launchMathConfetti() {
+      const canvas = document.getElementById('math-confetti-canvas');
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = rect.width;
+      canvas.height = rect.height;
+      const ctx = canvas.getContext('2d');
+      const colors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#ec4899', '#8b5cf6'];
+
+      const pieces = Array.from({ length: 45 }, () => ({
+        x: Math.random() * canvas.width,
+        y: -15 - Math.random() * 60,
+        vy: 2.5 + Math.random() * 3.5,
+        vx: (Math.random() - 0.5) * 3,
+        size: 6 + Math.random() * 6,
+        color: colors[Math.floor(Math.random() * colors.length)]
+      }));
+
+      let frames = 0;
+      const step = () => {
+        frames++;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        pieces.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x, p.y, p.size, p.size * 0.7);
+        });
+        if (frames < 55) requestAnimationFrame(step);
+        else ctx.clearRect(0, 0, canvas.width, canvas.height);
+      };
+      step();
+    }
+
+    /* =========================================================================
+       APP 5: DIE MAUS-UHR / L'OROLOGIO DEL TOPOLINO
+       ========================================================================= */
+    let clockIntervalId = null;
+    let clockShape = 'heart';
+    let clockShowFace = true;
+
+    function buildClockNumbers() {
+      const numContainer = document.getElementById('clock-numbers');
+      numContainer.innerHTML = '';
+      for (let n = 1; n <= 12; n++) {
+        const angle = ((n * 30 - 90) * Math.PI) / 180;
+        const radius = 38; // Prozent vom Container
+        const x = 50 + radius * Math.cos(angle);
+        const y = 50 + radius * Math.sin(angle);
+
+        const span = document.createElement('span');
+        span.textContent = n;
+        span.className = 'font-display font-bold text-base sm:text-xl text-slate-900 select-none';
+        span.style.position = 'absolute';
+        span.style.left = `${x}%`;
+        span.style.top = `${y}%`;
+        span.style.transform = 'translate(-50%, -50%)';
+        numContainer.appendChild(span);
+      }
+    }
+
+    function setClockShape(shape) {
+      clockShape = shape;
+      document.querySelectorAll('.clock-shape-btn').forEach((b) => {
+        const active = b.dataset.clockShape === shape;
+        b.className = active
+          ? 'clock-shape-btn py-2 px-3 rounded-xl text-xs font-bold bg-violet-600 text-white'
+          : 'clock-shape-btn py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+      });
+      updateClockStyle();
+    }
+
+    function updateClockStyle() {
+      const bgCol = document.getElementById('clock-bg-picker').value;
+      const accCol = document.getElementById('clock-accent-picker').value;
+      const fontVal = document.getElementById('clock-font-select').value;
+
+      document.getElementById('app-mouse-clock').style.fontFamily = fontVal;
+      document.getElementById('clock-digital').style.fontFamily = fontVal;
+
+      const svg = document.getElementById('clock-shape-svg');
+      if (clockShape === 'circle') {
+        svg.innerHTML = `<circle cx="150" cy="150" r="134" fill="${bgCol}" stroke="${accCol}" stroke-width="10" />`;
+      } else if (clockShape === 'square') {
+        svg.innerHTML = `<rect x="22" y="22" width="256" height="256" rx="34" fill="${bgCol}" stroke="${accCol}" stroke-width="10" />`;
+      } else if (clockShape === 'flower') {
+        svg.innerHTML = `
+          <circle cx="150" cy="68" r="46" fill="${bgCol}" stroke="${accCol}" stroke-width="6" />
+          <circle cx="232" cy="150" r="46" fill="${bgCol}" stroke="${accCol}" stroke-width="6" />
+          <circle cx="150" cy="232" r="46" fill="${bgCol}" stroke="${accCol}" stroke-width="6" />
+          <circle cx="68" cy="150" r="46" fill="${bgCol}" stroke="${accCol}" stroke-width="6" />
+          <circle cx="150" cy="150" r="98" fill="${bgCol}" stroke="${accCol}" stroke-width="8" />
+        `;
+      } else {
+        // Herzform
+        svg.innerHTML = `
+          <path d="M150 268 C150 268 28 188 28 102 C28 58 62 28 102 28 C128 28 144 44 150 60 C156 44 172 28 198 28 C238 28 272 58 272 102 C272 188 150 268 150 268 Z"
+                fill="${bgCol}" stroke="${accCol}" stroke-width="10" stroke-linejoin="round" />
+        `;
+      }
+    }
+
+    function toggleClockFace() {
+      clockShowFace = !clockShowFace;
+      const t = TRANSLATIONS[currentLang];
+      document.getElementById('clock-face-status').textContent = clockShowFace ? t.clockFaceOn : t.clockFaceOff;
+      document.getElementById('clock-mouse-face').style.opacity = clockShowFace ? '1' : '0';
+    }
+
+    function updateClockOwnerName() {
+      const raw = document.getElementById('clock-name-input').value.trim();
+      const badge = document.getElementById('clock-owner-badge');
+      if (!raw) {
+        badge.textContent = '';
+        return;
+      }
+      badge.textContent = `${TRANSLATIONS[currentLang].clockOwnerPrefix} ${raw}`;
+    }
+
+    function updateClockTick() {
+      const now = new Date();
+      const sec = now.getSeconds();
+      const min = now.getMinutes();
+      const hr = now.getHours();
+
+      const secDeg = sec * 6;
+      const minDeg = min * 6 + sec * 0.1;
+      const hrDeg = ((hr % 12) + min / 60) * 30;
+
+      document.getElementById('clock-second-hand').style.transform = `rotate(${secDeg}deg)`;
+      document.getElementById('clock-minute-hand').style.transform = `rotate(${minDeg}deg)`;
+      document.getElementById('clock-hour-hand').style.transform = `rotate(${hrDeg}deg)`;
+
+      const pad = (n) => String(n).padStart(2, '0');
+      document.getElementById('clock-digital').textContent = `${pad(hr)}:${pad(min)}:${pad(sec)}`;
+
+      const t = TRANSLATIONS[currentLang];
+      document.getElementById('clock-date').textContent =
+        `${t.weekdays[now.getDay()]}, ${now.getDate()}. ${t.months[now.getMonth()]} ${now.getFullYear()}`;
+    }
+
+    function startClockLoop() {
+      buildClockNumbers();
+      updateClockStyle();
+      updateClockTick();
+      if (clockIntervalId) clearInterval(clockIntervalId);
+      clockIntervalId = setInterval(updateClockTick, 1000);
+    }
+
+    /* =========================================================================
+       APP 6: TIPPEN-APP / DIGITAZIONE MAGICA (aus Tippen.html eingebettet)
+       ========================================================================= */
+    const typingFadeDelayOptions = [3000, 5000, 10000, 15000, 0];
+    let typingCurrentFadeIdx = 1; // 5 Sek.
+
+    const TYPING_FONTS = [
+      'Arial, sans-serif', 'Comic Sans MS, cursive', 'Courier New, monospace',
+      'Verdana, sans-serif', 'Helvetica, sans-serif', 'Georgia, serif',
+      'Trebuchet MS, sans-serif', 'Impact, sans-serif', 'Palatino, serif',
+      'Garamond, serif', 'Fredoka, sans-serif', 'Comic Neue, cursive',
+      'Pacifico, cursive', 'Nunito, sans-serif', 'Times New Roman, serif',
+      'Lucida Console, monospace', 'Tahoma, sans-serif', 'Century Gothic, sans-serif',
+      'Candara, sans-serif', 'Consolas, monospace', 'Franklin Gothic Medium, sans-serif',
+      'Gill Sans, sans-serif', 'Copperplate, fantasy', 'Brush Script MT, cursive'
+    ];
+
+    const TYPING_THEMES = [
+      ['#000000', '#ffffff'], ['#ffffff', '#000000'], ['#1e90ff', '#ffffff'],
+      ['#ff1493', '#ffff00'], ['#32cd32', '#00008b'], ['#800080', '#ffd700'],
+      ['#fdf5e6', '#8b4513'], ['#2f4f4f', '#e0ffff'], ['#ff4500', '#ffffff'],
+      ['#ffff00', '#000080'], ['#4b0082', '#e6e6fa'], ['#7fffd4', '#006400'],
+      ['#8b0000', '#ffa500'], ['#ff69b4', '#4b0082'], ['#008080', '#f0fff0'],
+      ['#20b2aa', '#fff5ee'], ['#778899', '#f8f8ff'], ['#bc8f8f', '#556b2f'],
+      ['#da70d6', '#483d8b'], ['#eee8aa', '#8b4513'], ['#66cdaa', '#000000'],
+      ['#d2691e', '#ffffff'], ['#4682b4', '#f0f8ff'], ['#5f9ea0', '#000080']
+    ];
+
+    let typingThemeIdx = 0;
+    let typingFontIdx = 0;
+    let typingLastText = '';
+    let typingFadeTimer = null;
+
+    const typingSection = document.getElementById('app-typing');
+    const typingHiddenInput = document.getElementById('typing-hidden-input');
+    const typingDisplayText = document.getElementById('typing-display-text');
+    const typingDisplayContainer = document.getElementById('typing-display-container');
+    const typingMenuModal = document.getElementById('typing-menu-modal');
+    const typingBtnMenu = document.getElementById('typing-btn-menu');
+    const typingBtnToggleTimer = document.getElementById('typing-btn-toggle-timer');
+
+    function focusTypingInput() {
+      if (activeAppId === 'typing' && !typingMenuModal.classList.contains('open')) {
+        setTimeout(() => typingHiddenInput.focus(), 40);
+      }
+    }
+
+    function clearTypingFadeTimer() {
+      if (typingFadeTimer) {
+        clearTimeout(typingFadeTimer);
+        typingFadeTimer = null;
+      }
+      typingBtnMenu.classList.remove('timer-active');
+    }
+
+    function updateTypingTimerLabel() {
+      const t = TRANSLATIONS[currentLang];
+      typingBtnToggleTimer.textContent = `⏱️ ${t.typingTimerPrefix}: ${t.typingTimerOptions[typingCurrentFadeIdx]}`;
+    }
+
+    typingBtnToggleTimer.addEventListener('click', () => {
+      typingCurrentFadeIdx = (typingCurrentFadeIdx + 1) % typingFadeDelayOptions.length;
+      updateTypingTimerLabel();
+      focusTypingInput();
+    });
+
+    document.getElementById('typing-btn-sound').addEventListener('click', () => {
+      toggleGlobalMute();
+      focusTypingInput();
+    });
+
+    document.getElementById('typing-btn-clear').addEventListener('click', () => {
+      clearTypingFadeTimer();
+      typingHiddenInput.value = '';
+      typingLastText = '';
+      typingDisplayText.textContent = '';
+      typingDisplayText.style.opacity = '1';
+      playTone(300, 0.14, 'triangle', 0.14, 150);
+      focusTypingInput();
+    });
+
+    typingDisplayContainer.addEventListener('click', () => {
+      focusTypingInput();
+    });
+
+    function resetTypingFadeTimer() {
+      clearTypingFadeTimer();
+      typingDisplayText.style.opacity = '1';
+      void typingBtnMenu.offsetWidth;
+
+      const delay = typingFadeDelayOptions[typingCurrentFadeIdx];
+      if (delay > 0 && typingHiddenInput.value.trim() !== '') {
+        typingBtnMenu.style.animationDuration = `${delay / 1000}s`;
+        typingBtnMenu.classList.add('timer-active');
+
+        typingFadeTimer = setTimeout(() => {
+          typingBtnMenu.classList.remove('timer-active');
+          typingDisplayText.style.opacity = '0';
+          setTimeout(() => {
+            typingHiddenInput.value = '';
+            typingLastText = '';
+            typingDisplayText.textContent = '';
+            typingDisplayText.style.opacity = '1';
+          }, 1500);
+        }, delay);
+      }
+    }
+
+    typingHiddenInput.addEventListener('input', () => {
+      const newText = typingHiddenInput.value;
+      if (newText.length < typingLastText.length) {
+        playTone(300, 0.14, 'triangle', 0.15, 150);
+        typingDisplayText.style.opacity = '0.35';
+        setTimeout(() => {
+          typingDisplayText.style.opacity = '1';
+        }, 150);
+      } else if (newText.length > typingLastText.length) {
+        playTone(620, 0.06, 'sine', 0.1);
+      }
+
+      typingLastText = newText;
+      typingDisplayText.textContent = newText;
+      updateTypingFontSize();
+      resetTypingFadeTimer();
+    });
+
+    function updateTypingFontSize() {
+      const sample = typingDisplayText.textContent || 'A';
+      let fontSize = 260;
+      typingDisplayText.style.fontSize = `${fontSize}px`;
+
+      const maxW = typingDisplayContainer.clientWidth - 24;
+      const maxH = typingDisplayContainer.clientHeight - 24;
+
+      while ((typingDisplayText.scrollWidth > maxW || typingDisplayText.scrollHeight > maxH) && fontSize > 18) {
+        fontSize -= 4;
+        typingDisplayText.style.fontSize = `${fontSize}px`;
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      if (activeAppId === 'typing') updateTypingFontSize();
+    });
+
+    function applyTypingStyle() {
+      const theme = TYPING_THEMES[typingThemeIdx];
+      typingSection.style.backgroundColor = theme[0];
+      typingDisplayText.style.color = theme[1];
+      typingDisplayText.style.fontFamily = TYPING_FONTS[typingFontIdx];
+      updateTypingFontSize();
+    }
+
+    const typingMainMenuView = document.getElementById('typing-main-menu-view');
+    const typingDesignGridView = document.getElementById('typing-design-grid-view');
+    const typingFontGridView = document.getElementById('typing-font-grid-view');
+
+    typingBtnMenu.addEventListener('click', () => {
+      clearTypingFadeTimer();
+      updateTypingTimerLabel();
+      setupTypingMenuPreviews();
+      typingMainMenuView.style.display = 'flex';
+      typingDesignGridView.classList.remove('active');
+      typingFontGridView.classList.remove('active');
+      typingMenuModal.classList.add('open');
+    });
+
+    document.getElementById('typing-btn-modal-close').addEventListener('click', () => {
+      typingMenuModal.classList.remove('open');
+      focusTypingInput();
+      resetTypingFadeTimer();
+    });
+
+    document.getElementById('typing-open-design-btn').addEventListener('click', () => {
+      typingMainMenuView.style.display = 'none';
+      typingDesignGridView.classList.add('active');
+    });
+
+    document.getElementById('typing-open-font-btn').addEventListener('click', () => {
+      typingMainMenuView.style.display = 'none';
+      typingFontGridView.classList.add('active');
+    });
+
+    function setupTypingMenuPreviews() {
+      const preview = typingDisplayText.textContent && typingDisplayText.textContent.trim()
+        ? typingDisplayText.textContent
+        : 'ABC';
+
+      typingDesignGridView.innerHTML = '';
+      TYPING_THEMES.forEach((th, idx) => {
+        const el = document.createElement('div');
+        el.className = 'typing-grid-item';
+        el.style.backgroundColor = th[0];
+        el.style.color = th[1];
+        el.style.fontFamily = TYPING_FONTS[typingFontIdx];
+        el.textContent = preview;
+        el.addEventListener('click', () => {
+          typingThemeIdx = idx;
+          applyTypingStyle();
+          typingMenuModal.classList.remove('open');
+          focusTypingInput();
+          resetTypingFadeTimer();
+        });
+        typingDesignGridView.appendChild(el);
+      });
+
+      typingFontGridView.innerHTML = '';
+      TYPING_FONTS.forEach((fn, idx) => {
+        const el = document.createElement('div');
+        el.className = 'typing-grid-item';
+        el.style.backgroundColor = '#ffffff';
+        el.style.color = '#0f172a';
+        el.style.fontFamily = fn;
+        el.textContent = preview;
+        el.addEventListener('click', () => {
+          typingFontIdx = idx;
+          applyTypingStyle();
+          typingMenuModal.classList.remove('open');
+          focusTypingInput();
+          resetTypingFadeTimer();
+        });
+        typingFontGridView.appendChild(el);
+      });
+    }
+
+    // Initialisierung beim Start
+    applyTypingStyle();
+    setLanguage('de');
+  </script>
 </body>
 </html>
