@@ -36,12 +36,6 @@
       font-family: var(--font-display);
     }
 
-    /* Sanfte Schwebanimation für Kacheln */
-    @keyframes floatSlow {
-      0%, 100% { transform: translateY(0px); }
-      50% { transform: translateY(-4px); }
-    }
-
     .app-card {
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
     }
@@ -335,7 +329,7 @@
       color: #fff;
     }
 
-    /* Kapselung für App 6: Tippen-App (aus Tippen.html) */
+    /* Kapselung für App 6: Tippen-App */
     #app-typing {
       position: relative;
       width: 100%;
@@ -483,6 +477,19 @@
     #app-typing .typing-grid-item:hover {
       transform: scale(1.03);
     }
+
+    /* App 7: Klangplatten im Spielbrett */
+    .sound-pad {
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, filter 0.15s ease;
+    }
+    .sound-pad:hover {
+      transform: translateY(-4px);
+    }
+    .sound-pad.is-playing {
+      transform: translateY(2px) scale(0.96);
+      filter: brightness(1.15);
+      box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.8), 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -506,14 +513,14 @@
               Kinder Spielesammlung
             </div>
             <div id="global-site-subtitle" class="text-xs text-slate-500 font-semibold hidden sm:block">
-              6 Lern- & Spielwelten für neugierige Kinder
+              8 Lern- & Spielwelten für neugierige Kinder
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Rechte Seite: Sprache, Ton, Vollbild -->
-      <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+      <!-- Rechte Seite: Sprache, Vorlesen, Ton, Vollbild -->
+      <div class="flex items-center gap-1.5 sm:gap-2 flex-wrap">
         <!-- Sprachumschaltung DE / IT -->
         <div class="inline-flex rounded-xl bg-slate-100 p-1 border border-slate-200" role="group" aria-label="Language switcher">
           <button id="lang-btn-de" onclick="setLanguage('de')" class="px-2.5 py-1.5 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1 bg-white text-slate-900 shadow-sm">
@@ -525,6 +532,12 @@
             <span>IT</span>
           </button>
         </div>
+
+        <!-- Vorlesen: An / Aus -->
+        <button id="global-speech-btn" onclick="toggleSpeechEnabled()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 font-bold text-xs sm:text-sm transition flex items-center gap-1.5 active:scale-95">
+          <span id="global-speech-icon">🗣️</span>
+          <span id="global-speech-text">Vorlesen: An</span>
+        </button>
 
         <!-- Globaler Ton-Schalter -->
         <button id="global-sound-btn" onclick="toggleGlobalMute()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 font-bold text-xs sm:text-sm transition flex items-center gap-1.5 active:scale-95">
@@ -546,7 +559,6 @@
 
     <!-- ==================== HAUPTMENÜ ==================== -->
     <section id="view-home" class="space-y-6">
-      <!-- Willkommensbanner mit Sprachauswahl -->
       <div class="rounded-3xl bg-white/85 backdrop-blur border border-white shadow-lg p-5 sm:p-7 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-5">
         <div class="space-y-1.5">
           <span id="home-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-800 text-xs sm:text-sm font-extrabold">
@@ -556,11 +568,10 @@
             Was möchtest du heute spielen?
           </h1>
           <p id="home-description" class="text-slate-600 text-sm sm:text-base max-w-2xl">
-            Wähle eines der 6 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton und Vollbildmodus.
+            Wähle eines der 8 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.
           </p>
         </div>
 
-        <!-- Sprachumschaltung direkt im Hauptmenü -->
         <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex flex-col sm:flex-row lg:flex-col items-stretch sm:items-center lg:items-stretch gap-2 w-full sm:w-auto lg:w-60">
           <span id="home-lang-label" class="text-xs font-extrabold uppercase tracking-wider text-slate-500 text-center">
             Sprache / Lingua
@@ -578,12 +589,12 @@
         </div>
       </div>
 
-      <!-- Raster mit 6 großen App-Kacheln -->
-      <div id="apps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <!-- Raster mit 8 großen App-Kacheln -->
+      <div id="apps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <!-- App 1 -->
-        <button onclick="openApp('pony')" class="app-card text-left rounded-3xl bg-gradient-to-br from-amber-50 to-orange-100 border-2 border-amber-200/80 p-6 flex flex-col justify-between gap-4 shadow-md">
+        <button onclick="openApp('pony')" class="app-card text-left rounded-3xl bg-gradient-to-br from-amber-50 to-orange-100 border-2 border-amber-200/80 p-5 flex flex-col justify-between gap-4 shadow-md">
           <div class="flex items-start justify-between gap-3">
-            <div class="w-16 h-16 rounded-2xl bg-amber-400/30 border border-amber-300 flex items-center justify-center text-4xl shadow-inner">
+            <div class="w-14 h-14 rounded-2xl bg-amber-400/30 border border-amber-300 flex items-center justify-center text-3xl shadow-inner">
               🐴
             </div>
             <span id="age-pony" class="px-3 py-1 rounded-full bg-amber-500 text-white text-xs font-extrabold">
@@ -591,21 +602,21 @@
             </span>
           </div>
           <div>
-            <h2 id="title-pony" class="font-display text-2xl font-bold text-slate-800 mb-1">Pony-Abenteuer</h2>
-            <p id="desc-pony" class="text-slate-600 text-sm leading-relaxed">
-              Springe mit Doppelsprung über Hindernisse, wähle die Fellfarbe, streichle dein Pony und sammle Sterne, Äpfel und Schleifen!
+            <h2 id="title-pony" class="font-display text-xl font-bold text-slate-800 mb-1">Pony-Abenteuer</h2>
+            <p id="desc-pony" class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Springe mit Doppelsprung über Hindernisse, pausiere jederzeit, streichle dein Pony und sammle Sterne, Äpfel und Schleifen!
             </p>
           </div>
-          <div class="flex items-center justify-between pt-2 border-t border-amber-200/70 text-amber-900 font-bold text-sm">
+          <div class="flex items-center justify-between pt-2 border-t border-amber-200/70 text-amber-900 font-bold text-xs sm:text-sm">
             <span id="start-pony">Spielen starten →</span>
             <span>⭐ 🍎 🎀</span>
           </div>
         </button>
 
         <!-- App 2 -->
-        <button onclick="openApp('memory')" class="app-card text-left rounded-3xl bg-gradient-to-br from-sky-50 to-indigo-100 border-2 border-sky-200/80 p-6 flex flex-col justify-between gap-4 shadow-md">
+        <button onclick="openApp('memory')" class="app-card text-left rounded-3xl bg-gradient-to-br from-sky-50 to-indigo-100 border-2 border-sky-200/80 p-5 flex flex-col justify-between gap-4 shadow-md">
           <div class="flex items-start justify-between gap-3">
-            <div class="w-16 h-16 rounded-2xl bg-sky-400/30 border border-sky-300 flex items-center justify-center text-4xl shadow-inner">
+            <div class="w-14 h-14 rounded-2xl bg-sky-400/30 border border-sky-300 flex items-center justify-center text-3xl shadow-inner">
               🚜
             </div>
             <span id="age-memory" class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-extrabold">
@@ -613,21 +624,21 @@
             </span>
           </div>
           <div>
-            <h2 id="title-memory" class="font-display text-2xl font-bold text-slate-800 mb-1">Tier- & Welt-Memory</h2>
-            <p id="desc-memory" class="text-slate-600 text-sm leading-relaxed">
-              Finde Paare mit 8, 12, 16 oder 20 Karten in 4 Themenwelten, allein oder zu zweit, mit klaren Wörtern auf Deutsch und Italienisch.
+            <h2 id="title-memory" class="font-display text-xl font-bold text-slate-800 mb-1">Tier- & Welt-Memory</h2>
+            <p id="desc-memory" class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Finde Paare mit 8, 12, 16 oder 20 Karten in 4 Themenwelten, allein oder zu zweit, mit Vorlesefunktion auf Deutsch und Italienisch.
             </p>
           </div>
-          <div class="flex items-center justify-between pt-2 border-t border-sky-200/70 text-indigo-900 font-bold text-sm">
+          <div class="flex items-center justify-between pt-2 border-t border-sky-200/70 text-indigo-900 font-bold text-xs sm:text-sm">
             <span id="start-memory">Spielen starten →</span>
             <span>🐾 🌍 🚜</span>
           </div>
         </button>
 
         <!-- App 3 -->
-        <button onclick="openApp('coloring')" class="app-card text-left rounded-3xl bg-gradient-to-br from-pink-50 to-rose-100 border-2 border-pink-200/80 p-6 flex flex-col justify-between gap-4 shadow-md">
+        <button onclick="openApp('coloring')" class="app-card text-left rounded-3xl bg-gradient-to-br from-pink-50 to-rose-100 border-2 border-pink-200/80 p-5 flex flex-col justify-between gap-4 shadow-md">
           <div class="flex items-start justify-between gap-3">
-            <div class="w-16 h-16 rounded-2xl bg-pink-400/30 border border-pink-300 flex items-center justify-center text-4xl shadow-inner">
+            <div class="w-14 h-14 rounded-2xl bg-pink-400/30 border border-pink-300 flex items-center justify-center text-3xl shadow-inner">
               🎨
             </div>
             <span id="age-coloring" class="px-3 py-1 rounded-full bg-pink-600 text-white text-xs font-extrabold">
@@ -635,21 +646,21 @@
             </span>
           </div>
           <div>
-            <h2 id="title-coloring" class="font-display text-2xl font-bold text-slate-800 mb-1">Zauber-Malbuch</h2>
-            <p id="desc-coloring" class="text-slate-600 text-sm leading-relaxed">
-              Male Pferd, Einhorn, Bagger, Schmetterling, Schloss, Rakete oder ein leeres Blatt mit Pinsel, Fülleimer, Glitzer und Feuerwerk aus!
+            <h2 id="title-coloring" class="font-display text-xl font-bold text-slate-800 mb-1">Zauber-Malbuch</h2>
+            <p id="desc-coloring" class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Male detaillierte Vorlagen mit Pinsel, Fülleimer, Glitzer und Feuerwerk aus und speichere dein Kunstwerk als PNG!
             </p>
           </div>
-          <div class="flex items-center justify-between pt-2 border-t border-pink-200/70 text-pink-900 font-bold text-sm">
+          <div class="flex items-center justify-between pt-2 border-t border-pink-200/70 text-pink-900 font-bold text-xs sm:text-sm">
             <span id="start-coloring">Spielen starten →</span>
-            <span>🦄 ✨ 🚀</span>
+            <span>🦄 ✨ 💾</span>
           </div>
         </button>
 
         <!-- App 4 -->
-        <button onclick="openApp('math')" class="app-card text-left rounded-3xl bg-gradient-to-br from-emerald-50 to-teal-100 border-2 border-emerald-200/80 p-6 flex flex-col justify-between gap-4 shadow-md">
+        <button onclick="openApp('math')" class="app-card text-left rounded-3xl bg-gradient-to-br from-emerald-50 to-teal-100 border-2 border-emerald-200/80 p-5 flex flex-col justify-between gap-4 shadow-md">
           <div class="flex items-start justify-between gap-3">
-            <div class="w-16 h-16 rounded-2xl bg-emerald-400/30 border border-emerald-300 flex items-center justify-center text-4xl shadow-inner">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-400/30 border border-emerald-300 flex items-center justify-center text-3xl shadow-inner">
               🔢
             </div>
             <span id="age-math" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold">
@@ -657,21 +668,21 @@
             </span>
           </div>
           <div>
-            <h2 id="title-math" class="font-display text-2xl font-bold text-slate-800 mb-1">Zählen & Rechnen</h2>
-            <p id="desc-math" class="text-slate-600 text-sm leading-relaxed">
-              Übe Zählen, Plus und Minus bis 5, 10 oder 20 mit Zählpunkten, Zählhilfe und buntem Konfetti-Feuerwerk bei jeder richtigen Antwort.
+            <h2 id="title-math" class="font-display text-xl font-bold text-slate-800 mb-1">Zählen & Rechnen</h2>
+            <p id="desc-math" class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Wähle Zählen, Plus oder Minus bis 5, 10 oder 20 mit Zählpunkten, Vorlese-Button und buntem Konfetti-Feuerwerk.
             </p>
           </div>
-          <div class="flex items-center justify-between pt-2 border-t border-emerald-200/70 text-emerald-900 font-bold text-sm">
+          <div class="flex items-center justify-between pt-2 border-t border-emerald-200/70 text-emerald-900 font-bold text-xs sm:text-sm">
             <span id="start-math">Spielen starten →</span>
-            <span>➕ ➖ 🎉</span>
+            <span>➕ ➖ 🗣️</span>
           </div>
         </button>
 
         <!-- App 5 -->
-        <button onclick="openApp('clock')" class="app-card text-left rounded-3xl bg-gradient-to-br from-violet-50 to-purple-100 border-2 border-violet-200/80 p-6 flex flex-col justify-between gap-4 shadow-md">
+        <button onclick="openApp('clock')" class="app-card text-left rounded-3xl bg-gradient-to-br from-violet-50 to-purple-100 border-2 border-violet-200/80 p-5 flex flex-col justify-between gap-4 shadow-md">
           <div class="flex items-start justify-between gap-3">
-            <div class="w-16 h-16 rounded-2xl bg-violet-400/30 border border-violet-300 flex items-center justify-center text-4xl shadow-inner">
+            <div class="w-14 h-14 rounded-2xl bg-violet-400/30 border border-violet-300 flex items-center justify-center text-3xl shadow-inner">
               🐭
             </div>
             <span id="age-clock" class="px-3 py-1 rounded-full bg-violet-600 text-white text-xs font-extrabold">
@@ -679,21 +690,21 @@
             </span>
           </div>
           <div>
-            <h2 id="title-clock" class="font-display text-2xl font-bold text-slate-800 mb-1">Die Maus-Uhr</h2>
-            <p id="desc-clock" class="text-slate-600 text-sm leading-relaxed">
-              Gestalte deine eigene Uhr mit Herz, Kreis, Quadrat oder Blume, Farben, Schriften, Mäusegesicht, eigenem Namen und Echtzeit-Zeigern.
+            <h2 id="title-clock" class="font-display text-xl font-bold text-slate-800 mb-1">Die Maus-Uhr</h2>
+            <p id="desc-clock" class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Gestalte deine eigene Uhr mit Herz, Kreis, Quadrat oder Blume, Farben, Schriften, Mäusegesicht, Namen und Echtzeit-Zeigern.
             </p>
           </div>
-          <div class="flex items-center justify-between pt-2 border-t border-violet-200/70 text-violet-900 font-bold text-sm">
+          <div class="flex items-center justify-between pt-2 border-t border-violet-200/70 text-violet-900 font-bold text-xs sm:text-sm">
             <span id="start-clock">Spielen starten →</span>
             <span>🕒 🌸 ⭐</span>
           </div>
         </button>
 
         <!-- App 6 -->
-        <button onclick="openApp('typing')" class="app-card text-left rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-slate-700 p-6 flex flex-col justify-between gap-4 shadow-md text-white">
+        <button onclick="openApp('typing')" class="app-card text-left rounded-3xl bg-gradient-to-br from-slate-800 to-slate-900 border-2 border-slate-700 p-5 flex flex-col justify-between gap-4 shadow-md text-white">
           <div class="flex items-start justify-between gap-3">
-            <div class="w-16 h-16 rounded-2xl bg-yellow-400/20 border border-yellow-400/40 flex items-center justify-center text-4xl shadow-inner">
+            <div class="w-14 h-14 rounded-2xl bg-yellow-400/20 border border-yellow-400/40 flex items-center justify-center text-3xl shadow-inner">
               ⌨️
             </div>
             <span id="age-typing" class="px-3 py-1 rounded-full bg-amber-400 text-slate-900 text-xs font-extrabold">
@@ -701,14 +712,58 @@
             </span>
           </div>
           <div>
-            <h2 id="title-typing" class="font-display text-2xl font-bold text-white mb-1">Tippen-App</h2>
-            <p id="desc-typing" class="text-slate-300 text-sm leading-relaxed">
+            <h2 id="title-typing" class="font-display text-xl font-bold text-white mb-1">Tippen-App</h2>
+            <p id="desc-typing" class="text-slate-300 text-xs sm:text-sm leading-relaxed">
               Riesige Buchstaben und Wörter beim Tippen mit automatischer Größe, Verblass-Timer, 24 Designs, 24 Schriften und Tastentönen.
             </p>
           </div>
-          <div class="flex items-center justify-between pt-2 border-t border-slate-700 text-amber-300 font-bold text-sm">
+          <div class="flex items-center justify-between pt-2 border-t border-slate-700 text-amber-300 font-bold text-xs sm:text-sm">
             <span id="start-typing">Spielen starten →</span>
             <span>🔤 🎨 ⏱️</span>
+          </div>
+        </button>
+
+        <!-- App 7: Klang- & Musik-Spielbrett -->
+        <button onclick="openApp('music')" class="app-card text-left rounded-3xl bg-gradient-to-br from-cyan-50 to-teal-100 border-2 border-cyan-200/80 p-5 flex flex-col justify-between gap-4 shadow-md">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-cyan-400/30 border border-cyan-300 flex items-center justify-center text-3xl shadow-inner">
+              🎵
+            </div>
+            <span id="age-music" class="px-3 py-1 rounded-full bg-cyan-600 text-white text-xs font-extrabold">
+              ab 3 Jahren
+            </span>
+          </div>
+          <div>
+            <h2 id="title-music" class="font-display text-xl font-bold text-slate-800 mb-1">Klang- & Musik-Spielbrett</h2>
+            <p id="desc-music" class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Spiele 8 bunte Klangplatten von C5 bis C6 mit Xylophon, Glocke oder Sanft sowie Tonleiter und Sternenlied!
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-cyan-200/70 text-cyan-950 font-bold text-xs sm:text-sm">
+            <span id="start-music">Spielen starten →</span>
+            <span>🎼 🔔 ⭐</span>
+          </div>
+        </button>
+
+        <!-- App 8: Uhrzeit-Trainer -->
+        <button onclick="openApp('time-trainer')" class="app-card text-left rounded-3xl bg-gradient-to-br from-rose-50 to-amber-100 border-2 border-rose-200/80 p-5 flex flex-col justify-between gap-4 shadow-md">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-rose-400/30 border border-rose-300 flex items-center justify-center text-3xl shadow-inner">
+              🕰️
+            </div>
+            <span id="age-time-trainer" class="px-3 py-1 rounded-full bg-rose-600 text-white text-xs font-extrabold">
+              6–10 Jahre
+            </span>
+          </div>
+          <div>
+            <h2 id="title-time-trainer" class="font-display text-xl font-bold text-slate-800 mb-1">Uhrzeit-Trainer</h2>
+            <p id="desc-time-trainer" class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Lerne Uhrzeiten ablesen oder stelle Stunden- und Minutenzeiger in 5er-Schritten auf dem interaktiven Zifferblatt ein.
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-rose-200/70 text-rose-950 font-bold text-xs sm:text-sm">
+            <span id="start-time-trainer">Spielen starten →</span>
+            <span>⏰ 🎯 🗣️</span>
           </div>
         </button>
       </div>
@@ -726,7 +781,6 @@
         </div>
 
         <div class="flex items-center gap-2 flex-wrap">
-          <!-- Fellfarben-Auswahl -->
           <div class="flex items-center gap-1.5 bg-amber-50 px-2.5 py-1.5 rounded-2xl border border-amber-200">
             <span id="pony-coat-label" class="text-xs font-bold text-amber-900 mr-1">Fell:</span>
             <button onclick="setPonyCoat('brown')" id="coat-btn-brown" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-800 text-white shadow">Braun</button>
@@ -735,13 +789,16 @@
             <button onclick="setPonyCoat('unicorn')" id="coat-btn-unicorn" class="px-2.5 py-1 rounded-xl text-xs font-bold bg-pink-400 text-white">Einhorn</button>
           </div>
 
-          <!-- Streicheln-Button -->
           <button onclick="petPony()" id="pony-pet-btn" class="px-3.5 py-2 rounded-2xl bg-pink-500 hover:bg-pink-600 active:scale-95 text-white font-bold text-sm shadow transition flex items-center gap-1.5">
             <span>💖</span>
             <span id="pony-pet-label">Streicheln</span>
           </button>
 
-          <!-- Vollbild-Button in App 1 -->
+          <button onclick="togglePonyPause()" id="pony-pause-btn" class="px-3.5 py-2 rounded-2xl bg-amber-100 hover:bg-amber-200 active:scale-95 text-amber-950 font-bold text-sm border border-amber-300 transition flex items-center gap-1.5">
+            <span id="pony-pause-icon">⏸️</span>
+            <span id="pony-pause-label">Pause</span>
+          </button>
+
           <button onclick="toggleFullscreen()" class="px-3.5 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-sm border border-emerald-300 transition flex items-center gap-1.5">
             <span>⛶</span>
             <span class="app-fs-label">Vollbild</span>
@@ -766,9 +823,25 @@
       </div>
 
       <!-- Canvas für Pony-Abenteuer -->
-      <div class="relative w-full rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-sky-200" style="height: min(62vh, 500px);">
+      <div id="pony-canvas-box" class="relative w-full rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-sky-200 transition-colors duration-200" style="height: min(62vh, 500px);">
         <canvas id="pony-canvas" class="w-full h-full block cursor-pointer"></canvas>
-        <div class="absolute bottom-3 left-1/2 -translate-x-1/2 flex items-center gap-3">
+
+        <!-- Sprechblase / Hindernis-Feedback (ponyHitBubble) -->
+        <div id="ponyHitBubble" class="hidden pointer-events-none absolute top-4 left-1/2 -translate-x-1/2 z-20 px-4 py-2 rounded-full bg-rose-600/95 text-white font-display font-bold text-sm sm:text-base shadow-lg border-2 border-white">
+          💫 Hoppla!
+        </div>
+
+        <!-- Pausen-Hinweis -->
+        <div id="pony-pause-overlay" class="hidden absolute inset-0 bg-slate-900/45 backdrop-blur-[2px] z-10 flex flex-col items-center justify-center gap-3 text-white">
+          <div id="pony-pause-banner" class="px-6 py-3 rounded-2xl bg-slate-900/90 font-display text-2xl sm:text-3xl font-bold shadow-xl border border-white/20">
+            ⏸️ Spiel pausiert
+          </div>
+          <button onclick="togglePonyPause()" class="px-6 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-display font-bold text-base shadow-lg">
+            ▶️ <span id="pony-resume-label">Weiter</span>
+          </button>
+        </div>
+
+        <div class="absolute bottom-3 left-1/2 -translate-x-1/2 z-20 flex items-center gap-3">
           <button onclick="triggerPonyJump()" id="pony-jump-btn" class="px-6 py-2.5 rounded-full bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-900 font-display font-bold text-base sm:text-lg shadow-lg border-2 border-white">
             ⬆️ <span id="pony-jump-label">Springen</span>
           </button>
@@ -802,9 +875,7 @@
           </div>
         </div>
 
-        <!-- Einstellungen: Kartenanzahl, Themenwelt, Spielerzahl -->
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3 pt-2 border-t border-slate-100">
-          <!-- Kartenanzahl -->
           <div class="flex flex-wrap items-center gap-1.5">
             <span id="memory-count-label" class="text-xs font-extrabold text-slate-500 mr-1">Karten:</span>
             <button onclick="setMemoryCount(8)" data-mem-count="8" class="mem-count-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">8</button>
@@ -813,7 +884,6 @@
             <button onclick="setMemoryCount(20)" data-mem-count="20" class="mem-count-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-700">20</button>
           </div>
 
-          <!-- 4 Themenwelten -->
           <div class="flex flex-wrap items-center gap-1.5">
             <span id="memory-world-label" class="text-xs font-extrabold text-slate-500 mr-1">Welt:</span>
             <button onclick="setMemoryWorld('animals')" data-mem-world="animals" class="mem-world-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-sky-600 text-white" id="mem-world-animals">Tiere</button>
@@ -822,7 +892,6 @@
             <button onclick="setMemoryWorld('nature')" data-mem-world="nature" class="mem-world-btn px-2.5 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="mem-world-nature">Natur</button>
           </div>
 
-          <!-- 1- oder 2-Spieler -->
           <div class="flex flex-wrap items-center gap-1.5">
             <span id="memory-players-label" class="text-xs font-extrabold text-slate-500 mr-1">Spieler:</span>
             <button onclick="setMemoryPlayers(1)" data-mem-players="1" class="mem-players-btn px-3 py-1 rounded-xl text-xs font-bold bg-emerald-600 text-white" id="mem-players-1">1 Spieler</button>
@@ -831,7 +900,6 @@
         </div>
       </div>
 
-      <!-- Punktestand & Status -->
       <div id="memory-scoreboard" class="bg-white/90 rounded-2xl px-4 py-3 shadow-sm border border-slate-200 flex flex-wrap items-center justify-between gap-2">
         <div id="memory-turn-badge" class="font-bold text-indigo-700 text-sm sm:text-base">Zug: Spieler 1</div>
         <div class="flex items-center gap-4 text-sm sm:text-base font-extrabold">
@@ -841,10 +909,8 @@
         </div>
       </div>
 
-      <!-- Kartenraster -->
       <div id="memory-board" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-3 sm:gap-4"></div>
 
-      <!-- Gewinnmeldung -->
       <div id="memory-win-banner" class="hidden rounded-3xl bg-gradient-to-r from-amber-300 via-pink-300 to-sky-300 p-5 text-center shadow-lg border-2 border-white">
         <div id="memory-win-text" class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-2">🎉 Super gemacht!</div>
         <button onclick="initMemoryGame()" class="px-5 py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-sm shadow hover:bg-slate-800">
@@ -869,6 +935,9 @@
             <button onclick="undoColoring()" id="coloring-undo-btn" class="px-3 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm border border-slate-200 transition">
               ↩️ <span id="coloring-undo-label">Rückgängig</span>
             </button>
+            <button onclick="saveColoringImage()" id="coloring-save-btn" class="px-3.5 py-2 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-sm shadow transition">
+              💾 <span id="coloring-save-label">Bild speichern</span>
+            </button>
             <button onclick="triggerMagicFireworks()" id="coloring-firework-btn" class="px-3.5 py-2 rounded-2xl bg-gradient-to-r from-amber-400 to-pink-500 text-white font-bold text-sm shadow hover:opacity-95 transition">
               ✨ <span id="coloring-firework-label">Zauber-Feuerwerk</span>
             </button>
@@ -879,7 +948,6 @@
           </div>
         </div>
 
-        <!-- Vorlagen-Auswahl -->
         <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-slate-100">
           <span id="coloring-template-label" class="text-xs font-extrabold text-slate-500 mr-1">Vorlage:</span>
           <button onclick="loadColoringTemplate('horse')" data-tpl="horse" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-pink-600 text-white" id="tpl-horse">🐴 Pferd</button>
@@ -891,7 +959,6 @@
           <button onclick="loadColoringTemplate('blank')" data-tpl="blank" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tpl-blank">📄 Leeres Blatt</button>
         </div>
 
-        <!-- Werkzeuge & Farben -->
         <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
           <div class="flex flex-wrap items-center gap-1.5">
             <button onclick="setColorTool('brush')" data-tool="brush" class="tool-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-900 text-white" id="tool-brush">🖌️ Pinsel</button>
@@ -909,7 +976,6 @@
         </div>
       </div>
 
-      <!-- Zeichenfläche -->
       <div class="relative w-full rounded-3xl overflow-hidden shadow-xl border-4 border-white bg-white" style="height: min(64vh, 560px);">
         <canvas id="coloring-canvas" class="w-full h-full block touch-none cursor-crosshair"></canvas>
       </div>
@@ -917,31 +983,50 @@
 
     <!-- ==================== APP 4: ZÄHLEN & RECHNEN ==================== -->
     <section id="app-math" class="hidden space-y-4">
-      <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border border-emerald-200 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <span class="text-3xl">🔢</span>
-          <div>
-            <h2 id="math-title" class="font-display text-xl sm:text-2xl font-bold text-slate-800">Zählen & Rechnen</h2>
-            <p id="math-subtitle" class="text-xs sm:text-sm text-slate-600">Löse die Aufgabe mit den Zählpunkten und großen Zahlenkarten.</p>
+      <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border border-emerald-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">🔢</span>
+            <div>
+              <h2 id="math-title" class="font-display text-xl sm:text-2xl font-bold text-slate-800">Zählen & Rechnen</h2>
+              <p id="math-subtitle" class="text-xs sm:text-sm text-slate-600">Löse die Aufgabe mit den Zählpunkten und großen Zahlenkarten.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="speakCurrentMathQuestion()" id="math-speak-btn" class="px-3.5 py-2 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-950 font-bold text-sm border border-sky-300 transition flex items-center gap-1.5">
+              <span>🗣️</span>
+              <span id="math-speak-label">Vorlesen</span>
+            </button>
+
+            <button onclick="toggleMathHelp()" id="math-help-btn" class="px-3 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300">
+              💡 <span id="math-help-label">Zählhilfe: An</span>
+            </button>
+
+            <button onclick="toggleFullscreen()" class="px-3.5 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-sm border border-emerald-300 transition flex items-center gap-1.5">
+              <span>⛶</span>
+              <span class="app-fs-label">Vollbild</span>
+            </button>
           </div>
         </div>
 
-        <div class="flex items-center gap-2 flex-wrap">
-          <!-- Schwierigkeitsstufen -->
-          <button onclick="setMathLevel(5)" data-math-lvl="5" class="math-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white" id="math-lvl-5">Leicht (bis 5)</button>
-          <button onclick="setMathLevel(10)" data-math-lvl="10" class="math-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700" id="math-lvl-10">Mittel (bis 10)</button>
-          <button onclick="setMathLevel(20)" data-math-lvl="20" class="math-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700" id="math-lvl-20">Knifflig (bis 20)</button>
+        <!-- Aufgabentyp & Zahlenraum -->
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-slate-100">
+          <!-- Aufgabentyp -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span id="math-type-label" class="text-xs font-extrabold text-slate-500 mr-1">Aufgabe:</span>
+            <button onclick="setMathTaskType('mixed')" data-math-type="mixed" class="math-type-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white" id="math-type-mixed">Gemischt</button>
+            <button onclick="setMathTaskType('count')" data-math-type="count" class="math-type-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="math-type-count">Zählen</button>
+            <button onclick="setMathTaskType('add')" data-math-type="add" class="math-type-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="math-type-add">Plus (+)</button>
+            <button onclick="setMathTaskType('sub')" data-math-type="sub" class="math-type-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="math-type-sub">Minus (-)</button>
+          </div>
 
-          <!-- Zählhilfe-Schalter -->
-          <button onclick="toggleMathHelp()" id="math-help-btn" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-amber-100 text-amber-900 border border-amber-300">
-            💡 <span id="math-help-label">Zählhilfe: An</span>
-          </button>
-
-          <!-- Vollbild-Button in App 4 -->
-          <button onclick="toggleFullscreen()" class="px-3.5 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-sm border border-emerald-300 transition flex items-center gap-1.5">
-            <span>⛶</span>
-            <span class="app-fs-label">Vollbild</span>
-          </button>
+          <!-- Zahlenraum -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button onclick="setMathLevel(5)" data-math-lvl="5" class="math-lvl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white" id="math-lvl-5">bis 5</button>
+            <button onclick="setMathLevel(10)" data-math-lvl="10" class="math-lvl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="math-lvl-10">bis 10</button>
+            <button onclick="setMathLevel(20)" data-math-lvl="20" class="math-lvl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="math-lvl-20">bis 20</button>
+          </div>
         </div>
       </div>
 
@@ -956,18 +1041,14 @@
           </button>
         </div>
 
-        <!-- Große Aufgabe -->
         <div id="math-question-text" class="font-display text-4xl sm:text-6xl font-bold text-slate-800 tracking-wide">
           2 + 3 = ?
         </div>
 
-        <!-- Visuelle Zählpunkte / Objekte -->
         <div id="math-visual-dots" class="min-h-[92px] rounded-2xl bg-emerald-50/80 border border-emerald-200 p-4 flex flex-wrap items-center justify-center gap-2.5"></div>
 
-        <!-- Feedback-Zeile -->
         <div id="math-feedback" class="min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-700"></div>
 
-        <!-- Große Zahlenkarten als Antwortmöglichkeiten -->
         <div id="math-choices" class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 max-w-3xl mx-auto"></div>
       </div>
     </section>
@@ -1071,7 +1152,7 @@
       <div id="mu-panel" class="panel" hidden></div>
     </section>
 
-    <!-- ==================== APP 6: TIPPEN-APP (aus Tippen.html) ==================== -->
+    <!-- ==================== APP 6: TIPPEN-APP ==================== -->
     <section id="app-typing" class="hidden">
       <div class="p-3 sm:p-4 flex flex-wrap items-center justify-between gap-2 border-b border-white/15">
         <div class="flex items-center gap-2">
@@ -1097,7 +1178,6 @@
 
       <textarea id="typing-hidden-input" class="typing-hidden-input" aria-label="Tippeingabe"></textarea>
 
-      <!-- Einstellungs-Modal der Tippen-App -->
       <div id="typing-menu-modal" class="typing-modal">
         <div class="typing-modal-card">
           <div class="flex items-center justify-between pb-3 border-b border-slate-200">
@@ -1125,17 +1205,240 @@
       </div>
     </section>
 
+    <!-- ==================== APP 7: KLANG- & MUSIK-SPIELBRETT ==================== -->
+    <section id="app-music" class="hidden space-y-4">
+      <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border border-cyan-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span class="text-3xl">🎵</span>
+            <div>
+              <h2 id="music-title" class="font-display text-xl sm:text-2xl font-bold text-slate-800">Klang- & Musik-Spielbrett</h2>
+              <p id="music-subtitle" class="text-xs sm:text-sm text-slate-600">Tippe auf die 8 Klangplatten von C5 bis C6 oder spiele eine Melodie ab.</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <button onclick="playMusicMelody('scale')" id="music-melody-scale" class="px-3.5 py-2 rounded-2xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-sm shadow transition flex items-center gap-1.5">
+              <span>🎼</span>
+              <span id="music-scale-label">Tonleiter</span>
+            </button>
+            <button onclick="playMusicMelody('twinkle')" id="music-melody-twinkle" class="px-3.5 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow transition flex items-center gap-1.5">
+              <span>⭐</span>
+              <span id="music-twinkle-label">Sternenlied</span>
+            </button>
+            <button onclick="toggleFullscreen()" class="px-3.5 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-sm border border-emerald-300 transition flex items-center gap-1.5">
+              <span>⛶</span>
+              <span class="app-fs-label">Vollbild</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Klangfarben-Auswahl -->
+        <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-100">
+          <span id="music-timbre-label" class="text-xs font-extrabold text-slate-500 mr-1">Klang:</span>
+          <button onclick="setMusicTimbre('xylophone')" data-timbre="xylophone" class="music-timbre-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white shadow" id="timbre-xylophone">🪵 Xylophon</button>
+          <button onclick="setMusicTimbre('bell')" data-timbre="bell" class="music-timbre-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="timbre-bell">🔔 Glocke</button>
+          <button onclick="setMusicTimbre('soft')" data-timbre="soft" class="music-timbre-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="timbre-soft">☁️ Sanft</button>
+        </div>
+      </div>
+
+      <!-- 8 Klangplatten (C5 bis C6 / Do bis Do²) -->
+      <div class="bg-white/90 rounded-3xl p-4 sm:p-6 shadow-lg border-2 border-cyan-100">
+        <div id="sound-pads-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4 min-h-[240px]"></div>
+      </div>
+    </section>
+
+    <!-- ==================== APP 8: UHRZEIT-TRAINER ==================== -->
+    <section id="app-time-trainer" class="hidden space-y-4">
+      <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border border-rose-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <span class="text-3xl">🕰️</span>
+          <div>
+            <h2 id="tt-title" class="font-display text-xl sm:text-2xl font-bold text-slate-800">Uhrzeit-Trainer</h2>
+            <p id="tt-subtitle" class="text-xs sm:text-sm text-slate-600">Lerne Uhrzeiten ablesen oder stelle die Zeiger auf die Zielzeit ein.</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <button onclick="setTimeTrainerMode('read')" data-tt-mode="read" class="tt-mode-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-rose-600 text-white shadow" id="tt-mode-read">
+            👀 Ablesen
+          </button>
+          <button onclick="setTimeTrainerMode('set')" data-tt-mode="set" class="tt-mode-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700" id="tt-mode-set">
+            ✋ Zeiger stellen
+          </button>
+          <button onclick="speakCurrentTimeTrainerPrompt()" id="tt-speak-btn" class="px-3.5 py-2 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-950 font-bold text-xs sm:text-sm border border-sky-300 transition flex items-center gap-1.5">
+            <span>🗣️</span>
+            <span id="tt-speak-label">Vorlesen</span>
+          </button>
+          <button onclick="toggleFullscreen()" class="px-3.5 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-xs sm:text-sm border border-emerald-300 transition flex items-center gap-1.5">
+            <span>⛶</span>
+            <span class="app-fs-label">Vollbild</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="bg-white/95 rounded-3xl p-5 sm:p-8 shadow-lg border-2 border-rose-100 grid grid-cols-1 lg:grid-cols-2 gap-6 items-center">
+        <!-- Linke Spalte: Interaktives Zifferblatt -->
+        <div class="flex flex-col items-center gap-3">
+          <svg id="tt-clock-svg" viewBox="0 0 320 320" class="w-64 h-64 sm:w-80 sm:h-80 drop-shadow-md select-none" aria-label="Interaktives Zifferblatt">
+            <circle cx="160" cy="160" r="150" fill="#fffbeb" stroke="#e11d48" stroke-width="8" />
+            <circle cx="160" cy="160" r="136" fill="#ffffff" stroke="#fecdd3" stroke-width="3" />
+            <g id="tt-ticks-and-nums"></g>
+            <!-- Stundenzeiger -->
+            <g id="tt-hour-hand">
+              <line x1="160" y1="168" x2="160" y2="92" stroke="#1e293b" stroke-width="9" stroke-linecap="round" />
+              <circle cx="160" cy="96" r="6" fill="#1e293b" />
+            </g>
+            <!-- Minutenzeiger -->
+            <g id="tt-minute-hand">
+              <line x1="160" y1="174" x2="160" y2="54" stroke="#e11d48" stroke-width="6" stroke-linecap="round" />
+              <polygon points="160,44 154,60 166,60" fill="#e11d48" />
+            </g>
+            <!-- Nabe -->
+            <circle cx="160" cy="160" r="9" fill="#0f172a" stroke="#ffffff" stroke-width="2" />
+          </svg>
+
+          <!-- Steuerknöpfe in 5er-Schritten für "Zeiger stellen" -->
+          <div id="tt-set-controls" class="hidden flex-wrap items-center justify-center gap-2">
+            <button onclick="adjustTrainerHour(-1)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-xs sm:text-sm text-slate-800 border border-slate-300">-1 Std.</button>
+            <button onclick="adjustTrainerHour(1)" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 font-bold text-xs sm:text-sm text-slate-800 border border-slate-300">+1 Std.</button>
+            <button onclick="adjustTrainerMinute(-5)" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 font-bold text-xs sm:text-sm text-rose-900 border border-rose-300">-5 Min.</button>
+            <button onclick="adjustTrainerMinute(5)" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 font-bold text-xs sm:text-sm text-rose-900 border border-rose-300">+5 Min.</button>
+          </div>
+        </div>
+
+        <!-- Rechte Spalte: Aufgabenbereich -->
+        <div class="space-y-5 text-center lg:text-left">
+          <div class="flex items-center justify-between text-sm font-extrabold text-slate-500">
+            <span id="tt-score-label">Gelöst: 0 ⭐</span>
+            <button onclick="newTimeTrainerRound()" class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs">
+              🔄 <span id="tt-next-label">Neue Aufgabe</span>
+            </button>
+          </div>
+
+          <div id="tt-prompt-text" class="font-display text-2xl sm:text-4xl font-bold text-slate-800 leading-snug">
+            Wie viel Uhr zeigt die Uhr?
+          </div>
+
+          <div id="tt-feedback" class="min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-600"></div>
+
+          <!-- Modus 1: 4 Antwortoptionen -->
+          <div id="tt-read-choices" class="grid grid-cols-2 gap-3"></div>
+
+          <!-- Modus 2: Prüfung & aktuelle Zeigeranzeige -->
+          <div id="tt-set-actions" class="hidden space-y-3">
+            <div id="tt-current-set-readout" class="font-display text-2xl font-bold text-rose-700 bg-rose-50 border border-rose-200 rounded-2xl py-2.5 px-4 inline-block">
+              12:00
+            </div>
+            <div>
+              <button onclick="checkTimeTrainerSetAnswer()" id="tt-check-btn" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-display text-xl font-bold shadow-md transition">
+                ✅ <span id="tt-check-label">Prüfen</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
   </main>
 
   <script>
     /* =========================================================================
-       GLOBALE SPRACHE (DE / IT), TON & VOLLBILD-VERWALTUNG
+       1. GLOBALE EINSTELLUNGEN SPEICHERN (localStorage) & SPRACHAUSGABE (TTS)
        ========================================================================= */
+    const SETTINGS_STORAGE_KEY = 'kinder_spielesammlung_settings_v1';
+
     let currentLang = 'de';
     let globalMuted = false;
+    let speechEnabled = true;
+    let mathTaskType = 'mixed'; // 'mixed' | 'count' | 'add' | 'sub'
+    let mathMaxRange = 5;
+    let mathShowHelp = true;
+    let typingThemeIdx = 0;
+    let typingFontIdx = 0;
+    let typingCurrentFadeIdx = 1; // 5 Sek.
     let activeAppId = null;
 
-    // Web Audio Kontext für sanfte, kindgerechte Töne ohne externe Dateien
+    function saveGlobalSettings() {
+      try {
+        const payload = {
+          lang: currentLang,
+          globalMuted: globalMuted,
+          speechEnabled: speechEnabled,
+          mathTaskType: mathTaskType,
+          mathMaxRange: mathMaxRange,
+          mathShowHelp: mathShowHelp,
+          typingThemeIdx: typingThemeIdx,
+          typingFontIdx: typingFontIdx,
+          typingCurrentFadeIdx: typingCurrentFadeIdx
+        };
+        localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(payload));
+      } catch (e) {
+        // Ignoriere Speicherfehler im privaten Modus
+      }
+    }
+
+    function loadGlobalSettings() {
+      try {
+        const raw = localStorage.getItem(SETTINGS_STORAGE_KEY);
+        if (!raw) return;
+        const s = JSON.parse(raw);
+        if (s.lang === 'de' || s.lang === 'it') currentLang = s.lang;
+        if (typeof s.globalMuted === 'boolean') globalMuted = s.globalMuted;
+        if (typeof s.speechEnabled === 'boolean') speechEnabled = s.speechEnabled;
+        if (['mixed', 'count', 'add', 'sub'].includes(s.mathTaskType)) mathTaskType = s.mathTaskType;
+        if ([5, 10, 20].includes(Number(s.mathMaxRange))) mathMaxRange = Number(s.mathMaxRange);
+        if (typeof s.mathShowHelp === 'boolean') mathShowHelp = s.mathShowHelp;
+        if (typeof s.typingThemeIdx === 'number') typingThemeIdx = s.typingThemeIdx;
+        if (typeof s.typingFontIdx === 'number') typingFontIdx = s.typingFontIdx;
+        if (typeof s.typingCurrentFadeIdx === 'number') typingCurrentFadeIdx = s.typingCurrentFadeIdx;
+      } catch (e) {
+        // Fallback auf Standardwerte
+      }
+    }
+
+    function speakText(text, forceLang = null) {
+      if (!speechEnabled || !text || !('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(String(text));
+        const langCode = forceLang || (currentLang === 'it' ? 'it-IT' : 'de-DE');
+        utter.lang = langCode;
+        utter.rate = 0.96;
+        utter.pitch = 1.05;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Ignoriere SpeechSynthesis-Fehler
+      }
+    }
+
+    function toggleSpeechEnabled() {
+      speechEnabled = !speechEnabled;
+      if (!speechEnabled && 'speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      syncSpeechUI();
+      saveGlobalSettings();
+      if (speechEnabled) {
+        speakText(currentLang === 'de' ? 'Vorlesen ist an.' : 'Lettura vocale attiva.');
+      }
+    }
+
+    function syncSpeechUI() {
+      const icon = document.getElementById('global-speech-icon');
+      const text = document.getElementById('global-speech-text');
+      if (currentLang === 'de') {
+        icon.textContent = speechEnabled ? '🗣️' : '🤐';
+        text.textContent = speechEnabled ? 'Vorlesen: An' : 'Vorlesen: Aus';
+      } else {
+        icon.textContent = speechEnabled ? '🗣️' : '🤐';
+        text.textContent = speechEnabled ? 'Leggi: Attivo' : 'Leggi: Spento';
+      }
+    }
+
+    /* =========================================================================
+       WEB AUDIO & GLOBALE STEUERUNG
+       ========================================================================= */
     const AudioCtxClass = window.AudioContext || window.webkitAudioContext;
     let sharedAudioCtx = null;
 
@@ -1167,9 +1470,7 @@
         gain.connect(ctx.destination);
         osc.start();
         osc.stop(ctx.currentTime + duration);
-      } catch (e) {
-        // Ignoriere Audio-Fehler bei blockierter Wiedergabe
-      }
+      } catch (e) {}
     }
 
     function playNeighSound() {
@@ -1188,6 +1489,7 @@
     function toggleGlobalMute() {
       globalMuted = !globalMuted;
       syncSoundUI();
+      saveGlobalSettings();
       if (!globalMuted) {
         playTone(580, 0.07, 'sine', 0.1);
       }
@@ -1220,9 +1522,7 @@
             document.exitFullscreen().catch(() => {});
           }
         }
-      } catch (e) {
-        // Fallback falls Fullscreen in iFrame eingeschränkt ist
-      }
+      } catch (e) {}
     }
 
     function syncFullscreenUI() {
@@ -1247,17 +1547,17 @@
     const TRANSLATIONS = {
       de: {
         siteTitle: 'Kinder Spielesammlung',
-        siteSubtitle: '6 Lern- & Spielwelten für neugierige Kinder',
+        siteSubtitle: '8 Lern- & Spielwelten für neugierige Kinder',
         homeBtn: 'Obermenü',
         homeBadge: '✨ Spielen, Entdecken & Lernen',
         homeHeading: 'Was möchtest du heute spielen?',
-        homeDesc: 'Wähle eines der 6 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton und Vollbildmodus.',
+        homeDesc: 'Wähle eines der 8 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.',
         homeLangLabel: 'Sprache / Lingua',
         startBtn: 'Spielen starten →',
 
         agePony: 'ab 5 Jahren',
         titlePony: 'Pony-Abenteuer',
-        descPony: 'Springe mit Doppelsprung über Hindernisse, wähle die Fellfarbe, streichle dein Pony und sammle Sterne, Äpfel und Schleifen!',
+        descPony: 'Springe mit Doppelsprung über Hindernisse, pausiere jederzeit, streichle dein Pony und sammle Sterne, Äpfel und Schleifen!',
         ponyHint: 'Leertaste, Pfeil hoch oder Klick/Tippen für Sprung & Doppelsprung!',
         ponyCoatLabel: 'Fell:',
         coatBrown: 'Braun',
@@ -1265,6 +1565,11 @@
         coatGold: 'Goldfuchs',
         coatUnicorn: 'Einhorn',
         ponyPet: 'Streicheln',
+        ponyPause: 'Pause',
+        ponyResume: 'Weiter',
+        ponyPausedBanner: '⏸️ Spiel pausiert',
+        ponyHitMsg: '💫 Hoppla, Hindernis!',
+        ponyHitSpoken: 'Hoppla, ein Hindernis!',
         ponyStars: 'Sterne',
         ponyApples: 'Äpfel',
         ponyRibbons: 'Schleifen',
@@ -1273,8 +1578,8 @@
 
         ageMemory: 'ab 6 Jahren',
         titleMemory: 'Tier- & Welt-Memory',
-        descMemory: 'Finde Paare mit 8, 12, 16 oder 20 Karten in 4 Themenwelten, allein oder zu zweit, mit klaren Wörtern auf Deutsch und Italienisch.',
-        memorySubtitle: 'Finde passende Paare und lies die Wörter auf Deutsch und Italienisch.',
+        descMemory: 'Finde Paare mit 8, 12, 16 oder 20 Karten in 4 Themenwelten, allein oder zu zweit, mit Vorlesefunktion auf Deutsch und Italienisch.',
+        memorySubtitle: 'Finde passende Paare und höre die Wörter auf Deutsch und Italienisch.',
         memoryNew: 'Neu mischen',
         memoryCountLabel: 'Karten:',
         memoryWorldLabel: 'Welt:',
@@ -1298,9 +1603,10 @@
 
         ageColoring: 'ab 4 Jahren',
         titleColoring: 'Zauber-Malbuch',
-        descColoring: 'Male Pferd, Einhorn, Bagger, Schmetterling, Schloss, Rakete oder ein leeres Blatt mit Pinsel, Fülleimer, Glitzer und Feuerwerk aus!',
+        descColoring: 'Male detaillierte Vorlagen mit Pinsel, Fülleimer, Glitzer und Feuerwerk aus und speichere dein Kunstwerk als PNG!',
         coloringSubtitle: 'Wähle ein Bild, eine Farbe und ein Werkzeug zum Ausmalen.',
         coloringUndo: 'Rückgängig',
+        coloringSave: 'Bild speichern',
         coloringFirework: 'Zauber-Feuerwerk',
         coloringTemplateLabel: 'Vorlage:',
         tplHorse: '🐴 Pferd',
@@ -1318,39 +1624,28 @@
 
         ageMath: '5–9 Jahre',
         titleMath: 'Zählen & Rechnen',
-        descMath: 'Übe Zählen, Plus und Minus bis 5, 10 oder 20 mit Zählpunkten, Zählhilfe und buntem Konfetti-Feuerwerk bei jeder richtigen Antwort.',
+        descMath: 'Wähle Zählen, Plus oder Minus bis 5, 10 oder 20 mit Zählpunkten, Vorlese-Button und buntem Konfetti-Feuerwerk.',
         mathSubtitle: 'Löse die Aufgabe mit den Zählpunkten und großen Zahlenkarten.',
-        mathLvl5: 'Leicht (bis 5)',
-        mathLvl10: 'Mittel (bis 10)',
-        mathLvl20: 'Knifflig (bis 20)',
+        mathSpeak: 'Vorlesen',
+        mathTypeLabel: 'Aufgabe:',
+        mathTypeMixed: 'Gemischt',
+        mathTypeCount: 'Zählen',
+        mathTypeAdd: 'Plus (+)',
+        mathTypeSub: 'Minus (-)',
+        mathLvl5: 'bis 5',
+        mathLvl10: 'bis 10',
+        mathLvl20: 'bis 20',
         mathHelpOn: 'Zählhilfe: An',
         mathHelpOff: 'Zählhilfe: Aus',
         mathStreak: 'Richtig in Folge',
         mathSkip: 'Neue Aufgabe',
         mathCorrect: '🌟 Richtig! Toll gerechnet!',
         mathTryAgain: '💪 Fast! Zähle die Punkte noch einmal.',
+        mathCountPrompt: 'Wie viele Punkte sind das?',
 
         ageClock: 'ab 4 Jahren',
         titleClock: 'Die Maus-Uhr',
-        descClock: 'Gestalte deine eigene Uhr mit Herz, Kreis, Quadrat oder Blume, Farben, Schriften, Mäusegesicht, eigenem Namen und Echtzeit-Zeigern.',
-        clockSubtitle: 'Gestalte deine eigene Uhr und lerne die Zeit kennen.',
-        clockSettings: 'Uhr gestalten',
-        clockShapeLabel: 'Form',
-        shapeHeart: '❤️ Herz',
-        shapeCircle: '⭕ Kreis',
-        shapeSquare: '⬜ Quadrat',
-        shapeFlower: '🌸 Blume',
-        clockBgColor: 'Zifferblattfarbe',
-        clockAccentColor: 'Randfarbe',
-        clockFontLabel: 'Schriftart',
-        clockFaceLabel: '🐭 Mäusegesicht',
-        clockFaceOn: 'An',
-        clockFaceOff: 'Aus',
-        clockNameLabel: 'Name auf der Uhr',
-        clockNamePlaceholder: 'z. B. Mia / Leo',
-        clockOwnerPrefix: 'Uhr von',
-        weekdays: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
-        months: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+        descClock: 'Gestalte deine eigene Uhr mit Herz, Kreis, Quadrat oder Blume, Farben, Schriften, Mäusegesicht, Namen und Echtzeit-Zeigern.',
 
         ageTyping: 'ab 4 Jahren',
         titleTyping: 'Tippen-App',
@@ -1359,21 +1654,47 @@
         typingDesign: 'Design',
         typingFont: 'Schriftart',
         typingTimerPrefix: 'Verblass-Timer',
-        typingTimerOptions: ['3 Sek.', '5 Sek.', '10 Sek.', '15 Sek.', 'Endlos']
+        typingTimerOptions: ['3 Sek.', '5 Sek.', '10 Sek.', '15 Sek.', 'Endlos'],
+
+        ageMusic: 'ab 3 Jahren',
+        titleMusic: 'Klang- & Musik-Spielbrett',
+        descMusic: 'Spiele 8 bunte Klangplatten von C5 bis C6 mit Xylophon, Glocke oder Sanft sowie Tonleiter und Sternenlied!',
+        musicSubtitle: 'Tippe auf die 8 Klangplatten von C5 bis C6 oder spiele eine Melodie ab.',
+        musicScale: 'Tonleiter',
+        musicTwinkle: 'Sternenlied',
+        musicTimbre: 'Klang:',
+        timbreXylophone: '🪵 Xylophon',
+        timbreBell: '🔔 Glocke',
+        timbreSoft: '☁️ Sanft',
+
+        ageTimeTrainer: '6–10 Jahre',
+        titleTimeTrainer: 'Uhrzeit-Trainer',
+        descTimeTrainer: 'Lerne Uhrzeiten ablesen oder stelle Stunden- und Minutenzeiger in 5er-Schritten auf dem interaktiven Zifferblatt ein.',
+        ttSubtitle: 'Lerne Uhrzeiten ablesen oder stelle die Zeiger auf die Zielzeit ein.',
+        ttModeRead: '👀 Ablesen',
+        ttModeSet: '✋ Zeiger stellen',
+        ttSpeak: 'Vorlesen',
+        ttScore: 'Gelöst',
+        ttNext: 'Neue Aufgabe',
+        ttReadPrompt: 'Wie viel Uhr zeigt die Uhr?',
+        ttSetPrompt: (timeStr) => `Stelle die Zeiger auf ${timeStr} Uhr!`,
+        ttCorrect: '🌟 Super! Die Uhrzeit stimmt genau!',
+        ttWrongRead: '💪 Nicht ganz! Schau auf den kurzen Stunden- und langen Minutenzeiger.',
+        ttWrongSet: (curStr) => `💪 Aktuell steht die Uhr auf ${curStr}. Probiere es noch einmal!`
       },
       it: {
         siteTitle: 'Raccolta Giochi Bambini',
-        siteSubtitle: '6 mondi di gioco e apprendimento per bambini curiosi',
+        siteSubtitle: '8 mondi di gioco e apprendimento per bambini curiosi',
         homeBtn: 'Menu principale',
         homeBadge: '✨ Giocare, Scoprire & Imparare',
         homeHeading: 'Cosa ti piacerebbe giocare oggi?',
-        homeDesc: 'Scegli una delle 6 avventure. Tutti i giochi funzionano in tedesco e italiano, con audio e schermo intero.',
+        homeDesc: 'Scegli una delle 8 avventure. Tutti i giochi funzionano in tedesco e italiano, con audio, lettura vocale e schermo intero.',
         homeLangLabel: 'Lingua / Sprache',
         startBtn: 'Inizia a giocare →',
 
         agePony: 'dai 5 anni',
         titlePony: 'Avventura del Pony',
-        descPony: 'Fai doppio salto sugli ostacoli, scegli il colore del manto, accarezza il pony e raccogli stelle, mele e fiocchi!',
+        descPony: 'Fai doppio salto sugli ostacoli, metti in pausa, accarezza il pony e raccogli stelle, mele e fiocchi!',
         ponyHint: 'Barra spaziatrice, freccia su o clic/tocco per salto e doppio salto!',
         ponyCoatLabel: 'Manto:',
         coatBrown: 'Castano',
@@ -1381,6 +1702,11 @@
         coatGold: 'Sauro',
         coatUnicorn: 'Unicorno',
         ponyPet: 'Accarezza',
+        ponyPause: 'Pausa',
+        ponyResume: 'Riprendi',
+        ponyPausedBanner: '⏸️ Gioco in pausa',
+        ponyHitMsg: '💫 Ops, un ostacolo!',
+        ponyHitSpoken: 'Ops, un ostacolo!',
         ponyStars: 'Stelle',
         ponyApples: 'Mele',
         ponyRibbons: 'Fiocchi',
@@ -1389,8 +1715,8 @@
 
         ageMemory: 'dai 6 anni',
         titleMemory: 'Memory Animali & Mondo',
-        descMemory: 'Trova le coppie con 8, 12, 16 o 20 carte in 4 mondi a tema, da soli o in due, con parole in tedesco e italiano.',
-        memorySubtitle: 'Trova le coppie uguali e leggi le parole in tedesco e italiano.',
+        descMemory: 'Trova le coppie con 8, 12, 16 o 20 carte in 4 mondi a tema, da soli o in due, con lettura vocale in tedesco e italiano.',
+        memorySubtitle: 'Trova le coppie uguali e ascolta le parole in tedesco e italiano.',
         memoryNew: 'Mescola',
         memoryCountLabel: 'Carte:',
         memoryWorldLabel: 'Mondo:',
@@ -1414,9 +1740,10 @@
 
         ageColoring: 'dai 4 anni',
         titleColoring: 'Album da Colorare Magico',
-        descColoring: 'Colora cavallo, unicorno, escavatore, farfalla, castello, razzo o un foglio bianco con pennello, secchiello, brillantini e fuochi!',
+        descColoring: 'Colora disegni dettagliati con pennello, secchiello, brillantini e fuochi e salva il disegno come PNG!',
         coloringSubtitle: 'Scegli un disegno, un colore e uno strumento per colorare.',
         coloringUndo: 'Annulla',
+        coloringSave: 'Salva immagine',
         coloringFirework: 'Fuochi Magici',
         coloringTemplateLabel: 'Disegno:',
         tplHorse: '🐴 Cavallo',
@@ -1434,39 +1761,28 @@
 
         ageMath: '5–9 anni',
         titleMath: 'Contare & Calcolare',
-        descMath: 'Esercitati a contare, sommare e sottrarre fino a 5, 10 o 20 con puntini, aiuto visivo e coriandoli colorati ad ogni risposta giusta.',
+        descMath: 'Scegli Contare, Più o Meno fino a 5, 10 o 20 con puntini, pulsante di lettura e coriandoli colorati.',
         mathSubtitle: 'Risolvi il calcolo con i puntini e le grandi carte dei numeri.',
-        mathLvl5: 'Facile (fino a 5)',
-        mathLvl10: 'Medio (fino a 10)',
-        mathLvl20: 'Difficile (fino a 20)',
+        mathSpeak: 'Leggi',
+        mathTypeLabel: 'Tipo:',
+        mathTypeMixed: 'Misto',
+        mathTypeCount: 'Contare',
+        mathTypeAdd: 'Più (+)',
+        mathTypeSub: 'Meno (-)',
+        mathLvl5: 'fino a 5',
+        mathLvl10: 'fino a 10',
+        mathLvl20: 'fino a 20',
         mathHelpOn: 'Aiuto conteggio: Attivo',
         mathHelpOff: 'Aiuto conteggio: Spento',
         mathStreak: 'Di fila giuste',
         mathSkip: 'Nuovo calcolo',
         mathCorrect: '🌟 Esatto! Ottimo calcolo!',
         mathTryAgain: '💪 Quasi! Conta di nuovo i puntini.',
+        mathCountPrompt: 'Quanti puntini ci sono?',
 
         ageClock: 'dai 4 anni',
         titleClock: "L'Orologio del Topolino",
         descClock: 'Crea il tuo orologio con cuore, cerchio, quadrato o fiore, colori, caratteri, musetto di topolino, nome e lancette in tempo reale.',
-        clockSubtitle: 'Personalizza il tuo orologio e impara a leggere l’ora.',
-        clockSettings: 'Personalizza orologio',
-        clockShapeLabel: 'Forma',
-        shapeHeart: '❤️ Cuore',
-        shapeCircle: '⭕ Cerchio',
-        shapeSquare: '⬜ Quadrato',
-        shapeFlower: '🌸 Fiore',
-        clockBgColor: 'Colore quadrante',
-        clockAccentColor: 'Colore bordo',
-        clockFontLabel: 'Carattere',
-        clockFaceLabel: '🐭 Musetto topolino',
-        clockFaceOn: 'Attivo',
-        clockFaceOff: 'Spento',
-        clockNameLabel: "Nome sull'orologio",
-        clockNamePlaceholder: 'es. Mia / Leo',
-        clockOwnerPrefix: 'Orologio di',
-        weekdays: ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'],
-        months: ['Gennaio', 'Febbraio', 'Marzo', 'Aprile', 'Maggio', 'Giugno', 'Luglio', 'Agosto', 'Settembre', 'Ottobre', 'Novembre', 'Dicembre'],
 
         ageTyping: 'dai 4 anni',
         titleTyping: 'Digitazione Magica',
@@ -1475,16 +1791,41 @@
         typingDesign: 'Tema',
         typingFont: 'Carattere',
         typingTimerPrefix: 'Timer dissolvenza',
-        typingTimerOptions: ['3 sec.', '5 sec.', '10 sec.', '15 sec.', 'Infinito']
+        typingTimerOptions: ['3 sec.', '5 sec.', '10 sec.', '15 sec.', 'Infinito'],
+
+        ageMusic: 'dai 3 anni',
+        titleMusic: 'Tavola Sonora & Musica',
+        descMusic: 'Suona 8 piastre colorate da Do (C5) a Do² (C6) con xilofono, campana o morbido, oltre a scala e stellina!',
+        musicSubtitle: 'Tocca le 8 piastre sonore da C5 a C6 oppure ascolta una melodia.',
+        musicScale: 'Scala',
+        musicTwinkle: 'Stella lucente',
+        musicTimbre: 'Suono:',
+        timbreXylophone: '🪵 Xilofono',
+        timbreBell: '🔔 Campana',
+        timbreSoft: '☁️ Morbido',
+
+        ageTimeTrainer: '6–10 anni',
+        titleTimeTrainer: "Allenatore dell'Ora",
+        descTimeTrainer: "Impara a leggere l'orologio o sposta le lancette a passi di 5 minuti sul quadrante interattivo.",
+        ttSubtitle: "Impara a leggere l'orologio o sposta le lancette sull'ora richiesta.",
+        ttModeRead: '👀 Leggi ora',
+        ttModeSet: '✋ Sposta lancette',
+        ttSpeak: 'Leggi',
+        ttScore: 'Risolte',
+        ttNext: 'Nuovo esercizio',
+        ttReadPrompt: "Che ore segna l'orologio?",
+        ttSetPrompt: (timeStr) => `Sposta le lancette sulle ${timeStr}!`,
+        ttCorrect: "🌟 Bravissimo! L'ora è proprio quella!",
+        ttWrongRead: '💪 Quasi! Guarda la lancetta corta delle ore e quella lunga dei minuti.',
+        ttWrongSet: (curStr) => `💪 Ora segna le ${curStr}. Riprova!`
       }
     };
 
-    function setLanguage(lang) {
+    function setLanguage(lang, shouldPersist = true) {
       currentLang = lang;
       document.documentElement.lang = lang;
       const t = TRANSLATIONS[lang];
 
-      // Sprach-Buttons hervorheben
       const btnDe = document.getElementById('lang-btn-de');
       const btnIt = document.getElementById('lang-btn-it');
       const homeDe = document.getElementById('home-lang-de');
@@ -1502,7 +1843,6 @@
         homeDe.className = 'py-2.5 px-3 rounded-xl font-bold text-sm border-2 border-slate-200 bg-white text-slate-700 hover:border-sky-300 transition flex items-center justify-center gap-1.5';
       }
 
-      // Globale & Hauptmenü-Texte
       document.getElementById('global-site-title').textContent = t.siteTitle;
       document.getElementById('global-site-subtitle').textContent = t.siteSubtitle;
       document.getElementById('label-home-btn').textContent = t.homeBtn;
@@ -1511,7 +1851,7 @@
       document.getElementById('home-description').textContent = t.homeDesc;
       document.getElementById('home-lang-label').textContent = t.homeLangLabel;
 
-      ['pony', 'memory', 'coloring', 'math', 'clock', 'typing'].forEach((id) => {
+      ['pony', 'memory', 'coloring', 'math', 'clock', 'typing', 'music', 'time-trainer'].forEach((id) => {
         document.getElementById(`start-${id}`).textContent = t.startBtn;
       });
 
@@ -1527,6 +1867,10 @@
       document.getElementById('coat-btn-gold').textContent = t.coatGold;
       document.getElementById('coat-btn-unicorn').textContent = t.coatUnicorn;
       document.getElementById('pony-pet-label').textContent = t.ponyPet;
+      document.getElementById('pony-pause-label').textContent = ponyPaused ? t.ponyResume : t.ponyPause;
+      document.getElementById('pony-pause-icon').textContent = ponyPaused ? '▶️' : '⏸️';
+      document.getElementById('pony-pause-banner').textContent = t.ponyPausedBanner;
+      document.getElementById('pony-resume-label').textContent = t.ponyResume;
       document.getElementById('pony-stat-stars').textContent = t.ponyStars;
       document.getElementById('pony-stat-apples').textContent = t.ponyApples;
       document.getElementById('pony-stat-ribbons').textContent = t.ponyRibbons;
@@ -1559,6 +1903,7 @@
       document.getElementById('coloring-title').textContent = t.titleColoring;
       document.getElementById('coloring-subtitle').textContent = t.coloringSubtitle;
       document.getElementById('coloring-undo-label').textContent = t.coloringUndo;
+      document.getElementById('coloring-save-label').textContent = t.coloringSave;
       document.getElementById('coloring-firework-label').textContent = t.coloringFirework;
       document.getElementById('coloring-template-label').textContent = t.coloringTemplateLabel;
       document.getElementById('tpl-horse').textContent = t.tplHorse;
@@ -1580,6 +1925,12 @@
       document.getElementById('desc-math').textContent = t.descMath;
       document.getElementById('math-title').textContent = t.titleMath;
       document.getElementById('math-subtitle').textContent = t.mathSubtitle;
+      document.getElementById('math-speak-label').textContent = t.mathSpeak;
+      document.getElementById('math-type-label').textContent = t.mathTypeLabel;
+      document.getElementById('math-type-mixed').textContent = t.mathTypeMixed;
+      document.getElementById('math-type-count').textContent = t.mathTypeCount;
+      document.getElementById('math-type-add').textContent = t.mathTypeAdd;
+      document.getElementById('math-type-sub').textContent = t.mathTypeSub;
       document.getElementById('math-lvl-5').textContent = t.mathLvl5;
       document.getElementById('math-lvl-10').textContent = t.mathLvl10;
       document.getElementById('math-lvl-20').textContent = t.mathLvl20;
@@ -1605,12 +1956,41 @@
       document.getElementById('typing-font-label').textContent = t.typingFont;
       updateTypingTimerLabel();
 
+      // App 7
+      document.getElementById('age-music').textContent = t.ageMusic;
+      document.getElementById('title-music').textContent = t.titleMusic;
+      document.getElementById('desc-music').textContent = t.descMusic;
+      document.getElementById('music-title').textContent = t.titleMusic;
+      document.getElementById('music-subtitle').textContent = t.musicSubtitle;
+      document.getElementById('music-scale-label').textContent = t.musicScale;
+      document.getElementById('music-twinkle-label').textContent = t.musicTwinkle;
+      document.getElementById('music-timbre-label').textContent = t.musicTimbre;
+      document.getElementById('timbre-xylophone').textContent = t.timbreXylophone;
+      document.getElementById('timbre-bell').textContent = t.timbreBell;
+      document.getElementById('timbre-soft').textContent = t.timbreSoft;
+      if (typeof renderSoundPads === 'function') renderSoundPads();
+
+      // App 8
+      document.getElementById('age-time-trainer').textContent = t.ageTimeTrainer;
+      document.getElementById('title-time-trainer').textContent = t.titleTimeTrainer;
+      document.getElementById('desc-time-trainer').textContent = t.descTimeTrainer;
+      document.getElementById('tt-title').textContent = t.titleTimeTrainer;
+      document.getElementById('tt-subtitle').textContent = t.ttSubtitle;
+      document.getElementById('tt-mode-read').textContent = t.ttModeRead;
+      document.getElementById('tt-mode-set').textContent = t.ttModeSet;
+      document.getElementById('tt-speak-label').textContent = t.ttSpeak;
+      document.getElementById('tt-next-label').textContent = t.ttNext;
+      if (typeof updateTimeTrainerLabels === 'function') updateTimeTrainerLabels();
+
+      syncSpeechUI();
       syncSoundUI();
       syncFullscreenUI();
+
+      if (shouldPersist) saveGlobalSettings();
     }
 
     /* =========================================================================
-       NAVIGATION ZWISCHEN OBERMENÜ UND DEN 6 APPS
+       NAVIGATION ZWISCHEN OBERMENÜ UND DEN 8 APPS
        ========================================================================= */
     const APP_SECTION_MAP = {
       pony: 'app-pony',
@@ -1618,7 +1998,9 @@
       coloring: 'app-coloring',
       math: 'app-math',
       clock: 'app-mouse-clock',
-      typing: 'app-typing'
+      typing: 'app-typing',
+      music: 'app-music',
+      'time-trainer': 'app-time-trainer'
     };
 
     function openApp(appKey) {
@@ -1650,6 +2032,10 @@
         startClockLoop();
       } else if (appKey === 'typing') {
         focusTypingInput();
+      } else if (appKey === 'music') {
+        renderSoundPads();
+      } else if (appKey === 'time-trainer') {
+        initTimeTrainer();
       }
 
       playTone(620, 0.08, 'sine', 0.1);
@@ -1679,17 +2065,24 @@
         cancelAnimationFrame(muAnimId);
         muAnimId = null;
       }
+      if (melodyTimeoutId) {
+        clearTimeout(melodyTimeoutId);
+        melodyTimeoutId = null;
+      }
       const muPanel = document.getElementById('mu-panel');
       if (muPanel) muPanel.hidden = true;
       clearTypingFadeTimer();
     }
 
     /* =========================================================================
-       APP 1: PONY-ABENTEUER / AVVENTURA DEL PONY
+       APP 1: PONY-ABENTEUER (inkl. Pause & Hindernis-Feedback + Cooldown)
        ========================================================================= */
     const ponyCanvas = document.getElementById('pony-canvas');
     const ponyCtx = ponyCanvas.getContext('2d');
     let ponyAnimId = null;
+    let ponyPaused = false;
+    let ponyHitCooldown = 0;
+    let ponyHitBubbleTimer = null;
 
     const PONY_COATS = {
       brown: { body: '#8b4513', bodyDark: '#6b340e', mane: '#3e1e08', hoof: '#1e1b18' },
@@ -1720,6 +2113,49 @@
       runPhase: 0
     };
 
+    function togglePonyPause() {
+      ponyPaused = !ponyPaused;
+      const t = TRANSLATIONS[currentLang];
+      const overlay = document.getElementById('pony-pause-overlay');
+      const icon = document.getElementById('pony-pause-icon');
+      const label = document.getElementById('pony-pause-label');
+
+      if (ponyPaused) {
+        overlay.classList.remove('hidden');
+        icon.textContent = '▶️';
+        label.textContent = t.ponyResume;
+      } else {
+        overlay.classList.add('hidden');
+        icon.textContent = '⏸️';
+        label.textContent = t.ponyPause;
+      }
+      playTone(ponyPaused ? 360 : 540, 0.08, 'sine', 0.09);
+    }
+
+    function triggerPonyObstacleFeedback() {
+      if (ponyHitCooldown > 0) return;
+      ponyHitCooldown = 55; // ~0.9 Sekunden Cooldown bei 60 FPS
+
+      const t = TRANSLATIONS[currentLang];
+      const bubble = document.getElementById('ponyHitBubble');
+      const box = document.getElementById('pony-canvas-box');
+
+      bubble.textContent = t.ponyHitMsg;
+      bubble.classList.remove('hidden');
+      box.classList.add('ring-4', 'ring-rose-500');
+      box.style.filter = 'saturate(1.25) hue-rotate(-12deg)';
+
+      playTone(210, 0.18, 'sawtooth', 0.11, 120);
+      speakText(t.ponyHitSpoken);
+
+      if (ponyHitBubbleTimer) clearTimeout(ponyHitBubbleTimer);
+      ponyHitBubbleTimer = setTimeout(() => {
+        bubble.classList.add('hidden');
+        box.classList.remove('ring-4', 'ring-rose-500');
+        box.style.filter = '';
+      }, 750);
+    }
+
     function setPonyCoat(coatKey) {
       ponyState.coat = coatKey;
       ['brown', 'white', 'gold', 'unicorn'].forEach((k) => {
@@ -1748,7 +2184,7 @@
     }
 
     function triggerPonyJump() {
-      if (activeAppId !== 'pony') return;
+      if (activeAppId !== 'pony' || ponyPaused) return;
       if (ponyState.jumpsUsed < 2) {
         ponyState.vy = ponyState.jumpsUsed === 0 ? -12.5 : -11.2;
         ponyState.jumpsUsed++;
@@ -1757,6 +2193,12 @@
     }
 
     function resetPonyAdventure() {
+      ponyPaused = false;
+      ponyHitCooldown = 0;
+      document.getElementById('pony-pause-overlay').classList.add('hidden');
+      document.getElementById('pony-pause-icon').textContent = '⏸️';
+      document.getElementById('pony-pause-label').textContent = TRANSLATIONS[currentLang].ponyPause;
+
       ponyState.y = 0;
       ponyState.vy = 0;
       ponyState.jumpsUsed = 0;
@@ -1804,7 +2246,10 @@
       resizePonyCanvas();
       if (ponyAnimId) cancelAnimationFrame(ponyAnimId);
       const loop = () => {
-        updateAndDrawPony();
+        if (!ponyPaused) {
+          updatePonyPhysics();
+        }
+        drawPonyScene();
         ponyAnimId = requestAnimationFrame(loop);
       };
       loop();
@@ -1825,84 +2270,23 @@
       ctx.restore();
     }
 
-    function updateAndDrawPony() {
+    function updatePonyPhysics() {
       const w = ponyCanvas.width;
       const h = ponyCanvas.height;
       const groundY = h - 56;
       const ponyX = Math.min(130, w * 0.18);
       const runSpeed = 4.6;
 
-      // Lauf- & Bodenbewegung fortschreiben
+      if (ponyHitCooldown > 0) ponyHitCooldown--;
+
       ponyState.groundScroll += runSpeed;
       ponyState.runPhase += 0.23;
 
-      // Himmel
-      const skyGrad = ponyCtx.createLinearGradient(0, 0, 0, groundY);
-      skyGrad.addColorStop(0, '#7dd3fc');
-      skyGrad.addColorStop(1, '#e0f2fe');
-      ponyCtx.fillStyle = skyGrad;
-      ponyCtx.fillRect(0, 0, w, groundY);
-
-      // Sonne
-      ponyCtx.fillStyle = '#fde047';
-      ponyCtx.beginPath();
-      ponyCtx.arc(w - 75, 65, 32, 0, Math.PI * 2);
-      ponyCtx.fill();
-
-      // Ziehbare Wolken
       ponyState.clouds.forEach((cl) => {
         cl.x -= cl.speed;
         if (cl.x < -90) cl.x = w + 90;
-        ponyCtx.save();
-        ponyCtx.translate(cl.x, cl.y);
-        ponyCtx.scale(cl.scale, cl.scale);
-        ponyCtx.fillStyle = 'rgba(255, 255, 255, 0.88)';
-        ponyCtx.beginPath();
-        ponyCtx.arc(0, 0, 18, 0, Math.PI * 2);
-        ponyCtx.arc(18, -5, 22, 0, Math.PI * 2);
-        ponyCtx.arc(38, 0, 17, 0, Math.PI * 2);
-        ponyCtx.fill();
-        ponyCtx.restore();
       });
 
-      // Sanfte Hügel im Parallax-Hintergrund
-      ponyCtx.fillStyle = '#86efac';
-      ponyCtx.beginPath();
-      ponyCtx.moveTo(0, groundY);
-      for (let hx = 0; hx <= w + 40; hx += 40) {
-        const hillY = groundY - 24 - Math.sin((hx + ponyState.groundScroll * 0.3) * 0.012) * 16;
-        ponyCtx.lineTo(hx, hillY);
-      }
-      ponyCtx.lineTo(w, groundY);
-      ponyCtx.closePath();
-      ponyCtx.fill();
-
-      // Wiese
-      ponyCtx.fillStyle = '#4ade80';
-      ponyCtx.fillRect(0, groundY, w, h - groundY);
-      ponyCtx.fillStyle = '#22c55e';
-      ponyCtx.fillRect(0, groundY, w, 10);
-
-      // Vorbeiziehende Grashalme & Blümchen auf der Wiese
-      const tuftSpacing = 70;
-      const tuftOffset = ponyState.groundScroll % tuftSpacing;
-      for (let gx = -tuftOffset; gx < w + tuftSpacing; gx += tuftSpacing) {
-        ponyCtx.fillStyle = '#16a34a';
-        ponyCtx.beginPath();
-        ponyCtx.moveTo(gx, groundY + 18);
-        ponyCtx.lineTo(gx + 5, groundY + 7);
-        ponyCtx.lineTo(gx + 10, groundY + 18);
-        ponyCtx.fill();
-
-        if (Math.floor((gx + ponyState.groundScroll) / tuftSpacing) % 2 === 0) {
-          ponyCtx.fillStyle = '#fef08a';
-          ponyCtx.beginPath();
-          ponyCtx.arc(gx + 34, groundY + 28, 4, 0, Math.PI * 2);
-          ponyCtx.fill();
-        }
-      }
-
-      // Pony-Physik
       ponyState.vy += 0.62;
       ponyState.y += ponyState.vy;
       if (ponyState.y >= 0) {
@@ -1915,7 +2299,6 @@
       const gallopBob = isAirborne ? 0 : Math.abs(Math.sin(ponyState.runPhase * 2)) * -4.5;
       const ponyCurrentY = groundY - 40 + ponyState.y + gallopBob;
 
-      // Huf-Staubwolken beim Laufen am Boden
       if (!isAirborne && Math.floor(ponyState.runPhase * 10) % 4 === 0 && Math.random() < 0.6) {
         ponyState.dust.push({
           x: ponyX - 18,
@@ -1935,19 +2318,13 @@
         d.r += 0.15;
         if (d.alpha <= 0) {
           ponyState.dust.splice(i, 1);
-          continue;
         }
-        ponyCtx.fillStyle = `rgba(255, 255, 255, ${d.alpha})`;
-        ponyCtx.beginPath();
-        ponyCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
-        ponyCtx.fill();
       }
 
-      // Spawnen von Hindernissen & Sammelobjekten (frustfrei)
       ponyState.spawnTimer++;
       if (ponyState.spawnTimer > 95) {
         ponyState.spawnTimer = 0;
-        if (Math.random() < 0.52) {
+        if (Math.random() < 0.55) {
           const types = ['bush', 'log'];
           ponyState.obstacles.push({
             x: w + 30,
@@ -1964,37 +2341,24 @@
         });
       }
 
-      // Hindernisse bewegen & zeichnen
       for (let i = ponyState.obstacles.length - 1; i >= 0; i--) {
         const obs = ponyState.obstacles[i];
         obs.x -= runSpeed;
 
-        ponyCtx.fillStyle = obs.kind === 'log' ? '#92400e' : '#15803d';
-        ponyCtx.beginPath();
-        ponyCtx.roundRect(obs.x, groundY - obs.h, obs.w, obs.h, 8);
-        ponyCtx.fill();
-
         const dx = Math.abs(ponyX - (obs.x + obs.w / 2));
         const dy = Math.abs((ponyCurrentY + 15) - (groundY - obs.h / 2));
-        if (dx < 26 && dy < 24 && ponyState.vy >= 0) {
-          ponyState.vy = -7.5;
-          playTone(260, 0.1, 'sine', 0.08);
+        if (dx < 26 && dy < 24) {
+          if (ponyState.vy >= 0) ponyState.vy = -7.5;
+          triggerPonyObstacleFeedback();
         }
 
         if (obs.x < -50) ponyState.obstacles.splice(i, 1);
       }
 
-      // Sammelobjekte zeichnen & einsammeln
       for (let i = ponyState.collectibles.length - 1; i >= 0; i--) {
         const item = ponyState.collectibles[i];
         item.x -= runSpeed;
         const iy = groundY - item.yOffset;
-
-        const emoji = item.kind === 'star' ? '⭐' : item.kind === 'apple' ? '🍎' : '🎀';
-        ponyCtx.font = '28px sans-serif';
-        ponyCtx.textAlign = 'center';
-        ponyCtx.textBaseline = 'middle';
-        ponyCtx.fillText(emoji, item.x, iy);
 
         if (Math.hypot(ponyX - item.x, (ponyCurrentY + 10) - iy) < 38) {
           if (item.kind === 'star') ponyState.stars++;
@@ -2009,7 +2373,104 @@
         if (item.x < -50) ponyState.collectibles.splice(i, 1);
       }
 
-      // Pony mit Laufbewegung zeichnen
+      for (let i = ponyState.hearts.length - 1; i >= 0; i--) {
+        const hrt = ponyState.hearts[i];
+        hrt.y += hrt.vy;
+        hrt.alpha -= 0.018;
+        if (hrt.alpha <= 0) ponyState.hearts.splice(i, 1);
+      }
+    }
+
+    function drawPonyScene() {
+      const w = ponyCanvas.width;
+      const h = ponyCanvas.height;
+      const groundY = h - 56;
+      const ponyX = Math.min(130, w * 0.18);
+
+      const skyGrad = ponyCtx.createLinearGradient(0, 0, 0, groundY);
+      skyGrad.addColorStop(0, '#7dd3fc');
+      skyGrad.addColorStop(1, '#e0f2fe');
+      ponyCtx.fillStyle = skyGrad;
+      ponyCtx.fillRect(0, 0, w, groundY);
+
+      ponyCtx.fillStyle = '#fde047';
+      ponyCtx.beginPath();
+      ponyCtx.arc(w - 75, 65, 32, 0, Math.PI * 2);
+      ponyCtx.fill();
+
+      ponyState.clouds.forEach((cl) => {
+        ponyCtx.save();
+        ponyCtx.translate(cl.x, cl.y);
+        ponyCtx.scale(cl.scale, cl.scale);
+        ponyCtx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ponyCtx.beginPath();
+        ponyCtx.arc(0, 0, 18, 0, Math.PI * 2);
+        ponyCtx.arc(18, -5, 22, 0, Math.PI * 2);
+        ponyCtx.arc(38, 0, 17, 0, Math.PI * 2);
+        ponyCtx.fill();
+        ponyCtx.restore();
+      });
+
+      ponyCtx.fillStyle = '#86efac';
+      ponyCtx.beginPath();
+      ponyCtx.moveTo(0, groundY);
+      for (let hx = 0; hx <= w + 40; hx += 40) {
+        const hillY = groundY - 24 - Math.sin((hx + ponyState.groundScroll * 0.3) * 0.012) * 16;
+        ponyCtx.lineTo(hx, hillY);
+      }
+      ponyCtx.lineTo(w, groundY);
+      ponyCtx.closePath();
+      ponyCtx.fill();
+
+      ponyCtx.fillStyle = '#4ade80';
+      ponyCtx.fillRect(0, groundY, w, h - groundY);
+      ponyCtx.fillStyle = '#22c55e';
+      ponyCtx.fillRect(0, groundY, w, 10);
+
+      const tuftSpacing = 70;
+      const tuftOffset = ponyState.groundScroll % tuftSpacing;
+      for (let gx = -tuftOffset; gx < w + tuftSpacing; gx += tuftSpacing) {
+        ponyCtx.fillStyle = '#16a34a';
+        ponyCtx.beginPath();
+        ponyCtx.moveTo(gx, groundY + 18);
+        ponyCtx.lineTo(gx + 5, groundY + 7);
+        ponyCtx.lineTo(gx + 10, groundY + 18);
+        ponyCtx.fill();
+
+        if (Math.floor((gx + ponyState.groundScroll) / tuftSpacing) % 2 === 0) {
+          ponyCtx.fillStyle = '#fef08a';
+          ponyCtx.beginPath();
+          ponyCtx.arc(gx + 34, groundY + 28, 4, 0, Math.PI * 2);
+          ponyCtx.fill();
+        }
+      }
+
+      ponyState.dust.forEach((d) => {
+        ponyCtx.fillStyle = `rgba(255, 255, 255, ${d.alpha})`;
+        ponyCtx.beginPath();
+        ponyCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ponyCtx.fill();
+      });
+
+      ponyState.obstacles.forEach((obs) => {
+        ponyCtx.fillStyle = obs.kind === 'log' ? '#92400e' : '#15803d';
+        ponyCtx.beginPath();
+        ponyCtx.roundRect(obs.x, groundY - obs.h, obs.w, obs.h, 8);
+        ponyCtx.fill();
+      });
+
+      ponyState.collectibles.forEach((item) => {
+        const iy = groundY - item.yOffset;
+        const emoji = item.kind === 'star' ? '⭐' : item.kind === 'apple' ? '🍎' : '🎀';
+        ponyCtx.font = '28px sans-serif';
+        ponyCtx.textAlign = 'center';
+        ponyCtx.textBaseline = 'middle';
+        ponyCtx.fillText(emoji, item.x, iy);
+      });
+
+      const isAirborne = ponyState.y < -1;
+      const gallopBob = isAirborne ? 0 : Math.abs(Math.sin(ponyState.runPhase * 2)) * -4.5;
+      const ponyCurrentY = groundY - 40 + ponyState.y + gallopBob;
       const coat = PONY_COATS[ponyState.coat] || PONY_COATS.brown;
       const bodyTilt = isAirborne
         ? Math.max(-0.24, Math.min(0.2, ponyState.vy * 0.018))
@@ -2024,7 +2485,6 @@
       ponyCtx.translate(ponyX, ponyCurrentY);
       ponyCtx.rotate(bodyTilt);
 
-      // Schatten auf der Wiese wenn am Boden
       if (!isAirborne) {
         ponyCtx.fillStyle = 'rgba(0, 0, 0, 0.12)';
         ponyCtx.beginPath();
@@ -2032,11 +2492,9 @@
         ponyCtx.fill();
       }
 
-      // Hintere Beine (leicht dunkler für Tiefe)
       drawPonyLeg(ponyCtx, -13, 12, backFarAngle, coat.bodyDark, coat.hoof);
       drawPonyLeg(ponyCtx, 13, 12, frontFarAngle, coat.bodyDark, coat.hoof);
 
-      // Schweif (weht beim Laufen)
       const tailWave = Math.sin(ponyState.runPhase * 1.8) * 5;
       ponyCtx.strokeStyle = coat.mane;
       ponyCtx.lineWidth = 7;
@@ -2046,17 +2504,14 @@
       ponyCtx.quadraticCurveTo(-36, -2 + tailWave, -40, 12 + tailWave);
       ponyCtx.stroke();
 
-      // Körper
       ponyCtx.fillStyle = coat.body;
       ponyCtx.beginPath();
       ponyCtx.ellipse(0, 6, 25, 14, 0, 0, Math.PI * 2);
       ponyCtx.fill();
 
-      // Vordere Beine
       drawPonyLeg(ponyCtx, -16, 12, backNearAngle, coat.body, coat.hoof);
       drawPonyLeg(ponyCtx, 10, 12, frontNearAngle, coat.body, coat.hoof);
 
-      // Hals & Kopf
       ponyCtx.fillStyle = coat.body;
       ponyCtx.beginPath();
       ponyCtx.ellipse(15, -3, 9, 12, 0.35, 0, Math.PI * 2);
@@ -2066,7 +2521,6 @@
       ponyCtx.ellipse(23, -12, 13, 9, -0.2, 0, Math.PI * 2);
       ponyCtx.fill();
 
-      // Ohr
       ponyCtx.beginPath();
       ponyCtx.moveTo(15, -18);
       ponyCtx.lineTo(18, -28);
@@ -2074,7 +2528,6 @@
       ponyCtx.closePath();
       ponyCtx.fill();
 
-      // Mähne (wippt beim Galopp)
       const maneBounce = Math.sin(ponyState.runPhase * 2) * 2;
       ponyCtx.fillStyle = coat.mane;
       ponyCtx.beginPath();
@@ -2082,7 +2535,6 @@
       ponyCtx.arc(6, -4 + maneBounce * 0.6, 6.5, 0, Math.PI * 2);
       ponyCtx.fill();
 
-      // Einhorn-Horn
       if (coat.horn) {
         ponyCtx.fillStyle = '#facc15';
         ponyCtx.beginPath();
@@ -2093,7 +2545,6 @@
         ponyCtx.fill();
       }
 
-      // Auge
       ponyCtx.fillStyle = '#0f172a';
       ponyCtx.beginPath();
       ponyCtx.arc(26, -13, 2.5, 0, Math.PI * 2);
@@ -2101,27 +2552,18 @@
 
       ponyCtx.restore();
 
-      // Herzen beim Streicheln
-      for (let i = ponyState.hearts.length - 1; i >= 0; i--) {
-        const hrt = ponyState.hearts[i];
-        hrt.y += hrt.vy;
-        hrt.alpha -= 0.018;
-        if (hrt.alpha <= 0) {
-          ponyState.hearts.splice(i, 1);
-          continue;
-        }
+      ponyState.hearts.forEach((hrt) => {
         ponyCtx.save();
         ponyCtx.globalAlpha = Math.max(0, hrt.alpha);
         ponyCtx.font = '22px sans-serif';
         ponyCtx.fillText('💖', hrt.x, hrt.y);
         ponyCtx.restore();
-      }
+      });
     }
 
     /* =========================================================================
-       APP 2: TIER- & WELT-MEMORY / MEMORY ANIMALI & MONDO
+       APP 2: TIER- & WELT-MEMORY (inkl. Vorlesefunktion bei Treffer)
        ========================================================================= */
-    // Eigene Kettenbagger-SVG-Illustration im schattierten Emoji-Stil
     const EXCAVATOR_SVG = `
       <svg viewBox="0 0 128 96" class="w-20 h-14 sm:w-24 sm:h-16 drop-shadow-sm" aria-hidden="true">
         <defs>
@@ -2155,86 +2597,20 @@
             <stop offset="55%" stop-color="#64748b"/>
             <stop offset="100%" stop-color="#334155"/>
           </linearGradient>
-          <radialGradient id="ex-beacon-grad" cx="40%" cy="35%" r="65%">
-            <stop offset="0%" stop-color="#fef9c3"/>
-            <stop offset="50%" stop-color="#fb923c"/>
-            <stop offset="100%" stop-color="#ea580c"/>
-          </radialGradient>
         </defs>
-
-        <!-- Bodenschatten -->
         <ellipse cx="52" cy="86" rx="44" ry="5" fill="#0f172a" opacity="0.16"/>
-
-        <!-- Unterwagen & Raupenkette -->
         <rect x="26" y="61" width="40" height="6" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
         <rect x="10" y="65" width="72" height="20" rx="10" fill="url(#ex-track-grad)" stroke="#0f172a" stroke-width="2"/>
-        <rect x="14" y="69" width="64" height="12" rx="6" fill="#1e293b"/>
-        <!-- Kettenglieder oben -->
-        <g fill="#64748b" opacity="0.85">
-          <rect x="19" y="65" width="4" height="2.2" rx="1"/>
-          <rect x="29" y="65" width="4" height="2.2" rx="1"/>
-          <rect x="39" y="65" width="4" height="2.2" rx="1"/>
-          <rect x="49" y="65" width="4" height="2.2" rx="1"/>
-          <rect x="59" y="65" width="4" height="2.2" rx="1"/>
-          <rect x="69" y="65" width="4" height="2.2" rx="1"/>
-        </g>
-        <!-- Laufrollen -->
         <circle cx="21" cy="75" r="5.5" fill="url(#ex-wheel-grad)" stroke="#0f172a" stroke-width="1.2"/>
-        <circle cx="21" cy="75" r="2" fill="#334155"/>
         <circle cx="37" cy="75" r="5.5" fill="url(#ex-wheel-grad)" stroke="#0f172a" stroke-width="1.2"/>
-        <circle cx="37" cy="75" r="2" fill="#334155"/>
         <circle cx="55" cy="75" r="5.5" fill="url(#ex-wheel-grad)" stroke="#0f172a" stroke-width="1.2"/>
-        <circle cx="55" cy="75" r="2" fill="#334155"/>
         <circle cx="71" cy="75" r="5.5" fill="url(#ex-wheel-grad)" stroke="#0f172a" stroke-width="1.2"/>
-        <circle cx="71" cy="75" r="2" fill="#334155"/>
-
-        <!-- Rundumleuchte auf dem Dach -->
-        <rect x="46" y="11" width="7" height="7" rx="3.2" fill="url(#ex-beacon-grad)" stroke="#9a3412" stroke-width="1.3"/>
-
-        <!-- Führerhaus -->
-        <path d="M36 41 L40 18 Q41 16 44 16 L60 16 Q63 16 64 19 L68 41 Z" fill="url(#ex-body-grad)" stroke="#78350f" stroke-width="2" stroke-linejoin="round"/>
-        <!-- Kabinenscheibe mit Glanzreflex -->
-        <path d="M41 21 L59 21 L62 37 L39 37 Z" fill="url(#ex-glass-grad)" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>
-        <polygon points="43,22.5 50,22.5 45,35.5 40.5,35.5" fill="#ffffff" opacity="0.65"/>
-
-        <!-- Oberwagen / Motorhaube -->
+        <path d="M36 41 L40 18 Q41 16 44 16 L60 16 Q63 16 64 19 L68 41 Z" fill="url(#ex-body-grad)" stroke="#78350f" stroke-width="2"/>
+        <path d="M41 21 L59 21 L62 37 L39 37 Z" fill="url(#ex-glass-grad)" stroke="#0f172a" stroke-width="1.5"/>
         <rect x="13" y="38" width="56" height="25" rx="7" fill="url(#ex-body-grad)" stroke="#78350f" stroke-width="2"/>
-        <rect x="17" y="40" width="48" height="4.5" rx="2.2" fill="#fef9c3" opacity="0.7"/>
-        <!-- Roter Warnstreifen hinten -->
-        <rect x="14" y="54" width="14" height="6.5" rx="2.5" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
-        <!-- Lüftungsschlitze -->
-        <g stroke="#92400e" stroke-width="2" stroke-linecap="round">
-          <line x1="21" y1="45.5" x2="31" y2="45.5"/>
-          <line x1="21" y1="50" x2="31" y2="50"/>
-        </g>
-
-        <!-- Hydraulikzylinder -->
-        <line x1="65" y1="49" x2="82" y2="33" stroke="#64748b" stroke-width="4.5" stroke-linecap="round"/>
-        <line x1="76" y1="39" x2="87" y2="28" stroke="#f1f5f9" stroke-width="2.2" stroke-linecap="round"/>
-        <line x1="79" y1="18" x2="94" y2="11" stroke="#64748b" stroke-width="3.5" stroke-linecap="round"/>
-        <line x1="90" y1="13" x2="100" y2="23" stroke="#f1f5f9" stroke-width="1.8" stroke-linecap="round"/>
-
-        <!-- Ausleger (Hauptarm) -->
-        <path d="M60 45 L87 15 Q91 12 95 16 L93 22 L68 51 Z" fill="url(#ex-arm-grad)" stroke="#7c2d12" stroke-width="2" stroke-linejoin="round"/>
-        <line x1="65" y1="44" x2="88" y2="18" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
-
-        <!-- Löffelstiel (Vorderarm) -->
-        <path d="M90 16 L108 45 L102 49 L87 22 Z" fill="url(#ex-arm-grad)" stroke="#7c2d12" stroke-width="2" stroke-linejoin="round"/>
-        <line x1="92" y1="19" x2="105" y2="42" stroke="#fed7aa" stroke-width="1.4" stroke-linecap="round" opacity="0.75"/>
-
-        <!-- Gelenkbolzen -->
-        <circle cx="64" cy="47" r="3.5" fill="#e2e8f0" stroke="#334155" stroke-width="1.4"/>
-        <circle cx="91" cy="18" r="3.5" fill="#e2e8f0" stroke="#334155" stroke-width="1.4"/>
-        <circle cx="105" cy="46" r="3.2" fill="#e2e8f0" stroke="#334155" stroke-width="1.4"/>
-
-        <!-- Schattierte Baggerschaufel mit Zähnen -->
-        <path d="M103 44 C115 44 120 53 116 62 C112 70 101 70 94 64 L98 55 Z" fill="url(#ex-bucket-grad)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M97 56 L104 47 L107 58 Z" fill="#1e293b" opacity="0.45"/>
-        <path d="M113 48 C116 52 116 57 113 61" fill="none" stroke="#f8fafc" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
-        <!-- Schaufelzähne -->
-        <polygon points="94,63 88,67 95,67" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.1"/>
-        <polygon points="97,66 92,71 99,70" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.1"/>
-        <polygon points="101,67 98,73 104,70" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.1"/>
+        <path d="M60 45 L87 15 Q91 12 95 16 L93 22 L68 51 Z" fill="url(#ex-arm-grad)" stroke="#7c2d12" stroke-width="2"/>
+        <path d="M90 16 L108 45 L102 49 L87 22 Z" fill="url(#ex-arm-grad)" stroke="#7c2d12" stroke-width="2"/>
+        <path d="M103 44 C115 44 120 53 116 62 C112 70 101 70 94 64 L98 55 Z" fill="url(#ex-bucket-grad)" stroke="#1e293b" stroke-width="2"/>
       </svg>
     `;
 
@@ -2342,7 +2718,6 @@
         deck.push({ uid: `${item.id}-b-${idx}`, item, matched: false });
       });
 
-      // Mischen
       for (let i = deck.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
         [deck[i], deck[j]] = [deck[j], deck[i]];
@@ -2418,7 +2793,6 @@
 
       pairsStatus.textContent = `${t.pairsLabel}: ${foundPairs} / ${totalPairs}`;
 
-      // Kartenwörter in aktiver Sprache aktualisieren
       document.querySelectorAll('.memory-card').forEach((el) => {
         const idx = Number(el.dataset.idx);
         const card = memoryCards[idx];
@@ -2452,6 +2826,10 @@
           allCardEls[secondIdx].classList.add('is-matched');
           scores[currentPlayer]++;
           playTone(784, 0.14, 'triangle', 0.12, 1046);
+
+          const spokenWord = currentLang === 'de' ? firstCard.item.de : firstCard.item.it;
+          speakText(spokenWord);
+
           flippedIndices = [];
           memoryLock = false;
           updateMemoryLabels();
@@ -2485,12 +2863,13 @@
         } else {
           winText.textContent = t.winTie;
         }
+        speakText(winText.textContent);
         document.getElementById('memory-win-banner').classList.remove('hidden');
       }
     }
 
     /* =========================================================================
-       APP 3: ZAUBER-MALBUCH / ALBUM DA COLORARE MAGICO
+       APP 3: ZAUBER-MALBUCH (detaillierte geschlossene Umrisse + PNG speichern)
        ========================================================================= */
     const coloringCanvas = document.getElementById('coloring-canvas');
     const coloringCtx = coloringCanvas.getContext('2d');
@@ -2545,6 +2924,7 @@
           : 'tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
       });
       drawTemplateOnCanvas(tpl);
+      undoStack = [];
       saveUndoSnapshot();
     }
 
@@ -2572,6 +2952,33 @@
       }
     }
 
+    function saveColoringImage() {
+      try {
+        const link = document.createElement('a');
+        link.download = `malbuch-${currentTemplate}-${Date.now()}.png`;
+        link.href = coloringCanvas.toDataURL('image/png');
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        playSuccessFanfare();
+      } catch (e) {}
+    }
+
+    function drawStarShape(ctx, sx, sy, spikes, outerR, innerR) {
+      let rot = (Math.PI / 2) * 3;
+      const step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(sx, sy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(sx + Math.cos(rot) * outerR, sy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(sx + Math.cos(rot) * innerR, sy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.stroke();
+    }
+
     function drawTemplateOnCanvas(tpl) {
       const w = coloringCanvas.width;
       const h = coloringCanvas.height;
@@ -2590,77 +2997,254 @@
       coloringCtx.lineJoin = 'round';
 
       if (tpl === 'horse' || tpl === 'unicorn') {
-        // Körper
+        // Geschlossener Körper
         coloringCtx.beginPath();
-        coloringCtx.ellipse(cx - 10, cy + 25, 95, 48, 0, 0, Math.PI * 2);
+        coloringCtx.ellipse(cx - 12, cy + 24, 96, 46, 0, 0, Math.PI * 2);
         coloringCtx.stroke();
-        // Hals & Kopf
+
+        // Geschlossener Hals
         coloringCtx.beginPath();
-        coloringCtx.ellipse(cx + 65, cy - 25, 42, 28, -0.4, 0, Math.PI * 2);
+        coloringCtx.moveTo(cx + 42, cy - 10);
+        coloringCtx.lineTo(cx + 76, cy - 35);
+        coloringCtx.lineTo(cx + 92, cy + 2);
+        coloringCtx.lineTo(cx + 62, cy + 28);
+        coloringCtx.closePath();
         coloringCtx.stroke();
-        // Beine
-        [cx - 75, cx - 40, cx + 35, cx + 65].forEach((lx) => {
-          coloringCtx.strokeRect(lx - 8, cy + 65, 16, 65);
+
+        // Geschlossener Kopf & Schnauze
+        coloringCtx.beginPath();
+        coloringCtx.ellipse(cx + 96, cy - 42, 34, 21, -0.32, 0, Math.PI * 2);
+        coloringCtx.stroke();
+
+        // Geschlossenes Ohr
+        coloringCtx.beginPath();
+        coloringCtx.moveTo(cx + 78, cy - 58);
+        coloringCtx.lineTo(cx + 84, cy - 86);
+        coloringCtx.lineTo(cx + 96, cy - 60);
+        coloringCtx.closePath();
+        coloringCtx.stroke();
+
+        // Geschlossene Mähne (Bögen)
+        coloringCtx.beginPath();
+        coloringCtx.moveTo(cx + 72, cy - 52);
+        coloringCtx.quadraticCurveTo(cx + 50, cy - 44, cx + 52, cy - 22);
+        coloringCtx.quadraticCurveTo(cx + 34, cy - 14, cx + 38, cy + 8);
+        coloringCtx.lineTo(cx + 54, cy + 4);
+        coloringCtx.lineTo(cx + 68, cy - 20);
+        coloringCtx.closePath();
+        coloringCtx.stroke();
+
+        // Geschlossener Schweif
+        coloringCtx.beginPath();
+        coloringCtx.moveTo(-106 + cx, cy + 16);
+        coloringCtx.bezierCurveTo(cx - 148, cy + 8, cx - 152, cy + 56, cx - 126, cy + 72);
+        coloringCtx.bezierCurveTo(cx - 114, cy + 54, cx - 118, cy + 36, cx - 104, cy + 30);
+        coloringCtx.closePath();
+        coloringCtx.stroke();
+
+        // Geschlossene Beine + Hufe
+        [cx - 78, cx - 42, cx + 30, cx + 62].forEach((lx) => {
+          coloringCtx.strokeRect(lx - 8, cy + 62, 16, 58);
+          coloringCtx.strokeRect(lx - 9, cy + 120, 18, 12);
         });
-        // Horn bei Einhorn
+
+        // Auge
+        coloringCtx.beginPath();
+        coloringCtx.arc(cx + 105, cy - 46, 4.5, 0, Math.PI * 2);
+        coloringCtx.stroke();
+
         if (tpl === 'unicorn') {
+          // Gedrehtes Einhorn-Horn
           coloringCtx.beginPath();
-          coloringCtx.moveTo(cx + 75, cy - 50);
-          coloringCtx.lineTo(cx + 102, cy - 102);
-          coloringCtx.lineTo(cx + 90, cy - 45);
+          coloringCtx.moveTo(cx + 94, cy - 63);
+          coloringCtx.lineTo(cx + 124, cy - 116);
+          coloringCtx.lineTo(cx + 110, cy - 57);
           coloringCtx.closePath();
           coloringCtx.stroke();
+
+          // Horn-Ringe
+          coloringCtx.beginPath();
+          coloringCtx.moveTo(cx + 101, cy - 76);
+          coloringCtx.lineTo(cx + 113, cy - 72);
+          coloringCtx.moveTo(cx + 108, cy - 90);
+          coloringCtx.lineTo(cx + 118, cy - 86);
+          coloringCtx.stroke();
+
+          // Sternchen rund um das Einhorn
+          drawStarShape(coloringCtx, cx - 115, cy - 68, 5, 16, 7);
+          drawStarShape(coloringCtx, cx + 15, cy - 92, 5, 14, 6);
+          drawStarShape(coloringCtx, cx + 148, cy - 12, 5, 13, 5.5);
         }
       } else if (tpl === 'excavator') {
-        coloringCtx.strokeRect(cx - 85, cy + 45, 150, 32);
-        coloringCtx.strokeRect(cx - 65, cy - 5, 95, 50);
+        // Geschlossene Raupenkette & Laufrollen
         coloringCtx.beginPath();
-        coloringCtx.moveTo(cx + 30, cy + 15);
-        coloringCtx.lineTo(cx + 110, cy - 55);
-        coloringCtx.lineTo(cx + 135, cy + 15);
+        coloringCtx.roundRect(cx - 105, cy + 44, 152, 38, 19);
         coloringCtx.stroke();
+        [cx - 84, cx - 48, cx - 12, cx + 26].forEach((wx) => {
+          coloringCtx.beginPath();
+          coloringCtx.arc(wx, cy + 63, 10, 0, Math.PI * 2);
+          coloringCtx.stroke();
+        });
+
+        // Geschlossener Unterwagen & Oberwagen
+        coloringCtx.strokeRect(cx - 72, cy + 32, 86, 12);
+        coloringCtx.strokeRect(cx - 92, cy - 6, 68, 38);
+
+        // Geschlossene Kabine + Fenster
+        coloringCtx.strokeRect(cx - 24, cy - 38, 52, 70);
+        coloringCtx.strokeRect(cx - 16, cy - 28, 36, 28);
+
+        // Geschlossener Ausleger (Hauptarm)
+        coloringCtx.beginPath();
+        coloringCtx.moveTo(cx + 28, cy + 12);
+        coloringCtx.lineTo(cx + 96, cy - 56);
+        coloringCtx.lineTo(cx + 114, cy - 42);
+        coloringCtx.lineTo(cx + 42, cy + 26);
+        coloringCtx.closePath();
+        coloringCtx.stroke();
+
+        // Geschlossener Löffelstiel (Vorderarm)
+        coloringCtx.beginPath();
+        coloringCtx.moveTo(cx + 98, cy - 50);
+        coloringCtx.lineTo(cx + 132, cy + 6);
+        coloringCtx.lineTo(cx + 116, cy + 14);
+        coloringCtx.lineTo(cx + 88, cy - 38);
+        coloringCtx.closePath();
+        coloringCtx.stroke();
+
+        // Geschlossene Schaufel mit Zähnen
+        coloringCtx.beginPath();
+        coloringCtx.moveTo(cx + 116, cy + 14);
+        coloringCtx.quadraticCurveTo(cx + 158, cy + 16, cx + 148, cy + 56);
+        coloringCtx.lineTo(cx + 112, cy + 54);
+        coloringCtx.lineTo(cx + 104, cy + 36);
+        coloringCtx.closePath();
+        coloringCtx.stroke();
+
+        [cx + 114, cx + 126, cx + 138].forEach((zx) => {
+          coloringCtx.strokeRect(zx - 4, cy + 54, 8, 10);
+        });
       } else if (tpl === 'butterfly') {
+        // Geschlossene Flügel (oben & unten, links & rechts)
         coloringCtx.beginPath();
-        coloringCtx.ellipse(cx - 60, cy - 25, 55, 38, -0.3, 0, Math.PI * 2);
-        coloringCtx.ellipse(cx + 60, cy - 25, 55, 38, 0.3, 0, Math.PI * 2);
-        coloringCtx.ellipse(cx - 48, cy + 32, 40, 28, 0.3, 0, Math.PI * 2);
-        coloringCtx.ellipse(cx + 48, cy + 32, 40, 28, -0.3, 0, Math.PI * 2);
+        coloringCtx.ellipse(cx - 66, cy - 28, 58, 40, -0.35, 0, Math.PI * 2);
         coloringCtx.stroke();
         coloringCtx.beginPath();
-        coloringCtx.ellipse(cx, cy + 5, 14, 65, 0, 0, Math.PI * 2);
+        coloringCtx.ellipse(cx + 66, cy - 28, 58, 40, 0.35, 0, Math.PI * 2);
+        coloringCtx.stroke();
+
+        coloringCtx.beginPath();
+        coloringCtx.ellipse(cx - 52, cy + 32, 42, 30, 0.35, 0, Math.PI * 2);
+        coloringCtx.stroke();
+        coloringCtx.beginPath();
+        coloringCtx.ellipse(cx + 52, cy + 32, 42, 30, -0.35, 0, Math.PI * 2);
+        coloringCtx.stroke();
+
+        // Flügelmuster-Kreise (geschlossen zum Ausmalen)
+        coloringCtx.beginPath();
+        coloringCtx.arc(cx - 68, cy - 28, 16, 0, Math.PI * 2);
+        coloringCtx.stroke();
+        coloringCtx.beginPath();
+        coloringCtx.arc(cx + 68, cy - 28, 16, 0, Math.PI * 2);
+        coloringCtx.stroke();
+
+        // Körper, Kopf & Fühler
+        coloringCtx.beginPath();
+        coloringCtx.ellipse(cx, cy + 6, 14, 62, 0, 0, Math.PI * 2);
+        coloringCtx.stroke();
+        coloringCtx.beginPath();
+        coloringCtx.arc(cx, cy - 64, 16, 0, Math.PI * 2);
+        coloringCtx.stroke();
+
+        coloringCtx.beginPath();
+        coloringCtx.moveTo(cx - 6, cy - 78);
+        coloringCtx.quadraticCurveTo(cx - 26, cy - 108, cx - 38, cy - 102);
+        coloringCtx.moveTo(cx + 6, cy - 78);
+        coloringCtx.quadraticCurveTo(cx + 26, cy - 108, cx + 38, cy - 102);
         coloringCtx.stroke();
       } else if (tpl === 'castle') {
-        coloringCtx.strokeRect(cx - 90, cy - 20, 180, 110);
-        coloringCtx.strokeRect(cx - 115, cy - 65, 45, 155);
-        coloringCtx.strokeRect(cx + 70, cy - 65, 45, 155);
+        // Hauptgebäude & Türme
+        coloringCtx.strokeRect(cx - 82, cy - 18, 164, 108);
+        coloringCtx.strokeRect(cx - 118, cy - 58, 44, 148);
+        coloringCtx.strokeRect(cx + 74, cy - 58, 44, 148);
+        coloringCtx.strokeRect(cx - 26, cy - 76, 52, 58);
+
+        // Zinnen & Dächer
         coloringCtx.beginPath();
-        coloringCtx.moveTo(cx - 120, cy - 65);
-        coloringCtx.lineTo(cx - 92, cy - 115);
-        coloringCtx.lineTo(cx - 65, cy - 65);
+        coloringCtx.moveTo(cx - 124, cy - 58);
+        coloringCtx.lineTo(cx - 96, cy - 114);
+        coloringCtx.lineTo(cx - 68, cy - 58);
         coloringCtx.closePath();
         coloringCtx.stroke();
+
         coloringCtx.beginPath();
-        coloringCtx.moveTo(cx + 65, cy - 65);
-        coloringCtx.lineTo(cx + 92, cy - 115);
-        coloringCtx.lineTo(cx + 120, cy - 65);
+        coloringCtx.moveTo(cx + 68, cy - 58);
+        coloringCtx.lineTo(cx + 96, cy - 114);
+        coloringCtx.lineTo(cx + 124, cy - 58);
         coloringCtx.closePath();
         coloringCtx.stroke();
+
+        coloringCtx.beginPath();
+        coloringCtx.moveTo(cx - 32, cy - 76);
+        coloringCtx.lineTo(cx, cy - 124);
+        coloringCtx.lineTo(cx + 32, cy - 76);
+        coloringCtx.closePath();
+        coloringCtx.stroke();
+
+        // Geschlossenes Tor & Fenster
+        coloringCtx.beginPath();
+        coloringCtx.arc(cx, cy + 46, 26, Math.PI, 0);
+        coloringCtx.lineTo(cx + 26, cy + 90);
+        coloringCtx.lineTo(cx - 26, cy + 90);
+        coloringCtx.closePath();
+        coloringCtx.stroke();
+
+        coloringCtx.strokeRect(cx - 104, cy - 28, 16, 22);
+        coloringCtx.strokeRect(cx + 88, cy - 28, 16, 22);
       } else if (tpl === 'rocket') {
+        // Geschlossener Raketenrumpf
         coloringCtx.beginPath();
-        coloringCtx.ellipse(cx, cy, 42, 95, 0, 0, Math.PI * 2);
+        coloringCtx.moveTo(cx, cy - 118);
+        coloringCtx.bezierCurveTo(cx + 48, cy - 68, cx + 48, cy + 42, cx + 34, cy + 72);
+        coloringCtx.lineTo(cx - 34, cy + 72);
+        coloringCtx.bezierCurveTo(cx - 48, cy + 42, cx - 48, cy - 68, cx, cy - 118);
+        coloringCtx.closePath();
+        coloringCtx.stroke();
+
+        // Nasenkegel-Linie & Bullauge
+        coloringCtx.beginPath();
+        coloringCtx.moveTo(cx - 33, cy - 66);
+        coloringCtx.lineTo(cx + 33, cy - 66);
+        coloringCtx.stroke();
+
+        coloringCtx.beginPath();
+        coloringCtx.arc(cx, cy - 18, 18, 0, Math.PI * 2);
         coloringCtx.stroke();
         coloringCtx.beginPath();
-        coloringCtx.arc(cx, cy - 15, 18, 0, Math.PI * 2);
+        coloringCtx.arc(cx, cy - 18, 11, 0, Math.PI * 2);
         coloringCtx.stroke();
+
+        // Geschlossene Seitenflossen
         coloringCtx.beginPath();
-        coloringCtx.moveTo(cx - 42, cy + 35);
-        coloringCtx.lineTo(cx - 80, cy + 85);
-        coloringCtx.lineTo(cx - 32, cy + 75);
+        coloringCtx.moveTo(cx - 38, cy + 26);
+        coloringCtx.lineTo(cx - 82, cy + 78);
+        coloringCtx.lineTo(cx - 34, cy + 72);
+        coloringCtx.closePath();
         coloringCtx.stroke();
+
         coloringCtx.beginPath();
-        coloringCtx.moveTo(cx + 42, cy + 35);
-        coloringCtx.lineTo(cx + 80, cy + 85);
-        coloringCtx.lineTo(cx + 32, cy + 75);
+        coloringCtx.moveTo(cx + 38, cy + 26);
+        coloringCtx.lineTo(cx + 82, cy + 78);
+        coloringCtx.lineTo(cx + 34, cy + 72);
+        coloringCtx.closePath();
+        coloringCtx.stroke();
+
+        // Geschlossene Triebwerksflamme
+        coloringCtx.beginPath();
+        coloringCtx.moveTo(cx - 22, cy + 72);
+        coloringCtx.quadraticCurveTo(cx - 28, cy + 106, cx, cy + 122);
+        coloringCtx.quadraticCurveTo(cx + 28, cy + 106, cx + 22, cy + 72);
+        coloringCtx.closePath();
         coloringCtx.stroke();
       }
 
@@ -2803,28 +3387,50 @@
     }
 
     /* =========================================================================
-       APP 4: ZÄHLEN & RECHNEN / CONTARE & CALCOLARE
+       APP 4: ZÄHLEN & RECHNEN (Zählen, Plus, Minus, Gemischt + Vorlesen)
        ========================================================================= */
-    let mathMaxRange = 5;
-    let mathShowHelp = true;
     let mathStreak = 0;
     let currentMathAns = 0;
+    let mathA = 2;
+    let mathB = 3;
+    let mathOp = '+';
+    let mathSpokenText = '';
+
+    function syncMathControlsUI() {
+      document.querySelectorAll('.math-type-btn').forEach((b) => {
+        const active = b.dataset.mathType === mathTaskType;
+        b.className = active
+          ? 'math-type-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-indigo-600 text-white'
+          : 'math-type-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+      });
+      document.querySelectorAll('.math-lvl-btn').forEach((b) => {
+        const active = Number(b.dataset.mathLvl) === mathMaxRange;
+        b.className = active
+          ? 'math-lvl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white'
+          : 'math-lvl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+      });
+      const t = TRANSLATIONS[currentLang];
+      document.getElementById('math-help-label').textContent = mathShowHelp ? t.mathHelpOn : t.mathHelpOff;
+    }
+
+    function setMathTaskType(type) {
+      mathTaskType = type;
+      syncMathControlsUI();
+      saveGlobalSettings();
+      generateMathQuestion();
+    }
 
     function setMathLevel(maxVal) {
       mathMaxRange = maxVal;
-      document.querySelectorAll('.math-lvl-btn').forEach((b) => {
-        const active = Number(b.dataset.mathLvl) === maxVal;
-        b.className = active
-          ? 'math-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 text-white'
-          : 'math-lvl-btn px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700';
-      });
+      syncMathControlsUI();
+      saveGlobalSettings();
       generateMathQuestion();
     }
 
     function toggleMathHelp() {
       mathShowHelp = !mathShowHelp;
-      const t = TRANSLATIONS[currentLang];
-      document.getElementById('math-help-label').textContent = mathShowHelp ? t.mathHelpOn : t.mathHelpOff;
+      syncMathControlsUI();
+      saveGlobalSettings();
       renderMathDots();
     }
 
@@ -2833,27 +3439,46 @@
       document.getElementById('math-streak-label').textContent = `${t.mathStreak}: ${mathStreak} ⭐`;
     }
 
-    let mathA = 2;
-    let mathB = 3;
-    let mathOp = '+';
+    function speakCurrentMathQuestion() {
+      if (mathSpokenText) speakText(mathSpokenText);
+    }
 
     function generateMathQuestion() {
-      const isPlus = Math.random() < 0.65;
-      mathOp = isPlus ? '+' : '-';
+      const t = TRANSLATIONS[currentLang];
+      let mode = mathTaskType;
+      if (mode === 'mixed') {
+        const pool = ['count', 'add', 'sub'];
+        mode = pool[Math.floor(Math.random() * pool.length)];
+      }
 
-      if (isPlus) {
+      if (mode === 'count') {
+        mathOp = 'count';
+        currentMathAns = Math.max(1, Math.floor(Math.random() * mathMaxRange) + 1);
+        mathA = currentMathAns;
+        mathB = 0;
+        document.getElementById('math-question-text').textContent = `${t.mathCountPrompt}  ?`;
+        mathSpokenText = t.mathCountPrompt;
+      } else if (mode === 'add') {
+        mathOp = '+';
         currentMathAns = Math.max(2, Math.floor(Math.random() * (mathMaxRange - 1)) + 2);
         mathA = Math.floor(Math.random() * (currentMathAns - 1)) + 1;
         mathB = currentMathAns - mathA;
+        document.getElementById('math-question-text').textContent = `${mathA} + ${mathB} = ?`;
+        mathSpokenText = currentLang === 'de'
+          ? `${mathA} plus ${mathB}, wie viel ist das?`
+          : `${mathA} più ${mathB}, quanto fa?`;
       } else {
+        mathOp = '-';
         mathA = Math.max(2, Math.floor(Math.random() * mathMaxRange) + 1);
         mathB = Math.floor(Math.random() * (mathA - 1)) + 1;
         currentMathAns = mathA - mathB;
+        document.getElementById('math-question-text').textContent = `${mathA} - ${mathB} = ?`;
+        mathSpokenText = currentLang === 'de'
+          ? `${mathA} minus ${mathB}, wie viel ist das?`
+          : `${mathA} meno ${mathB}, quanto fa?`;
       }
 
-      document.getElementById('math-question-text').textContent = `${mathA} ${mathOp} ${mathB} = ?`;
       document.getElementById('math-feedback').textContent = '';
-
       renderMathDots();
       renderMathChoices();
     }
@@ -2873,18 +3498,20 @@
         container.appendChild(dot);
       }
 
-      const sep = document.createElement('span');
-      sep.className = 'font-display text-2xl font-bold text-slate-600 mx-1';
-      sep.textContent = mathOp;
-      container.appendChild(sep);
+      if (mathOp === '+' || mathOp === '-') {
+        const sep = document.createElement('span');
+        sep.className = 'font-display text-2xl font-bold text-slate-600 mx-1';
+        sep.textContent = mathOp;
+        container.appendChild(sep);
 
-      for (let j = 0; j < mathB; j++) {
-        const dot = document.createElement('span');
-        dot.className = mathOp === '+'
-          ? 'w-6 h-6 rounded-full bg-amber-400 text-slate-900 text-xs font-bold inline-flex items-center justify-center shadow'
-          : 'w-6 h-6 rounded-full bg-rose-200 text-rose-800 line-through text-xs font-bold inline-flex items-center justify-center border border-rose-400';
-        dot.textContent = j + 1;
-        container.appendChild(dot);
+        for (let j = 0; j < mathB; j++) {
+          const dot = document.createElement('span');
+          dot.className = mathOp === '+'
+            ? 'w-6 h-6 rounded-full bg-amber-400 text-slate-900 text-xs font-bold inline-flex items-center justify-center shadow'
+            : 'w-6 h-6 rounded-full bg-rose-200 text-rose-800 line-through text-xs font-bold inline-flex items-center justify-center border border-rose-400';
+          dot.textContent = j + 1;
+          container.appendChild(dot);
+        }
       }
     }
 
@@ -2927,10 +3554,11 @@
         fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-600';
         fb.textContent = t.mathCorrect;
         playSuccessFanfare();
+        speakText(String(chosen));
         launchMathConfetti();
         setTimeout(() => {
           if (activeAppId === 'math') generateMathQuestion();
-        }, 1150);
+        }, 1200);
       } else {
         mathStreak = 0;
         updateMathStreakLabel();
@@ -2974,7 +3602,7 @@
     }
 
     /* =========================================================================
-       APP 5: DIE MAUS-UHR / L'OROLOGIO DEL TOPOLINO (aus Die Maus-Uhr.html)
+       APP 5: DIE MAUS-UHR
        ========================================================================= */
     let muAnimId = null;
     let muInitialized = false;
@@ -3546,10 +4174,9 @@
     })();
 
     /* =========================================================================
-       APP 6: TIPPEN-APP / DIGITAZIONE MAGICA (aus Tippen.html eingebettet)
+       APP 6: TIPPEN-APP
        ========================================================================= */
     const typingFadeDelayOptions = [3000, 5000, 10000, 15000, 0];
-    let typingCurrentFadeIdx = 1; // 5 Sek.
 
     const TYPING_FONTS = [
       'Arial, sans-serif', 'Comic Sans MS, cursive', 'Courier New, monospace',
@@ -3573,8 +4200,6 @@
       ['#d2691e', '#ffffff'], ['#4682b4', '#f0f8ff'], ['#5f9ea0', '#000080']
     ];
 
-    let typingThemeIdx = 0;
-    let typingFontIdx = 0;
     let typingLastText = '';
     let typingFadeTimer = null;
 
@@ -3608,6 +4233,7 @@
     typingBtnToggleTimer.addEventListener('click', () => {
       typingCurrentFadeIdx = (typingCurrentFadeIdx + 1) % typingFadeDelayOptions.length;
       updateTypingTimerLabel();
+      saveGlobalSettings();
       focusTypingInput();
     });
 
@@ -3690,10 +4316,11 @@
     });
 
     function applyTypingStyle() {
-      const theme = TYPING_THEMES[typingThemeIdx];
+      const theme = TYPING_THEMES[typingThemeIdx] || TYPING_THEMES[0];
+      const font = TYPING_FONTS[typingFontIdx] || TYPING_FONTS[0];
       typingSection.style.backgroundColor = theme[0];
       typingDisplayText.style.color = theme[1];
-      typingDisplayText.style.fontFamily = TYPING_FONTS[typingFontIdx];
+      typingDisplayText.style.fontFamily = font;
       updateTypingFontSize();
     }
 
@@ -3743,6 +4370,7 @@
         el.addEventListener('click', () => {
           typingThemeIdx = idx;
           applyTypingStyle();
+          saveGlobalSettings();
           typingMenuModal.classList.remove('open');
           focusTypingInput();
           resetTypingFadeTimer();
@@ -3761,6 +4389,7 @@
         el.addEventListener('click', () => {
           typingFontIdx = idx;
           applyTypingStyle();
+          saveGlobalSettings();
           typingMenuModal.classList.remove('open');
           focusTypingInput();
           resetTypingFadeTimer();
@@ -3769,9 +4398,311 @@
       });
     }
 
-    // Initialisierung beim Start
+    /* =========================================================================
+       APP 7: KLANG- & MUSIK-SPIELBRETT (C5 bis C6 / Do bis Do², 3 Klänge, Melodien)
+       ========================================================================= */
+    const SOUND_NOTES = [
+      { idx: 0, note: 'C5', de: 'C5', it: 'Do', freq: 523.25, color: 'bg-rose-400 border-rose-500 text-white' },
+      { idx: 1, note: 'D5', de: 'D5', it: 'Re', freq: 587.33, color: 'bg-orange-400 border-orange-500 text-white' },
+      { idx: 2, note: 'E5', de: 'E5', it: 'Mi', freq: 659.25, color: 'bg-amber-400 border-amber-500 text-slate-900' },
+      { idx: 3, note: 'F5', de: 'F5', it: 'Fa', freq: 698.46, color: 'bg-lime-400 border-lime-500 text-slate-900' },
+      { idx: 4, note: 'G5', de: 'G5', it: 'Sol', freq: 783.99, color: 'bg-emerald-400 border-emerald-500 text-white' },
+      { idx: 5, note: 'A5', de: 'A5', it: 'La', freq: 880.00, color: 'bg-sky-400 border-sky-500 text-white' },
+      { idx: 6, note: 'B5', de: 'H5 / B5', it: 'Si', freq: 987.77, color: 'bg-indigo-400 border-indigo-500 text-white' },
+      { idx: 7, note: 'C6', de: 'C6', it: 'Do²', freq: 1046.50, color: 'bg-purple-500 border-purple-600 text-white' }
+    ];
+
+    let musicTimbre = 'xylophone'; // 'xylophone' | 'bell' | 'soft'
+    let melodyTimeoutId = null;
+
+    function setMusicTimbre(timbre) {
+      musicTimbre = timbre;
+      document.querySelectorAll('.music-timbre-btn').forEach((b) => {
+        const active = b.dataset.timbre === timbre;
+        b.className = active
+          ? 'music-timbre-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white shadow'
+          : 'music-timbre-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+      });
+      playTone(580, 0.07, 'triangle', 0.1);
+    }
+
+    function playNoteByIndex(idx) {
+      const item = SOUND_NOTES[idx];
+      if (!item) return;
+
+      if (!globalMuted) {
+        if (musicTimbre === 'xylophone') {
+          playTone(item.freq, 0.24, 'triangle', 0.18, item.freq * 0.985);
+        } else if (musicTimbre === 'bell') {
+          playTone(item.freq, 0.42, 'sine', 0.15);
+          playTone(item.freq * 2, 0.25, 'sine', 0.05);
+        } else {
+          playTone(item.freq, 0.35, 'sine', 0.12);
+        }
+      }
+
+      const padEl = document.querySelector(`.sound-pad[data-note-idx="${idx}"]`);
+      if (padEl) {
+        padEl.classList.add('is-playing');
+        setTimeout(() => padEl.classList.remove('is-playing'), 220);
+      }
+    }
+
+    function renderSoundPads() {
+      const grid = document.getElementById('sound-pads-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+
+      SOUND_NOTES.forEach((n) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.noteIdx = n.idx;
+        const label = currentLang === 'de' ? n.de : n.it;
+        btn.className = `sound-pad rounded-3xl border-b-8 p-4 flex flex-col items-center justify-between gap-2 shadow-md cursor-pointer select-none ${n.color}`;
+        btn.innerHTML = `
+          <span class="text-xs font-extrabold uppercase tracking-wider opacity-85">${n.note}</span>
+          <span class="font-display text-2xl sm:text-3xl font-bold">${label}</span>
+          <span class="text-xl">🎶</span>
+        `;
+        btn.addEventListener('pointerdown', () => playNoteByIndex(n.idx));
+        grid.appendChild(btn);
+      });
+    }
+
+    function playMusicMelody(kind) {
+      if (melodyTimeoutId) {
+        clearTimeout(melodyTimeoutId);
+        melodyTimeoutId = null;
+      }
+
+      const steps = kind === 'scale'
+        ? [
+            { idx: 0, delay: 0 }, { idx: 1, delay: 260 }, { idx: 2, delay: 520 }, { idx: 3, delay: 780 },
+            { idx: 4, delay: 1040 }, { idx: 5, delay: 1300 }, { idx: 6, delay: 1560 }, { idx: 7, delay: 1820 }
+          ]
+        : [
+            // Sternenlied (Alle meine Entchen / Twinkle C-C-G-G-A-A-G)
+            { idx: 0, delay: 0 }, { idx: 0, delay: 300 }, { idx: 4, delay: 600 }, { idx: 4, delay: 900 },
+            { idx: 5, delay: 1200 }, { idx: 5, delay: 1500 }, { idx: 4, delay: 1820 }
+          ];
+
+      steps.forEach((st) => {
+        setTimeout(() => {
+          if (activeAppId === 'music') playNoteByIndex(st.idx);
+        }, st.delay);
+      });
+    }
+
+    /* =========================================================================
+       APP 8: UHRZEIT-TRAINER (Ablesen & Zeiger stellen in 5er-Schritten)
+       ========================================================================= */
+    let ttMode = 'read'; // 'read' | 'set'
+    let ttScore = 0;
+    let ttTargetHour = 3; // 1..12
+    let ttTargetMinute = 0; // 0, 5, ..., 55
+    let ttSetHour = 12; // 1..12
+    let ttSetMinute = 0; // 0, 5, ..., 55
+    let ttReadChoices = [];
+
+    function buildTrainerDialMarks() {
+      const g = document.getElementById('tt-ticks-and-nums');
+      if (!g || g.childElementCount > 0) return;
+      const NS = 'http://www.w3.org/2000/svg';
+
+      for (let m = 0; m < 60; m++) {
+        const angle = (m * 6 * Math.PI) / 180;
+        const isHour = m % 5 === 0;
+        const rOuter = 132;
+        const rInner = isHour ? 118 : 125;
+
+        const line = document.createElementNS(NS, 'line');
+        line.setAttribute('x1', 160 + Math.sin(angle) * rInner);
+        line.setAttribute('y1', 160 - Math.cos(angle) * rInner);
+        line.setAttribute('x2', 160 + Math.sin(angle) * rOuter);
+        line.setAttribute('y2', 160 - Math.cos(angle) * rOuter);
+        line.setAttribute('stroke', isHour ? '#1e293b' : '#94a3b8');
+        line.setAttribute('stroke-width', isHour ? '3.5' : '1.5');
+        g.appendChild(line);
+      }
+
+      for (let h = 1; h <= 12; h++) {
+        const angle = (h * 30 * Math.PI) / 180;
+        const txt = document.createElementNS(NS, 'text');
+        txt.setAttribute('x', 160 + Math.sin(angle) * 98);
+        txt.setAttribute('y', 160 - Math.cos(angle) * 98 + 6);
+        txt.setAttribute('text-anchor', 'middle');
+        txt.setAttribute('font-size', '20');
+        txt.setAttribute('font-weight', '800');
+        txt.setAttribute('fill', '#0f172a');
+        txt.textContent = h;
+        g.appendChild(txt);
+      }
+    }
+
+    function formatClockTime(hour12, minute) {
+      const hh = String(hour12).padStart(2, '0');
+      const mm = String(minute).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function updateTrainerHands(hour12, minute) {
+      const minAngle = minute * 6;
+      const hourAngle = ((hour12 % 12) + minute / 60) * 30;
+      document.getElementById('tt-hour-hand').setAttribute('transform', `rotate(${hourAngle} 160 160)`);
+      document.getElementById('tt-minute-hand').setAttribute('transform', `rotate(${minAngle} 160 160)`);
+      document.getElementById('tt-current-set-readout').textContent = formatClockTime(hour12, minute);
+    }
+
+    function setTimeTrainerMode(mode) {
+      ttMode = mode;
+      document.querySelectorAll('.tt-mode-btn').forEach((b) => {
+        const active = b.dataset.ttMode === mode;
+        b.className = active
+          ? 'tt-mode-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-rose-600 text-white shadow'
+          : 'tt-mode-btn px-3.5 py-2 rounded-2xl text-xs sm:text-sm font-bold bg-slate-100 text-slate-700';
+      });
+      newTimeTrainerRound();
+    }
+
+    function adjustTrainerHour(delta) {
+      ttSetHour = (((ttSetHour - 1 + delta) % 12) + 12) % 12 + 1;
+      updateTrainerHands(ttSetHour, ttSetMinute);
+      playTone(500, 0.06, 'sine', 0.08);
+    }
+
+    function adjustTrainerMinute(delta) {
+      ttSetMinute = (((ttSetMinute + delta) % 60) + 60) % 60;
+      updateTrainerHands(ttSetHour, ttSetMinute);
+      playTone(640, 0.06, 'triangle', 0.08);
+    }
+
+    function initTimeTrainer() {
+      buildTrainerDialMarks();
+      newTimeTrainerRound();
+    }
+
+    function newTimeTrainerRound() {
+      ttTargetHour = Math.floor(Math.random() * 12) + 1;
+      ttTargetMinute = Math.floor(Math.random() * 12) * 5;
+
+      document.getElementById('tt-feedback').textContent = '';
+
+      if (ttMode === 'read') {
+        document.getElementById('tt-set-controls').classList.add('hidden');
+        document.getElementById('tt-set-actions').classList.add('hidden');
+        document.getElementById('tt-read-choices').classList.remove('hidden');
+
+        updateTrainerHands(ttTargetHour, ttTargetMinute);
+
+        const correctStr = formatClockTime(ttTargetHour, ttTargetMinute);
+        const optionSet = new Set([correctStr]);
+        while (optionSet.size < 4) {
+          const rh = Math.floor(Math.random() * 12) + 1;
+          const rm = Math.floor(Math.random() * 12) * 5;
+          optionSet.add(formatClockTime(rh, rm));
+        }
+        ttReadChoices = Array.from(optionSet);
+        for (let i = ttReadChoices.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [ttReadChoices[i], ttReadChoices[j]] = [ttReadChoices[j], ttReadChoices[i]];
+        }
+        renderTimeTrainerChoices();
+      } else {
+        document.getElementById('tt-set-controls').classList.remove('hidden');
+        document.getElementById('tt-set-controls').classList.add('flex');
+        document.getElementById('tt-set-actions').classList.remove('hidden');
+        document.getElementById('tt-read-choices').classList.add('hidden');
+
+        ttSetHour = 12;
+        ttSetMinute = 0;
+        updateTrainerHands(ttSetHour, ttSetMinute);
+      }
+
+      updateTimeTrainerLabels();
+    }
+
+    function renderTimeTrainerChoices() {
+      const container = document.getElementById('tt-read-choices');
+      container.innerHTML = '';
+      const correctStr = formatClockTime(ttTargetHour, ttTargetMinute);
+
+      ttReadChoices.forEach((choiceStr) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'py-4 rounded-2xl bg-rose-50 hover:bg-rose-600 hover:text-white active:scale-95 border-2 border-rose-200 font-display text-2xl sm:text-3xl font-bold text-slate-800 shadow-sm transition';
+        btn.textContent = choiceStr;
+        btn.addEventListener('click', () => {
+          const t = TRANSLATIONS[currentLang];
+          const fb = document.getElementById('tt-feedback');
+          if (choiceStr === correctStr) {
+            ttScore++;
+            updateTimeTrainerLabels();
+            fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-600';
+            fb.textContent = t.ttCorrect;
+            playSuccessFanfare();
+            speakText(t.ttCorrect);
+            setTimeout(() => {
+              if (activeAppId === 'time-trainer' && ttMode === 'read') newTimeTrainerRound();
+            }, 1250);
+          } else {
+            fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-rose-500';
+            fb.textContent = t.ttWrongRead;
+            playTone(230, 0.14, 'sawtooth', 0.08);
+          }
+        });
+        container.appendChild(btn);
+      });
+    }
+
+    function checkTimeTrainerSetAnswer() {
+      const t = TRANSLATIONS[currentLang];
+      const fb = document.getElementById('tt-feedback');
+      const isMatch = ttSetHour === ttTargetHour && ttSetMinute === ttTargetMinute;
+
+      if (isMatch) {
+        ttScore++;
+        updateTimeTrainerLabels();
+        fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-600';
+        fb.textContent = t.ttCorrect;
+        playSuccessFanfare();
+        speakText(t.ttCorrect);
+        setTimeout(() => {
+          if (activeAppId === 'time-trainer' && ttMode === 'set') newTimeTrainerRound();
+        }, 1250);
+      } else {
+        const curStr = formatClockTime(ttSetHour, ttSetMinute);
+        fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-rose-500';
+        fb.textContent = t.ttWrongSet(curStr);
+        playTone(230, 0.14, 'sawtooth', 0.08);
+      }
+    }
+
+    function getTimeTrainerPromptText() {
+      const t = TRANSLATIONS[currentLang];
+      if (ttMode === 'read') return t.ttReadPrompt;
+      return t.ttSetPrompt(formatClockTime(ttTargetHour, ttTargetMinute));
+    }
+
+    function speakCurrentTimeTrainerPrompt() {
+      speakText(getTimeTrainerPromptText());
+    }
+
+    function updateTimeTrainerLabels() {
+      const t = TRANSLATIONS[currentLang];
+      document.getElementById('tt-score-label').textContent = `${t.ttScore}: ${ttScore} ⭐`;
+      document.getElementById('tt-prompt-text').textContent = getTimeTrainerPromptText();
+    }
+
+    /* =========================================================================
+       START-INITIALISIERUNG MIT GESPEICHERTEN EINSTELLUNGEN
+       ========================================================================= */
+    loadGlobalSettings();
+    syncMathControlsUI();
     applyTypingStyle();
-    setLanguage('de');
+    setLanguage(currentLang, false);
+    setPonyCoat('brown');
+    renderSoundPads();
+    buildTrainerDialMarks();
   </script>
 </body>
 </html>
