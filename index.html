@@ -7,7 +7,7 @@
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=Pacifico&family=Comic+Neue:wght@700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Chewy&family=Comic+Neue:wght@700&family=Fredoka:wght@500;600;700&family=Lobster&family=Nunito:wght@600;700;800&family=Pacifico&family=Titan+One&display=swap" rel="stylesheet" />
 
   <style>
     /* Globales Basis-Styling der Spielesammlung */
@@ -100,38 +100,239 @@
 
     /* Kapselung für App 5: Die Maus-Uhr */
     #app-mouse-clock {
-      --clock-bg: #fffdf5;
-      --clock-accent: #f59e0b;
-      --clock-ink: #1e293b;
-      --clock-font: 'Fredoka', sans-serif;
+      --ink: #1d1d2b;
+      --dial: #ffffff;
+      --accent: #e63946;
+      --blue: #1d4ed8;
+      --face: #ffd9a8;
+      --box: #ffffff;
+      position: relative;
+      border-radius: 1.5rem;
+      background: radial-gradient(ellipse at 50% 30%, rgba(255, 255, 255, 0.28), rgba(0, 0, 0, 0.3) 90%) var(--bgc, #c2185b);
+      color: #ffffff;
+      font-family: "Comic Sans MS", "Chalkboard SE", "Trebuchet MS", sans-serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      padding: 16px;
+      min-height: calc(100vh - 110px);
+      box-shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.28);
     }
 
-    #app-mouse-clock .clock-dial-wrap {
-      position: relative;
-      width: min(340px, 76vw);
-      height: min(340px, 76vw);
-      margin: 0 auto;
+    #app-mouse-clock.hidden {
+      display: none !important;
+    }
+
+    #app-mouse-clock .mausuhr-topbar {
+      width: 100%;
       display: flex;
-      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+    }
+
+    #app-mouse-clock svg.mausuhr-svg {
+      width: min(92vw, 660px);
+      height: auto;
+      --ink: #1d1d2b;
+      --dial: #fff;
+    }
+
+    #app-mouse-clock .digital {
+      background: var(--digbg, #fff);
+      color: var(--dig, #111);
+      border: 4px solid var(--dig, #111);
+      font-family: var(--font, 'Comic Sans MS', 'Chalkboard SE', 'Trebuchet MS', sans-serif);
+      border-radius: 20px;
+      padding: 4px 20px;
+      font-size: clamp(42px, 11vw, 84px);
+      font-weight: 900;
+      letter-spacing: 3px;
+      box-shadow: 0 8px 18px rgba(0, 0, 0, 0.45), inset 0 2px 4px rgba(255, 255, 255, 0.85), inset 0 -4px 8px rgba(0, 0, 0, 0.22);
+      line-height: 1.1;
+    }
+
+    #app-mouse-clock .digital small {
+      font-size: 0.4em;
+      color: inherit;
+    }
+
+    #app-mouse-clock .lang {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
       justify-content: center;
     }
 
-    #app-mouse-clock .clock-shape-bg {
-      position: absolute;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      transition: all 0.35s ease;
-      filter: drop-shadow(0 12px 24px rgba(15, 23, 42, 0.14));
+    #app-mouse-clock .panel {
+      position: fixed;
+      right: 12px;
+      top: 76px;
+      bottom: 12px;
+      z-index: 60;
+      width: min(92vw, 350px);
+      overflow: auto;
+      background: #fff;
+      color: #222;
+      border-radius: 24px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-sizing: border-box;
+      font-family: system-ui, sans-serif;
+      box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
     }
 
-    #app-mouse-clock .clock-hand {
-      position: absolute;
-      bottom: 50%;
-      left: 50%;
-      transform-origin: 50% 100%;
+    #app-mouse-clock .panel .x {
+      position: sticky;
+      top: 0;
+      align-self: flex-end;
+      flex: none;
+    }
+
+    @media (max-width: 600px) {
+      #app-mouse-clock .panel {
+        left: 8px;
+        right: 8px;
+        top: auto;
+        bottom: 8px;
+        max-height: 55vh;
+        width: auto;
+      }
+    }
+
+    #app-mouse-clock .panel[hidden] {
+      display: none;
+    }
+
+    #app-mouse-clock .row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+
+    #app-mouse-clock .row input[type=color] {
+      width: 52px;
+      height: 40px;
+      border: 3px solid #bbb;
+      border-radius: 12px;
+      padding: 0;
+      background: none;
+      cursor: pointer;
+    }
+
+    #app-mouse-clock .row select {
+      font-size: 16px;
+      padding: 7px;
+      border-radius: 12px;
+      border: 3px solid #bbb;
+      max-width: 170px;
+    }
+
+    #app-mouse-clock .rst {
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 6px 12px;
+      border-radius: 12px;
+      border: 3px solid #111;
+      background: #fff;
+      color: #111;
+      cursor: pointer;
+    }
+
+    #app-mouse-clock #mu-hh { fill: var(--hh, #ffb3d9); }
+    #app-mouse-clock #mu-mm { fill: var(--mm, #c2185b); }
+    #app-mouse-clock #mu-ss { stroke: var(--ss, #8b5cf6); fill: var(--ss, #8b5cf6); }
+
+    #app-mouse-clock #mu-nums {
+      fill: var(--num, #6d28d9);
+      stroke: none;
+      font-family: var(--nfont, 'Comic Sans MS', 'Chalkboard SE', 'Trebuchet MS', sans-serif);
+      font-size: var(--nsize, 42px);
+      font-weight: 900;
+      text-anchor: middle;
+    }
+
+    #app-mouse-clock #mu-petals circle {
+      fill: var(--petal, #ffd60a);
+      stroke: #ff8a00;
+      stroke-width: 5;
+    }
+
+    #app-mouse-clock .row input[type=range] {
+      width: 145px;
+    }
+
+    #app-mouse-clock #mu-petals circle.ov {
+      fill: url(#mu-pet);
+      stroke: none;
+    }
+
+    #app-mouse-clock .row input[type=checkbox] {
+      width: 28px;
+      height: 28px;
+      accent-color: #111;
+      cursor: pointer;
+    }
+
+    #app-mouse-clock .row input[type=text] {
+      font-size: 16px;
+      padding: 7px;
+      border: 3px solid #bbb;
+      border-radius: 12px;
+      width: 170px;
+      box-sizing: border-box;
+    }
+
+    #app-mouse-clock svg.mausuhr-svg path[stroke-width="40"] {
+      stroke: var(--rim, #6d28d9);
+    }
+
+    #app-mouse-clock svg.mausuhr-svg ellipse[fill="url(#mu-sg)"] {
+      fill: var(--eye, url(#mu-sg));
+    }
+
+    #app-mouse-clock svg.mausuhr-svg circle[r="24"][fill="#e63946"] {
+      fill: var(--nose, #e63946);
+    }
+
+    #app-mouse-clock svg.mausuhr-svg path[fill="#e63946"] {
+      fill: var(--mouth, #e63946);
+    }
+
+    #app-mouse-clock svg.mausuhr-svg circle[fill="#ff9aa2"] {
+      fill: var(--cheek, #ff9aa2);
+    }
+
+    #app-mouse-clock svg.mausuhr-svg > text {
+      fill: var(--txt, #ffc2e0);
+      stroke: rgba(25, 0, 45, 0.7);
+      stroke-width: 4px;
+      paint-order: stroke;
+      stroke-linejoin: round;
+      font-family: var(--font, 'Comic Sans MS', 'Chalkboard SE', 'Trebuchet MS', sans-serif);
+    }
+
+    #app-mouse-clock .lang button {
+      font: inherit;
+      font-size: clamp(15px, 3.6vw, 20px);
+      font-weight: 800;
+      padding: 6px 16px;
       border-radius: 999px;
-      pointer-events: none;
+      border: 3px solid #111;
+      background: #fff;
+      color: #111;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
+    }
+
+    #app-mouse-clock .lang button.on {
+      background: #111;
+      color: #fff;
     }
 
     /* Kapselung für App 6: Tippen-App (aus Tippen.html) */
@@ -772,115 +973,102 @@
     </section>
 
     <!-- ==================== APP 5: DIE MAUS-UHR ==================== -->
-    <section id="app-mouse-clock" class="hidden space-y-4">
-      <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border border-violet-200 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-3">
-          <span class="text-3xl">🐭</span>
-          <div>
-            <h2 id="clock-title" class="font-display text-xl sm:text-2xl font-bold text-slate-800">Die Maus-Uhr</h2>
-            <p id="clock-subtitle" class="text-xs sm:text-sm text-slate-600">Gestalte deine eigene Uhr und lerne die Zeit kennen.</p>
-          </div>
-        </div>
-
-        <button onclick="toggleFullscreen()" class="px-3.5 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-sm border border-emerald-300 transition flex items-center gap-1.5">
+    <section id="app-mouse-clock" class="hidden">
+      <div class="mausuhr-topbar">
+        <button onclick="toggleFullscreen()" type="button" class="px-3.5 py-2 rounded-2xl bg-white/90 hover:bg-white text-slate-900 font-bold text-sm border-2 border-slate-900 shadow transition flex items-center gap-1.5">
           <span>⛶</span>
           <span class="app-fs-label">Vollbild</span>
         </button>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
-        <!-- Linke Spalte: Uhren-Anzeige -->
-        <div class="lg:col-span-7 bg-white/95 rounded-3xl p-6 shadow-lg border-2 border-violet-100 flex flex-col items-center gap-4">
-          <div id="clock-owner-badge" class="font-display text-xl sm:text-2xl font-bold text-violet-800 min-h-[32px]"></div>
+      <svg id="mu-svg" class="mausuhr-svg" viewBox="-90 -90 580 620" role="img" aria-label="Orologio di Lucia Mauro">
+        <defs>
+          <filter id="mu-ds" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="18" stdDeviation="14" flood-color="#000" flood-opacity=".55"/></filter>
+          <filter id="mu-hs" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="5" dy="9" stdDeviation="5" flood-color="#000" flood-opacity=".5"/></filter>
+          <filter id="mu-ns" x="-10%" y="-10%" width="120%" height="120%"><feDropShadow dx="1" dy="2.2" stdDeviation="1.3" flood-color="#000" flood-opacity=".4"/></filter>
+          <filter id="mu-bl" x="-15%" y="-15%" width="130%" height="130%"><feGaussianBlur stdDeviation="7"/></filter>
+          <clipPath id="mu-inClip"><path class="sp"/></clipPath>
+          <linearGradient id="mu-bev" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".3" stop-color="#fff" stop-opacity=".1"/><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset=".8" stop-color="#000" stop-opacity=".3"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+          <radialGradient id="mu-lit" cx=".33" cy=".25" r=".85"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></radialGradient>
+          <linearGradient id="mu-hsh" gradientUnits="userSpaceOnUse" x1="186" y1="0" x2="214" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".45" stop-color="#fff" stop-opacity=".05"/><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".45"/></linearGradient>
+          <radialGradient id="mu-capg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="#9aa3ad"/><stop offset="1" stop-color="#222"/></radialGradient>
+          <linearGradient id="mu-glass" gradientUnits="userSpaceOnUse" x1="0" y1="-100" x2="0" y2="190"><stop offset="0" stop-color="#fff" stop-opacity=".36"/><stop offset=".55" stop-color="#fff" stop-opacity=".1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+          <radialGradient id="mu-pet" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>
+          <radialGradient id="mu-hg" gradientUnits="userSpaceOnUse" cx="200" cy="200" r="250"><stop offset="0" stop-color="#ffffff"/><stop offset=".15" stop-color="#ffffff"/><stop offset="1" stop-color="#ffb8da"/></radialGradient>
+          <radialGradient id="mu-sg" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#a9b1bc"/></radialGradient>
+          <path id="mu-tl" d="M-58.5 130 C-68 60 -47.5 -25 35 -45 C79.7 -54.75 130.1 -54 163.7 -35.8"/>
+          <path id="mu-tr" d="M236.3 -35.8 C269.9 -54 320.3 -54.75 365 -45 C447.5 -25 468 60 458.5 130"/>
+          <path id="mu-dl" d="M-58.5 130 C-54.4 240 90 340 200 460"/>
+          <path id="mu-dr" d="M200 460 C310 340 454 240 458.5 130"/>
+        </defs>
 
-          <div class="clock-dial-wrap" id="clock-dial-wrap">
-            <!-- Form-Hintergrund SVG -->
-            <svg id="clock-shape-svg" class="clock-shape-bg" viewBox="0 0 300 300"></svg>
+        <g id="mu-petals" filter="url(#mu-ds)"></g>
 
-            <!-- Mäuse-Ohren & Gesicht -->
-            <div id="clock-mouse-face" class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center z-10">
-              <div class="flex gap-24 -mt-44 mb-10">
-                <div class="w-14 h-14 rounded-full bg-slate-700 border-4 border-pink-300 shadow"></div>
-                <div class="w-14 h-14 rounded-full bg-slate-700 border-4 border-pink-300 shadow"></div>
-              </div>
-              <div class="flex gap-10 mb-2">
-                <div class="w-4 h-4 rounded-full bg-slate-900"></div>
-                <div class="w-4 h-4 rounded-full bg-slate-900"></div>
-              </div>
-              <div class="w-5 h-4 rounded-full bg-pink-400 mb-1"></div>
-              <div class="w-10 h-4 border-b-4 border-slate-800 rounded-b-full"></div>
-            </div>
+        <path d="M200 10 C186.25 -50 103.75 -60 35 -45 C-47.5 -25 -68 60 -58.5 130 C-54.4 240 90 340 200 460 C310 340 454 240 458.5 130 C468 60 447.5 -25 365 -45 C296.25 -60 213.75 -50 200 10 Z" id="mu-shape" filter="url(#mu-ds)" fill="url(#mu-hg)" stroke="#6d28d9" stroke-width="40" stroke-linejoin="round"/>
+        <path class="sp" fill="url(#mu-lit)" stroke="none"/>
+        <g clip-path="url(#mu-inClip)"><path class="sp" fill="none" stroke="#000" stroke-opacity=".5" stroke-width="56" filter="url(#mu-bl)"/></g>
+        <path class="sp" fill="none" stroke="url(#mu-bev)" stroke-width="40.5" stroke-linejoin="round"/>
 
-            <!-- Ziffernblatt-Zahlen -->
-            <div id="clock-numbers" class="absolute inset-0 z-10 pointer-events-none"></div>
+        <text font-family="'Comic Sans MS','Chalkboard SE','Trebuchet MS',sans-serif" font-size="32" font-weight="900" fill="#ffc2e0" letter-spacing="1" text-anchor="end"><textPath href="#mu-tl" startOffset="100%"><tspan dy="10" id="mu-t1">Uhr von</tspan></textPath></text>
+        <text font-family="'Comic Sans MS','Chalkboard SE','Trebuchet MS',sans-serif" font-size="32" font-weight="900" fill="#ffc2e0" letter-spacing="1"><textPath href="#mu-tr" startOffset="0%"><tspan dy="10" id="mu-t2">Lucia Mauro</tspan></textPath></text>
+        <text font-family="'Comic Sans MS','Chalkboard SE','Trebuchet MS',sans-serif" font-size="30" font-weight="900" fill="#ffc2e0" letter-spacing="1" text-anchor="middle"><textPath href="#mu-dl" startOffset="50%"><tspan dy="10" id="mu-dl1"></tspan></textPath></text>
+        <text font-family="'Comic Sans MS','Chalkboard SE','Trebuchet MS',sans-serif" font-size="30" font-weight="900" fill="#ffc2e0" letter-spacing="1" text-anchor="middle"><textPath href="#mu-dr" startOffset="50%"><tspan dy="10" id="mu-dr1"></tspan></textPath></text>
 
-            <!-- Zeiger: Stunde, Minute, Sekunde -->
-            <div id="clock-hour-hand" class="clock-hand z-20" style="width: 8px; height: 68px; margin-left: -4px; background: #1e293b;"></div>
-            <div id="clock-minute-hand" class="clock-hand z-20" style="width: 6px; height: 98px; margin-left: -3px; background: #0f172a;"></div>
-            <div id="clock-second-hand" class="clock-hand z-30" style="width: 3px; height: 110px; margin-left: -1.5px; background: #ef4444;"></div>
-            <div class="w-5 h-5 rounded-full bg-amber-400 border-2 border-slate-900 z-30 relative"></div>
-          </div>
+        <g id="mu-nums" filter="url(#mu-ns)"></g>
 
-          <!-- Digitalanzeige & Datum -->
-          <div class="text-center space-y-1 pt-2">
-            <div id="clock-digital" class="font-display text-3xl sm:text-4xl font-bold text-slate-900 tracking-wider">00:00:00</div>
-            <div id="clock-date" class="text-sm sm:text-base font-bold text-slate-600"></div>
-          </div>
-        </div>
+        <g id="mu-face" filter="url(#mu-ns)">
+          <circle cx="100" cy="226" r="15" fill="#ff9aa2" opacity=".8"/>
+          <circle cx="300" cy="226" r="15" fill="#ff9aa2" opacity=".8"/>
+          <path d="M124 114 Q150 94 176 114" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+          <path d="M224 114 Q250 94 276 114" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+          <ellipse cx="150" cy="150" rx="26" ry="30" fill="url(#mu-sg)" stroke="var(--ink)" stroke-width="4"/>
+          <ellipse cx="250" cy="150" rx="26" ry="30" fill="url(#mu-sg)" stroke="var(--ink)" stroke-width="4"/>
+          <circle cx="154" cy="156" r="12" fill="#1d1d2b"/>
+          <circle cx="246" cy="156" r="12" fill="#1d1d2b"/>
+          <circle cx="158" cy="151" r="4" fill="#fff"/>
+          <circle cx="250" cy="151" r="4" fill="#fff"/>
+          <circle cx="200" cy="200" r="24" fill="#e63946" stroke="#1d1d2b" stroke-width="3"/>
+          <circle cx="192" cy="192" r="6" fill="#fff" opacity=".7"/>
+          <path d="M125 252 Q200 290 275 252 Q200 350 125 252 Z" fill="#e63946" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+        </g>
 
-        <!-- Rechte Spalte: Anpassungen -->
-        <div class="lg:col-span-5 bg-white/95 rounded-3xl p-5 shadow-lg border-2 border-violet-100 space-y-4">
-          <h3 id="clock-settings-heading" class="font-display text-xl font-bold text-slate-800">Uhr gestalten</h3>
+        <g filter="url(#mu-hs)">
+          <g id="mu-hh" fill="#ffb3d9" stroke="#1d1d2b" stroke-width="3" stroke-linejoin="round">
+            <path d="M200 232 Q191 220 196 206 L204 206 Q209 220 200 232 Z"/>
+            <polygon points="191,208 197,172 197,140 203,140 203,172 209,208"/>
+            <polygon points="200,146 206,156 200,166 194,156"/>
+            <path d="M200 86 Q213 104 209 120 L191 120 Q187 104 200 86 Z"/>
+            <path fill-rule="evenodd" d="M188 130 a12 12 0 1 0 24 0 a12 12 0 1 0 -24 0 Z M194 130 a6 6 0 1 0 12 0 a6 6 0 1 0 -12 0 Z"/>
+          </g>
+          <g id="mu-mm" fill="#c2185b" stroke="#1d1d2b" stroke-width="3" stroke-linejoin="round">
+            <path d="M200 238 Q191 222 196 207 L204 207 Q209 222 200 238 Z"/>
+            <polygon points="192,208 197,172 197,115 203,115 203,172 208,208"/>
+            <polygon points="200,132 207,145 200,158 193,145"/>
+            <path d="M200 34 Q212 62 208 96 L192 96 Q188 62 200 34 Z"/>
+            <path fill-rule="evenodd" d="M190 106 a10 10 0 1 0 20 0 a10 10 0 1 0 -20 0 Z M195 106 a5 5 0 1 0 10 0 a5 5 0 1 0 -10 0 Z"/>
+          </g>
+          <g id="mu-ss" stroke="#8b5cf6" fill="#8b5cf6">
+            <line x1="200" y1="232" x2="200" y2="40" stroke-width="2.5" stroke-linecap="round"/>
+            <circle cx="200" cy="224" r="5" stroke="none"/>
+            <circle cx="200" cy="72" r="6" fill="none" stroke-width="2"/>
+            <polygon points="200,36 204,50 196,50" stroke="none"/>
+          </g>
+          <circle cx="200" cy="200" r="9" fill="url(#mu-capg)" stroke="#111" stroke-width="1.5"/>
+          <circle cx="200" cy="200" r="3.5" fill="#111"/>
+        </g>
 
-          <!-- Formen -->
-          <div class="space-y-1.5">
-            <label id="clock-shape-label" class="block text-xs font-extrabold uppercase text-slate-500">Form</label>
-            <div class="grid grid-cols-2 gap-2">
-              <button onclick="setClockShape('heart')" data-clock-shape="heart" class="clock-shape-btn py-2 px-3 rounded-xl text-xs font-bold bg-violet-600 text-white" id="shape-heart">❤️ Herz</button>
-              <button onclick="setClockShape('circle')" data-clock-shape="circle" class="clock-shape-btn py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="shape-circle">⭕ Kreis</button>
-              <button onclick="setClockShape('square')" data-clock-shape="square" class="clock-shape-btn py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="shape-square">⬜ Quadrat</button>
-              <button onclick="setClockShape('flower')" data-clock-shape="flower" class="clock-shape-btn py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="shape-flower">🌸 Blume</button>
-            </div>
-          </div>
+        <g clip-path="url(#mu-inClip)" pointer-events="none">
+          <path d="M-120 -120 H520 V210 Q200 310 -120 210 Z" fill="url(#mu-glass)"/>
+        </g>
+      </svg>
 
-          <!-- Farbregler -->
-          <div class="grid grid-cols-2 gap-3">
-            <div>
-              <label id="clock-bg-color-label" for="clock-bg-picker" class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Zifferblattfarbe</label>
-              <input id="clock-bg-picker" type="color" value="#fef3c7" oninput="updateClockStyle()" class="w-full h-10 rounded-xl cursor-pointer border border-slate-200" />
-            </div>
-            <div>
-              <label id="clock-accent-color-label" for="clock-accent-picker" class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Randfarbe</label>
-              <input id="clock-accent-picker" type="color" value="#f59e0b" oninput="updateClockStyle()" class="w-full h-10 rounded-xl cursor-pointer border border-slate-200" />
-            </div>
-          </div>
-
-          <!-- Schriftart -->
-          <div>
-            <label id="clock-font-label" for="clock-font-select" class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Schriftart</label>
-            <select id="clock-font-select" onchange="updateClockStyle()" class="w-full px-3 py-2.5 rounded-xl border border-slate-200 bg-slate-50 font-bold text-sm">
-              <option value="'Fredoka', sans-serif">Fredoka (Rund)</option>
-              <option value="'Comic Neue', cursive, sans-serif">Comic Neue (Verspielt)</option>
-              <option value="'Pacifico', cursive">Pacifico (Schwungvoll)</option>
-              <option value="'Nunito', sans-serif">Nunito (Klar)</option>
-            </select>
-          </div>
-
-          <!-- Gesicht ein/aus -->
-          <div class="flex items-center justify-between bg-violet-50 px-3.5 py-2.5 rounded-2xl border border-violet-200">
-            <span id="clock-face-toggle-label" class="text-sm font-bold text-violet-950">🐭 Mäusegesicht</span>
-            <button onclick="toggleClockFace()" id="clock-face-btn" class="px-3 py-1 rounded-xl bg-violet-600 text-white text-xs font-bold">
-              <span id="clock-face-status">An</span>
-            </button>
-          </div>
-
-          <!-- Namensfeld -->
-          <div>
-            <label id="clock-name-label" for="clock-name-input" class="block text-xs font-extrabold uppercase text-slate-500 mb-1">Name auf der Uhr</label>
-            <input id="clock-name-input" type="text" maxlength="24" oninput="updateClockOwnerName()" placeholder="z. B. Mia / Leo" class="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-white font-bold text-sm" />
-          </div>
-        </div>
+      <div class="digital"><span id="mu-dig">00:00</span> <small id="mu-sec">00</small></div>
+      <div class="lang">
+        <button id="mu-bIt" type="button">Italiano</button>
+        <button id="mu-bDe" type="button">Deutsch</button>
+        <button id="mu-bSet" type="button"></button>
       </div>
+      <div id="mu-panel" class="panel" hidden></div>
     </section>
 
     <!-- ==================== APP 6: TIPPEN-APP (aus Tippen.html) ==================== -->
@@ -1403,23 +1591,9 @@
       document.getElementById('age-clock').textContent = t.ageClock;
       document.getElementById('title-clock').textContent = t.titleClock;
       document.getElementById('desc-clock').textContent = t.descClock;
-      document.getElementById('clock-title').textContent = t.titleClock;
-      document.getElementById('clock-subtitle').textContent = t.clockSubtitle;
-      document.getElementById('clock-settings-heading').textContent = t.clockSettings;
-      document.getElementById('clock-shape-label').textContent = t.clockShapeLabel;
-      document.getElementById('shape-heart').textContent = t.shapeHeart;
-      document.getElementById('shape-circle').textContent = t.shapeCircle;
-      document.getElementById('shape-square').textContent = t.shapeSquare;
-      document.getElementById('shape-flower').textContent = t.shapeFlower;
-      document.getElementById('clock-bg-color-label').textContent = t.clockBgColor;
-      document.getElementById('clock-accent-color-label').textContent = t.clockAccentColor;
-      document.getElementById('clock-font-label').textContent = t.clockFontLabel;
-      document.getElementById('clock-face-toggle-label').textContent = t.clockFaceLabel;
-      document.getElementById('clock-face-status').textContent = clockShowFace ? t.clockFaceOn : t.clockFaceOff;
-      document.getElementById('clock-name-label').textContent = t.clockNameLabel;
-      document.getElementById('clock-name-input').placeholder = t.clockNamePlaceholder;
-      updateClockOwnerName();
-      updateClockTick();
+      if (typeof syncMouseClockLanguage === 'function') {
+        syncMouseClockLanguage(lang);
+      }
 
       // App 6
       document.getElementById('age-typing').textContent = t.ageTyping;
@@ -1501,10 +1675,12 @@
         cancelAnimationFrame(ponyAnimId);
         ponyAnimId = null;
       }
-      if (clockIntervalId) {
-        clearInterval(clockIntervalId);
-        clockIntervalId = null;
+      if (muAnimId) {
+        cancelAnimationFrame(muAnimId);
+        muAnimId = null;
       }
+      const muPanel = document.getElementById('mu-panel');
+      if (muPanel) muPanel.hidden = true;
       clearTypingFadeTimer();
     }
 
@@ -2798,119 +2974,576 @@
     }
 
     /* =========================================================================
-       APP 5: DIE MAUS-UHR / L'OROLOGIO DEL TOPOLINO
+       APP 5: DIE MAUS-UHR / L'OROLOGIO DEL TOPOLINO (aus Die Maus-Uhr.html)
        ========================================================================= */
-    let clockIntervalId = null;
-    let clockShape = 'heart';
-    let clockShowFace = true;
+    let muAnimId = null;
+    let muInitialized = false;
+    let syncMouseClockLanguage = null;
+    let startClockLoop = function () {};
 
-    function buildClockNumbers() {
-      const numContainer = document.getElementById('clock-numbers');
-      numContainer.innerHTML = '';
-      for (let n = 1; n <= 12; n++) {
-        const angle = ((n * 30 - 90) * Math.PI) / 180;
-        const radius = 38; // Prozent vom Container
-        const x = 50 + radius * Math.cos(angle);
-        const y = 50 + radius * Math.sin(angle);
+    (function initMausUhrApp() {
+      const root = document.getElementById('app-mouse-clock');
+      if (!root || muInitialized) return;
+      muInitialized = true;
 
-        const span = document.createElement('span');
-        span.textContent = n;
-        span.className = 'font-display font-bold text-base sm:text-xl text-slate-900 select-none';
-        span.style.position = 'absolute';
-        span.style.left = `${x}%`;
-        span.style.top = `${y}%`;
-        span.style.transform = 'translate(-50%, -50%)';
-        numContainer.appendChild(span);
+      const NS = 'http://www.w3.org/2000/svg';
+      const nums = document.getElementById('mu-nums');
+      const NUMT = [];
+      for (let i = 1; i <= 12; i++) {
+        const tx = document.createElementNS(NS, 'text');
+        tx.textContent = i;
+        tx.setAttribute('dy', '.36em');
+        nums.appendChild(tx);
+        NUMT.push(tx);
       }
-    }
 
-    function setClockShape(shape) {
-      clockShape = shape;
-      document.querySelectorAll('.clock-shape-btn').forEach((b) => {
-        const active = b.dataset.clockShape === shape;
-        b.className = active
-          ? 'clock-shape-btn py-2 px-3 rounded-xl text-xs font-bold bg-violet-600 text-white'
-          : 'clock-shape-btn py-2 px-3 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
+      const L = {
+        it: {
+          tage: ['Domenica', 'Lunedì', 'Martedì', 'Mercoledì', 'Giovedì', 'Venerdì', 'Sabato'],
+          mon: ['gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno', 'luglio', 'agosto', 'settembre', 'ottobre', 'novembre', 'dicembre'],
+          t1: 'Orologio di',
+          t2: 'Lucia Mauro',
+          fmt: (d, m, y) => `${d} ${m} ${y}`
+        },
+        de: {
+          tage: ['Sonntag', 'Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag'],
+          mon: ['Januar', 'Februar', 'März', 'April', 'Mai', 'Juni', 'Juli', 'August', 'September', 'Oktober', 'November', 'Dezember'],
+          t1: 'Uhr von',
+          t2: 'Lucia Mauro',
+          fmt: (d, m, y) => `${d}. ${m} ${y}`
+        }
+      };
+
+      let muName = '';
+      let lastDateKey = '';
+
+      const ITEMS = [
+        ['bgc', 'Hintergrund', 'Sfondo', '#c2185b'],
+        ['rim', 'Herzrand', 'Bordo del cuore', '#6d28d9'],
+        ['hc', 'Herz Mitte', 'Centro del cuore', '#ffffff'],
+        ['he', 'Herz aussen', 'Esterno del cuore', '#ffb8da'],
+        ['num', 'Zahlen', 'Numeri', '#6d28d9'],
+        ['hh', 'Stundenzeiger', 'Lancetta delle ore', '#ffb3d9'],
+        ['mm', 'Minutenzeiger', 'Lancetta dei minuti', '#c2185b'],
+        ['ss', 'Sekundenzeiger', 'Lancetta dei secondi', '#8b5cf6'],
+        ['eye', 'Augen', 'Occhi', '#c9d0d8'],
+        ['nose', 'Nase', 'Naso', '#e63946'],
+        ['mouth', 'Mund', 'Bocca', '#e63946'],
+        ['cheek', 'Wangen', 'Guance', '#ff9aa2'],
+        ['txt', 'Beschriftung', 'Scritta', '#ffc2e0'],
+        ['dig', 'Digitalzahlen', 'Numeri digitali', '#111111'],
+        ['digbg', 'Digital-Hintergrund', 'Sfondo digitale', '#ffffff'],
+        ['petal', 'Blütenblätter', 'Petali', '#ffd60a']
+      ];
+
+      const FONTS = [
+        ['Comic (Standard)', "'Comic Sans MS','Chalkboard SE','Trebuchet MS',sans-serif"],
+        ['Fredoka', "'Fredoka','Trebuchet MS',sans-serif"],
+        ['Baloo 2', "'Baloo 2','Trebuchet MS',sans-serif"],
+        ['Chewy', "'Chewy','Comic Sans MS',sans-serif"],
+        ['Titan One', "'Titan One','Arial Black',sans-serif"],
+        ['Lobster', "'Lobster',Georgia,serif"],
+        ['Pacifico', "'Pacifico','Brush Script MT',cursive"],
+        ['Trebuchet', "'Trebuchet MS',Arial,sans-serif"],
+        ['Georgia', "Georgia,'Times New Roman',serif"],
+        ['Courier', "'Courier New',monospace"]
+      ];
+
+      let saved = {};
+      try {
+        saved = JSON.parse(localStorage.getItem('mausuhr') || '{}');
+      } catch (e) {}
+
+      function save() {
+        try {
+          localStorage.setItem('mausuhr', JSON.stringify(saved));
+        } catch (e) {}
+      }
+
+      const RT = root.style;
+      function applyC(id, v) {
+        const st = document.querySelectorAll('#mu-hg stop');
+        if (id === 'hc') {
+          st[0].setAttribute('stop-color', v);
+          st[1].setAttribute('stop-color', v);
+        } else if (id === 'he') {
+          st[2].setAttribute('stop-color', v);
+        } else {
+          RT.setProperty('--' + id, v);
+        }
+      }
+
+      const panel = document.getElementById('mu-panel');
+      const bs = document.getElementById('mu-bSet');
+      const rows = [];
+
+      ITEMS.forEach((it) => {
+        const lab = document.createElement('label');
+        lab.className = 'row';
+        const inp = document.createElement('input');
+        inp.type = 'color';
+        inp.value = saved[it[0]] || it[3];
+        const sp = document.createElement('span');
+        lab.appendChild(inp);
+        lab.appendChild(sp);
+        panel.appendChild(lab);
+        rows.push(sp);
+        it.push(inp);
+        if (saved[it[0]]) applyC(it[0], saved[it[0]]);
+        inp.addEventListener('input', () => {
+          saved[it[0]] = inp.value;
+          applyC(it[0], inp.value);
+          save();
+        });
       });
-      updateClockStyle();
-    }
 
-    function updateClockStyle() {
-      const bgCol = document.getElementById('clock-bg-picker').value;
-      const accCol = document.getElementById('clock-accent-picker').value;
-      const fontVal = document.getElementById('clock-font-select').value;
+      const fl = document.createElement('label');
+      fl.className = 'row';
+      const fs = document.createElement('select');
+      FONTS.forEach((f) => {
+        const o = document.createElement('option');
+        o.value = f[1];
+        o.textContent = f[0];
+        fs.appendChild(o);
+      });
+      const fsp = document.createElement('span');
+      fl.appendChild(fs);
+      fl.appendChild(fsp);
+      panel.appendChild(fl);
 
-      document.getElementById('app-mouse-clock').style.fontFamily = fontVal;
-      document.getElementById('clock-digital').style.fontFamily = fontVal;
-
-      const svg = document.getElementById('clock-shape-svg');
-      if (clockShape === 'circle') {
-        svg.innerHTML = `<circle cx="150" cy="150" r="134" fill="${bgCol}" stroke="${accCol}" stroke-width="10" />`;
-      } else if (clockShape === 'square') {
-        svg.innerHTML = `<rect x="22" y="22" width="256" height="256" rx="34" fill="${bgCol}" stroke="${accCol}" stroke-width="10" />`;
-      } else if (clockShape === 'flower') {
-        svg.innerHTML = `
-          <circle cx="150" cy="68" r="46" fill="${bgCol}" stroke="${accCol}" stroke-width="6" />
-          <circle cx="232" cy="150" r="46" fill="${bgCol}" stroke="${accCol}" stroke-width="6" />
-          <circle cx="150" cy="232" r="46" fill="${bgCol}" stroke="${accCol}" stroke-width="6" />
-          <circle cx="68" cy="150" r="46" fill="${bgCol}" stroke="${accCol}" stroke-width="6" />
-          <circle cx="150" cy="150" r="98" fill="${bgCol}" stroke="${accCol}" stroke-width="8" />
-        `;
-      } else {
-        // Herzform
-        svg.innerHTML = `
-          <path d="M150 268 C150 268 28 188 28 102 C28 58 62 28 102 28 C128 28 144 44 150 60 C156 44 172 28 198 28 C238 28 272 58 272 102 C272 188 150 268 150 268 Z"
-                fill="${bgCol}" stroke="${accCol}" stroke-width="10" stroke-linejoin="round" />
-        `;
+      if (saved.font) {
+        fs.value = saved.font;
+        RT.setProperty('--font', saved.font);
       }
-    }
+      fs.addEventListener('change', () => {
+        saved.font = fs.value;
+        RT.setProperty('--font', fs.value);
+        save();
+        setTimeout(fitText, 50);
+        setTimeout(fitText, 500);
+      });
 
-    function toggleClockFace() {
-      clockShowFace = !clockShowFace;
-      const t = TRANSLATIONS[currentLang];
-      document.getElementById('clock-face-status').textContent = clockShowFace ? t.clockFaceOn : t.clockFaceOff;
-      document.getElementById('clock-mouse-face').style.opacity = clockShowFace ? '1' : '0';
-    }
+      const rb = document.createElement('button');
+      rb.type = 'button';
+      rb.className = 'rst';
+      panel.appendChild(rb);
 
-    function updateClockOwnerName() {
-      const raw = document.getElementById('clock-name-input').value.trim();
-      const badge = document.getElementById('clock-owner-badge');
-      if (!raw) {
-        badge.textContent = '';
-        return;
+      bs.onclick = () => {
+        panel.hidden = !panel.hidden;
+      };
+
+      const HD = document.getElementById('mu-shape').getAttribute('d');
+      const TK = ['tl', 'tr', 'dl', 'dr'];
+      const TP = {};
+      const HP = {};
+      TK.forEach((k) => {
+        TP[k] = document.getElementById('mu-' + k);
+        HP[k] = TP[k].getAttribute('d');
+      });
+
+      function P(r, t) {
+        t = (t * Math.PI) / 180;
+        return (200 + r * Math.sin(t)).toFixed(1) + ' ' + (200 - r * Math.cos(t)).toFixed(1);
       }
-      badge.textContent = `${TRANSLATIONS[currentLang].clockOwnerPrefix} ${raw}`;
-    }
+      function arcP(r, a, b) {
+        return 'M' + P(r, a) + ' A' + r + ' ' + r + ' 0 0 ' + (b > a ? 1 : 0) + ' ' + P(r, b);
+      }
 
-    function updateClockTick() {
-      const now = new Date();
-      const sec = now.getSeconds();
-      const min = now.getMinutes();
-      const hr = now.getHours();
+      const CIR = 'M0 200 A200 200 0 1 1 400 200 A200 200 0 1 1 0 200 Z';
+      const CP = {
+        tl: arcP(200, -85, -6),
+        tr: arcP(200, 6, 85),
+        dl: arcP(200, 270, 185),
+        dr: arcP(200, 175, 90)
+      };
 
-      const secDeg = sec * 6;
-      const minDeg = min * 6 + sec * 0.1;
-      const hrDeg = ((hr % 12) + min / 60) * 30;
+      const SHAPES = {
+        heart: { d: HD, p: HP, R: 135, Rx: 152, gr: 250, vb: '-90 -90 580 620' },
+        circle: { d: CIR, p: CP, R: 150, gr: 200, vb: '-45 -45 490 530' },
+        square: {
+          d: 'M30 -10 H370 Q410 -10 410 30 V370 Q410 410 370 410 H30 Q-10 410 -10 370 V30 Q-10 -10 30 -10 Z',
+          p: { tl: 'M30 -10 L195 -10', tr: 'M205 -10 L370 -10', dl: 'M30 410 L170 410', dr: 'M180 410 L370 410' },
+          R: 165,
+          gr: 260,
+          vb: '-55 -55 510 540'
+        },
+        flower: { d: CIR, p: CP, R: 150, gr: 200, petals: 1, vb: '-85 -85 570 600' }
+      };
 
-      document.getElementById('clock-second-hand').style.transform = `rotate(${secDeg}deg)`;
-      document.getElementById('clock-minute-hand').style.transform = `rotate(${minDeg}deg)`;
-      document.getElementById('clock-hour-hand').style.transform = `rotate(${hrDeg}deg)`;
+      const TS = [32, 32, 30, 30];
+      function placeNums(R, Ry) {
+        Ry = Ry || R;
+        NUMT.forEach((tx, i) => {
+          const a = ((i + 1) * 30 * Math.PI) / 180;
+          tx.setAttribute('x', 200 + Math.sin(a) * R);
+          tx.setAttribute('y', 200 - Math.cos(a) * Ry);
+        });
+      }
 
-      const pad = (n) => String(n).padStart(2, '0');
-      document.getElementById('clock-digital').textContent = `${pad(hr)}:${pad(min)}:${pad(sec)}`;
+      function fitText() {
+        try {
+          const ts = root.querySelectorAll('svg.mausuhr-svg > text');
+          const z = [];
+          for (let i = 0; i < 4; i++) {
+            const t = ts[i];
+            t.setAttribute('font-size', TS[i]);
+            const len = t.getComputedTextLength();
+            const maxLen = TP[TK[i]].getTotalLength() * 0.96;
+            z[i] = len > maxLen ? Math.max(12, Math.floor((TS[i] * maxLen) / len)) : TS[i];
+          }
+          const a = Math.min(z[0], z[1]);
+          const c = Math.min(z[2], z[3]);
+          ts[0].setAttribute('font-size', a);
+          ts[1].setAttribute('font-size', a);
+          ts[2].setAttribute('font-size', c);
+          ts[3].setAttribute('font-size', c);
+        } catch (e) {}
+      }
 
-      const t = TRANSLATIONS[currentLang];
-      document.getElementById('clock-date').textContent =
-        `${t.weekdays[now.getDay()]}, ${now.getDate()}. ${t.months[now.getMonth()]} ${now.getFullYear()}`;
-    }
+      function applyShape(n) {
+        const s = SHAPES[n] || SHAPES.heart;
+        document.getElementById('mu-shape').setAttribute('d', s.d);
+        root.querySelectorAll('.sp').forEach((e) => e.setAttribute('d', s.d));
+        TK.forEach((k) => TP[k].setAttribute('d', s.p[k]));
+        placeNums(s.Rx || s.R, s.R);
+        document.getElementById('mu-svg').setAttribute('viewBox', s.vb);
+        document.getElementById('mu-hg').setAttribute('r', s.gr);
 
-    function startClockLoop() {
-      buildClockNumbers();
-      updateClockStyle();
-      updateClockTick();
-      if (clockIntervalId) clearInterval(clockIntervalId);
-      clockIntervalId = setInterval(updateClockTick, 1000);
-    }
+        const pg = document.getElementById('mu-petals');
+        pg.innerHTML = '';
+        if (s.petals) {
+          for (let j = 0; j < 12; j++) {
+            const a = (j * 30 * Math.PI) / 180;
+            const c = document.createElementNS(NS, 'circle');
+            c.setAttribute('cx', 200 + Math.sin(a) * 228);
+            c.setAttribute('cy', 200 - Math.cos(a) * 228);
+            c.setAttribute('r', 40);
+            pg.appendChild(c);
+
+            const o = document.createElementNS(NS, 'circle');
+            o.setAttribute('class', 'ov');
+            o.setAttribute('cx', c.getAttribute('cx'));
+            o.setAttribute('cy', c.getAttribute('cy'));
+            o.setAttribute('r', 40);
+            pg.appendChild(o);
+          }
+        }
+        fitText();
+      }
+
+      function mkRow(ctrl) {
+        const lab = document.createElement('label');
+        lab.className = 'row';
+        const sp = document.createElement('span');
+        lab.appendChild(ctrl);
+        lab.appendChild(sp);
+        panel.insertBefore(lab, fl);
+        return sp;
+      }
+
+      const SHN = [
+        ['heart', 'Herz', 'Cuore'],
+        ['circle', 'Kreis', 'Cerchio'],
+        ['square', 'Quadrat', 'Quadrato'],
+        ['flower', 'Blume', 'Fiore']
+      ];
+      const ssel = document.createElement('select');
+      SHN.forEach((x) => {
+        const o = document.createElement('option');
+        o.value = x[0];
+        ssel.appendChild(o);
+      });
+      const sp1 = mkRow(ssel);
+
+      const nsel = document.createElement('select');
+      FONTS.forEach((f) => {
+        const o = document.createElement('option');
+        o.value = f[1];
+        o.textContent = f[0];
+        nsel.appendChild(o);
+      });
+      const sp2 = mkRow(nsel);
+
+      const nr = document.createElement('input');
+      nr.type = 'range';
+      nr.min = 28;
+      nr.max = 64;
+      nr.value = 42;
+      const sp3 = mkRow(nr);
+
+      if (saved.shape && SHAPES[saved.shape]) ssel.value = saved.shape;
+      if (saved.nfont) {
+        nsel.value = saved.nfont;
+        RT.setProperty('--nfont', saved.nfont);
+      }
+      if (saved.nsize) {
+        nr.value = saved.nsize;
+        RT.setProperty('--nsize', saved.nsize + 'px');
+      }
+
+      ssel.onchange = () => {
+        saved.shape = ssel.value;
+        save();
+        applyShape(ssel.value);
+        updatePanelLabels();
+      };
+      nsel.onchange = () => {
+        saved.nfont = nsel.value;
+        save();
+        RT.setProperty('--nfont', nsel.value);
+      };
+      nr.oninput = () => {
+        saved.nsize = nr.value;
+        save();
+        RT.setProperty('--nsize', nr.value + 'px');
+      };
+
+      applyShape(ssel.value);
+
+      ['mu-hh', 'mu-mm'].forEach((id) => {
+        const g = document.getElementById(id);
+        Array.prototype.slice.call(g.children).forEach((k) => {
+          if ((k.getAttribute('fill') || '').indexOf('var(') === 0) return;
+          const c = k.cloneNode(false);
+          c.setAttribute('fill', 'url(#mu-hsh)');
+          c.setAttribute('stroke', 'none');
+          g.appendChild(c);
+        });
+      });
+
+      const fc = document.getElementById('mu-face');
+      const fcb = document.createElement('input');
+      fcb.type = 'checkbox';
+      fcb.checked = saved.face !== false;
+      const sp4 = mkRow(fcb);
+
+      function showFace() {
+        fc.style.display = fcb.checked ? '' : 'none';
+      }
+      fcb.onchange = () => {
+        saved.face = fcb.checked;
+        save();
+        showFace();
+      };
+      showFace();
+
+      const SHW = {
+        heart: ['Herz', 'Herzrand', 'cuore'],
+        circle: ['Kreis', 'Kreisrand', 'cerchio'],
+        square: ['Quadrat', 'Quadratrand', 'quadrato'],
+        flower: ['Blume', 'Blumenrand', 'fiore']
+      };
+
+      const cbtn = document.createElement('button');
+      cbtn.type = 'button';
+      cbtn.className = 'rst x';
+      cbtn.textContent = '✕';
+      cbtn.onclick = () => {
+        panel.hidden = true;
+      };
+
+      const nmi = document.createElement('input');
+      nmi.type = 'text';
+      nmi.maxLength = 24;
+      nmi.value = saved.name || 'Lucia Mauro';
+      muName = saved.name || '';
+
+      const nml = document.createElement('label');
+      nml.className = 'row';
+      const sp5 = document.createElement('span');
+      nml.appendChild(nmi);
+      nml.appendChild(sp5);
+      panel.insertBefore(nml, panel.firstChild);
+      panel.insertBefore(cbtn, panel.firstChild);
+
+      function setName() {
+        const v = nmi.value.trim();
+        muName = v;
+        document.getElementById('mu-t2').textContent = v || L[currentLang].t2;
+        fitText();
+      }
+      nmi.oninput = () => {
+        saved.name = nmi.value.trim();
+        save();
+        setName();
+      };
+
+      let smooth = saved.smooth !== false;
+      const smb = document.createElement('input');
+      smb.type = 'checkbox';
+      smb.checked = smooth;
+      const sp6 = mkRow(smb);
+      smb.onchange = () => {
+        smooth = smb.checked;
+        saved.smooth = smooth;
+        save();
+        if (!smooth) tick();
+      };
+
+      let wl = null;
+      let keep = saved.keep !== false;
+      function wake() {
+        try {
+          if (keep && navigator.wakeLock && document.visibilityState === 'visible') {
+            navigator.wakeLock.request('screen').then((l) => { wl = l; }).catch(() => {});
+          } else if (!keep && wl) {
+            wl.release();
+            wl = null;
+          }
+        } catch (e) {}
+      }
+      document.addEventListener('visibilitychange', wake);
+      document.addEventListener('click', wake, { once: true });
+
+      const kpb = document.createElement('input');
+      kpb.type = 'checkbox';
+      kpb.checked = keep;
+      const sp7 = mkRow(kpb);
+      kpb.onchange = () => {
+        keep = kpb.checked;
+        saved.keep = keep;
+        save();
+        wake();
+      };
+
+      rb.onclick = () => {
+        saved = {};
+        save();
+        ITEMS.forEach((it) => {
+          it[4].value = it[3];
+          if (it[0] === 'hc' || it[0] === 'he') applyC(it[0], it[3]);
+          else RT.removeProperty('--' + it[0]);
+        });
+        RT.removeProperty('--font');
+        fs.selectedIndex = 0;
+        ssel.value = 'heart';
+        applyShape('heart');
+        nsel.selectedIndex = 0;
+        RT.removeProperty('--nfont');
+        nr.value = 42;
+        RT.removeProperty('--nsize');
+        fcb.checked = true;
+        showFace();
+        nmi.value = 'Lucia Mauro';
+        muName = '';
+        setName();
+        smb.checked = true;
+        smooth = true;
+        kpb.checked = true;
+        keep = true;
+        wake();
+        updatePanelLabels();
+        setTimeout(fitText, 50);
+      };
+
+      function updatePanelLabels() {
+        const de = currentLang === 'de';
+        const j = de ? 1 : 2;
+        ITEMS.forEach((it, i) => {
+          rows[i].textContent = it[j];
+        });
+        fsp.textContent = de ? 'Schrift Beschriftung' : 'Carattere scritta';
+        rb.textContent = de ? 'Zurücksetzen' : 'Ripristina';
+        bs.textContent = de ? '⚙️ Einstellungen' : '⚙️ Impostazioni';
+
+        for (let i = 0; i < SHN.length; i++) {
+          ssel.options[i].textContent = SHN[i][j];
+        }
+        sp1.textContent = de ? 'Form' : 'Forma';
+        sp2.textContent = de ? 'Schrift der Zahlen' : 'Carattere dei numeri';
+        sp3.textContent = de ? 'Grösse der Zahlen' : 'Dimensione dei numeri';
+
+        const w = SHW[ssel.value] || SHW.heart;
+        sp4.textContent = de ? 'Gesicht anzeigen' : 'Mostra il viso';
+        rows[1].textContent = de ? w[1] : 'Bordo del ' + w[2];
+        rows[2].textContent = de ? w[0] + ' Mitte' : 'Centro del ' + w[2];
+        rows[3].textContent = de ? w[0] + ' aussen' : 'Esterno del ' + w[2];
+        sp5.textContent = de ? 'Name' : 'Nome';
+        sp6.textContent = de ? 'Sekundenzeiger gleitend' : 'Lancetta dei secondi fluida';
+        sp7.textContent = de ? 'Bildschirm anlassen' : 'Schermo sempre acceso';
+        fitText();
+      }
+
+      function ord(el, n) {
+        el.parentNode.style.order = n;
+      }
+      cbtn.style.order = -4;
+      ord(sp5, -3);
+      ord(sp1, -2);
+      ord(sp4, -1);
+      ord(sp6, -1);
+      ord(sp7, -1);
+      ord(sp2, 1);
+      ord(sp3, 1);
+      fl.style.order = 1;
+      rb.style.order = 2;
+
+      document.getElementById('mu-bIt').onclick = () => setLanguage('it');
+      document.getElementById('mu-bDe').onclick = () => setLanguage('de');
+
+      syncMouseClockLanguage = function (l) {
+        const Lg = L[l] || L.de;
+        document.getElementById('mu-t1').textContent = Lg.t1;
+        document.getElementById('mu-t2').textContent = muName || Lg.t2;
+        document.getElementById('mu-bIt').className = l === 'it' ? 'on' : '';
+        document.getElementById('mu-bDe').className = l === 'de' ? 'on' : '';
+        lastDateKey = '';
+        updatePanelLabels();
+        tick();
+      };
+
+      function pad(n) {
+        return n < 10 ? '0' + n : '' + n;
+      }
+
+      function tick() {
+        const d = new Date();
+        const h = d.getHours();
+        const m = d.getMinutes();
+        const s = d.getSeconds();
+        const ma = (m + s / 60) * 6;
+        const ha = ((h % 12) + m / 60) * 30;
+        const sa = smooth ? (s + d.getMilliseconds() / 1000) * 6 : s * 6;
+
+        document.getElementById('mu-mm').setAttribute('transform', `rotate(${ma} 200 200)`);
+        document.getElementById('mu-ss').setAttribute('transform', `rotate(${sa} 200 200)`);
+        document.getElementById('mu-hh').setAttribute('transform', `rotate(${ha} 200 200)`);
+        document.getElementById('mu-dig').textContent = `${pad(h)}:${pad(m)}`;
+        document.getElementById('mu-sec').textContent = pad(s);
+
+        const dk = `${currentLang}-${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`;
+        if (dk !== lastDateKey) {
+          lastDateKey = dk;
+          const Lg = L[currentLang] || L.de;
+          document.getElementById('mu-dl1').textContent = Lg.tage[d.getDay()];
+          document.getElementById('mu-dr1').textContent = Lg.fmt(d.getDate(), Lg.mon[d.getMonth()], d.getFullYear());
+          fitText();
+        }
+      }
+
+      startClockLoop = function () {
+        if (muAnimId) cancelAnimationFrame(muAnimId);
+        syncMouseClockLanguage(currentLang);
+        wake();
+        let lastS = -1;
+        const loop = () => {
+          if (activeAppId !== 'clock') return;
+          const d = new Date();
+          if (smooth || d.getSeconds() !== lastS) {
+            lastS = d.getSeconds();
+            tick();
+          }
+          muAnimId = requestAnimationFrame(loop);
+        };
+        tick();
+        muAnimId = requestAnimationFrame(loop);
+      };
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(fitText);
+      }
+      updatePanelLabels();
+    })();
 
     /* =========================================================================
        APP 6: TIPPEN-APP / DIGITAZIONE MAGICA (aus Tippen.html eingebettet)
