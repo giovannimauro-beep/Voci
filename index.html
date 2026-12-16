@@ -60,6 +60,13 @@
       perspective: 900px;
     }
 
+    .memory-card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      transform-style: preserve-3d;
+    }
+
     .memory-card-inner {
       position: relative;
       width: 100%;
@@ -78,6 +85,7 @@
       inset: 0;
       backface-visibility: hidden;
       -webkit-backface-visibility: hidden;
+      transform: rotateY(0deg);
       border-radius: 1rem;
       display: flex;
       flex-direction: column;
@@ -1406,7 +1414,7 @@
       document.getElementById('clock-bg-color-label').textContent = t.clockBgColor;
       document.getElementById('clock-accent-color-label').textContent = t.clockAccentColor;
       document.getElementById('clock-font-label').textContent = t.clockFontLabel;
-      document.getElementById('clock-face-label').textContent = t.clockFaceLabel;
+      document.getElementById('clock-face-toggle-label').textContent = t.clockFaceLabel;
       document.getElementById('clock-face-status').textContent = clockShowFace ? t.clockFaceOn : t.clockFaceOff;
       document.getElementById('clock-name-label').textContent = t.clockNameLabel;
       document.getElementById('clock-name-input').placeholder = t.clockNamePlaceholder;
@@ -1508,10 +1516,10 @@
     let ponyAnimId = null;
 
     const PONY_COATS = {
-      brown: { body: '#8b4513', mane: '#3e1e08', hoof: '#1e1b18' },
-      white: { body: '#f8fafc', mane: '#cbd5e1', hoof: '#64748b' },
-      gold: { body: '#f59e0b', mane: '#fef08a', hoof: '#92400e' },
-      unicorn: { body: '#fbcfe8', mane: '#c084fc', hoof: '#f472b6', horn: true }
+      brown: { body: '#8b4513', bodyDark: '#6b340e', mane: '#3e1e08', hoof: '#1e1b18' },
+      white: { body: '#f8fafc', bodyDark: '#e2e8f0', mane: '#94a3b8', hoof: '#64748b' },
+      gold: { body: '#f59e0b', bodyDark: '#d97706', mane: '#fef08a', hoof: '#92400e' },
+      unicorn: { body: '#fbcfe8', bodyDark: '#f472b6', mane: '#c084fc', hoof: '#db2777', horn: true }
     };
 
     let ponyState = {
@@ -1525,8 +1533,15 @@
       obstacles: [],
       collectibles: [],
       hearts: [],
+      dust: [],
+      clouds: [
+        { x: 110, y: 55, scale: 1.0, speed: 0.45 },
+        { x: 340, y: 92, scale: 0.78, speed: 0.32 },
+        { x: 610, y: 48, scale: 1.15, speed: 0.5 }
+      ],
       spawnTimer: 0,
-      groundScroll: 0
+      groundScroll: 0,
+      runPhase: 0
     };
 
     function setPonyCoat(coatKey) {
@@ -1548,8 +1563,8 @@
       const h = ponyCanvas.height || 360;
       for (let i = 0; i < 6; i++) {
         ponyState.hearts.push({
-          x: w * 0.18 + (Math.random() - 0.5) * 60,
-          y: h - 125 - Math.random() * 20,
+          x: Math.min(130, w * 0.18) + (Math.random() - 0.5) * 60,
+          y: h - 125 + ponyState.y - Math.random() * 20,
           vy: -1.4 - Math.random() * 1.2,
           alpha: 1
         });
@@ -1575,7 +1590,10 @@
       ponyState.obstacles = [];
       ponyState.collectibles = [];
       ponyState.hearts = [];
+      ponyState.dust = [];
       ponyState.spawnTimer = 0;
+      ponyState.groundScroll = 0;
+      ponyState.runPhase = 0;
       updatePonyCounters();
     }
 
@@ -1608,6 +1626,7 @@
 
     function startPonyLoop() {
       resizePonyCanvas();
+      if (ponyAnimId) cancelAnimationFrame(ponyAnimId);
       const loop = () => {
         updateAndDrawPony();
         ponyAnimId = requestAnimationFrame(loop);
@@ -1615,13 +1634,33 @@
       loop();
     }
 
+    function drawPonyLeg(ctx, hipX, hipY, angle, bodyColor, hoofColor) {
+      ctx.save();
+      ctx.translate(hipX, hipY);
+      ctx.rotate(angle);
+      ctx.fillStyle = bodyColor;
+      ctx.beginPath();
+      ctx.roundRect(-3.5, 0, 7, 18, 3);
+      ctx.fill();
+      ctx.fillStyle = hoofColor;
+      ctx.beginPath();
+      ctx.roundRect(-4, 15, 8, 5, 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     function updateAndDrawPony() {
       const w = ponyCanvas.width;
       const h = ponyCanvas.height;
       const groundY = h - 56;
       const ponyX = Math.min(130, w * 0.18);
+      const runSpeed = 4.6;
 
-      // Himmel & Wiese
+      // Lauf- & Bodenbewegung fortschreiben
+      ponyState.groundScroll += runSpeed;
+      ponyState.runPhase += 0.23;
+
+      // Himmel
       const skyGrad = ponyCtx.createLinearGradient(0, 0, 0, groundY);
       skyGrad.addColorStop(0, '#7dd3fc');
       skyGrad.addColorStop(1, '#e0f2fe');
@@ -1634,11 +1673,58 @@
       ponyCtx.arc(w - 75, 65, 32, 0, Math.PI * 2);
       ponyCtx.fill();
 
+      // Ziehbare Wolken
+      ponyState.clouds.forEach((cl) => {
+        cl.x -= cl.speed;
+        if (cl.x < -90) cl.x = w + 90;
+        ponyCtx.save();
+        ponyCtx.translate(cl.x, cl.y);
+        ponyCtx.scale(cl.scale, cl.scale);
+        ponyCtx.fillStyle = 'rgba(255, 255, 255, 0.88)';
+        ponyCtx.beginPath();
+        ponyCtx.arc(0, 0, 18, 0, Math.PI * 2);
+        ponyCtx.arc(18, -5, 22, 0, Math.PI * 2);
+        ponyCtx.arc(38, 0, 17, 0, Math.PI * 2);
+        ponyCtx.fill();
+        ponyCtx.restore();
+      });
+
+      // Sanfte Hügel im Parallax-Hintergrund
+      ponyCtx.fillStyle = '#86efac';
+      ponyCtx.beginPath();
+      ponyCtx.moveTo(0, groundY);
+      for (let hx = 0; hx <= w + 40; hx += 40) {
+        const hillY = groundY - 24 - Math.sin((hx + ponyState.groundScroll * 0.3) * 0.012) * 16;
+        ponyCtx.lineTo(hx, hillY);
+      }
+      ponyCtx.lineTo(w, groundY);
+      ponyCtx.closePath();
+      ponyCtx.fill();
+
       // Wiese
       ponyCtx.fillStyle = '#4ade80';
       ponyCtx.fillRect(0, groundY, w, h - groundY);
       ponyCtx.fillStyle = '#22c55e';
       ponyCtx.fillRect(0, groundY, w, 10);
+
+      // Vorbeiziehende Grashalme & Blümchen auf der Wiese
+      const tuftSpacing = 70;
+      const tuftOffset = ponyState.groundScroll % tuftSpacing;
+      for (let gx = -tuftOffset; gx < w + tuftSpacing; gx += tuftSpacing) {
+        ponyCtx.fillStyle = '#16a34a';
+        ponyCtx.beginPath();
+        ponyCtx.moveTo(gx, groundY + 18);
+        ponyCtx.lineTo(gx + 5, groundY + 7);
+        ponyCtx.lineTo(gx + 10, groundY + 18);
+        ponyCtx.fill();
+
+        if (Math.floor((gx + ponyState.groundScroll) / tuftSpacing) % 2 === 0) {
+          ponyCtx.fillStyle = '#fef08a';
+          ponyCtx.beginPath();
+          ponyCtx.arc(gx + 34, groundY + 28, 4, 0, Math.PI * 2);
+          ponyCtx.fill();
+        }
+      }
 
       // Pony-Physik
       ponyState.vy += 0.62;
@@ -1649,17 +1735,47 @@
         ponyState.jumpsUsed = 0;
       }
 
-      const ponyCurrentY = groundY - 42 + ponyState.y;
+      const isAirborne = ponyState.y < -1;
+      const gallopBob = isAirborne ? 0 : Math.abs(Math.sin(ponyState.runPhase * 2)) * -4.5;
+      const ponyCurrentY = groundY - 40 + ponyState.y + gallopBob;
+
+      // Huf-Staubwolken beim Laufen am Boden
+      if (!isAirborne && Math.floor(ponyState.runPhase * 10) % 4 === 0 && Math.random() < 0.6) {
+        ponyState.dust.push({
+          x: ponyX - 18,
+          y: groundY - 3,
+          vx: -1.8 - Math.random() * 1.2,
+          vy: -0.4 - Math.random() * 0.7,
+          r: 4 + Math.random() * 3,
+          alpha: 0.65
+        });
+      }
+
+      for (let i = ponyState.dust.length - 1; i >= 0; i--) {
+        const d = ponyState.dust[i];
+        d.x += d.vx;
+        d.y += d.vy;
+        d.alpha -= 0.03;
+        d.r += 0.15;
+        if (d.alpha <= 0) {
+          ponyState.dust.splice(i, 1);
+          continue;
+        }
+        ponyCtx.fillStyle = `rgba(255, 255, 255, ${d.alpha})`;
+        ponyCtx.beginPath();
+        ponyCtx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+        ponyCtx.fill();
+      }
 
       // Spawnen von Hindernissen & Sammelobjekten (frustfrei)
       ponyState.spawnTimer++;
       if (ponyState.spawnTimer > 95) {
         ponyState.spawnTimer = 0;
         if (Math.random() < 0.52) {
-          const types = [' bush', 'log'];
+          const types = ['bush', 'log'];
           ponyState.obstacles.push({
             x: w + 30,
-            w: 28,
+            w: 30,
             h: 26,
             kind: types[Math.floor(Math.random() * types.length)]
           });
@@ -1667,22 +1783,21 @@
         const kinds = ['star', 'apple', 'ribbon'];
         ponyState.collectibles.push({
           x: w + 75,
-          yOffset: 45 + Math.random() * 75,
+          yOffset: 48 + Math.random() * 75,
           kind: kinds[Math.floor(Math.random() * kinds.length)]
         });
       }
 
-      // Hindernisse bewegen & zeichnen (frustfrei: sanftes Abprallen ohne Game-Over-Frust)
+      // Hindernisse bewegen & zeichnen
       for (let i = ponyState.obstacles.length - 1; i >= 0; i--) {
         const obs = ponyState.obstacles[i];
-        obs.x -= 4.5;
+        obs.x -= runSpeed;
 
         ponyCtx.fillStyle = obs.kind === 'log' ? '#92400e' : '#15803d';
         ponyCtx.beginPath();
         ponyCtx.roundRect(obs.x, groundY - obs.h, obs.w, obs.h, 8);
         ponyCtx.fill();
 
-        // Sanfte Kollision
         const dx = Math.abs(ponyX - (obs.x + obs.w / 2));
         const dy = Math.abs((ponyCurrentY + 15) - (groundY - obs.h / 2));
         if (dx < 26 && dy < 24 && ponyState.vy >= 0) {
@@ -1696,7 +1811,7 @@
       // Sammelobjekte zeichnen & einsammeln
       for (let i = ponyState.collectibles.length - 1; i >= 0; i--) {
         const item = ponyState.collectibles[i];
-        item.x -= 4.5;
+        item.x -= runSpeed;
         const iy = groundY - item.yOffset;
 
         const emoji = item.kind === 'star' ? '⭐' : item.kind === 'apple' ? '🍎' : '🎀';
@@ -1718,43 +1833,86 @@
         if (item.x < -50) ponyState.collectibles.splice(i, 1);
       }
 
-      // Pony zeichnen
+      // Pony mit Laufbewegung zeichnen
       const coat = PONY_COATS[ponyState.coat] || PONY_COATS.brown;
+      const bodyTilt = isAirborne
+        ? Math.max(-0.24, Math.min(0.2, ponyState.vy * 0.018))
+        : Math.sin(ponyState.runPhase * 2) * 0.07;
+
+      const backFarAngle = isAirborne ? 0.55 : Math.sin(ponyState.runPhase + 0.7) * 0.65;
+      const backNearAngle = isAirborne ? 0.35 : Math.sin(ponyState.runPhase) * 0.65;
+      const frontFarAngle = isAirborne ? -0.55 : Math.sin(ponyState.runPhase + Math.PI + 0.7) * 0.65;
+      const frontNearAngle = isAirborne ? -0.35 : Math.sin(ponyState.runPhase + Math.PI) * 0.65;
+
       ponyCtx.save();
       ponyCtx.translate(ponyX, ponyCurrentY);
+      ponyCtx.rotate(bodyTilt);
 
-      // Beine
-      ponyCtx.fillStyle = coat.body;
-      ponyCtx.fillRect(-16, 12, 7, 18);
-      ponyCtx.fillRect(10, 12, 7, 18);
-      ponyCtx.fillStyle = coat.hoof;
-      ponyCtx.fillRect(-16, 26, 7, 4);
-      ponyCtx.fillRect(10, 26, 7, 4);
+      // Schatten auf der Wiese wenn am Boden
+      if (!isAirborne) {
+        ponyCtx.fillStyle = 'rgba(0, 0, 0, 0.12)';
+        ponyCtx.beginPath();
+        ponyCtx.ellipse(0, 34 - gallopBob, 26, 5, 0, 0, Math.PI * 2);
+        ponyCtx.fill();
+      }
+
+      // Hintere Beine (leicht dunkler für Tiefe)
+      drawPonyLeg(ponyCtx, -13, 12, backFarAngle, coat.bodyDark, coat.hoof);
+      drawPonyLeg(ponyCtx, 13, 12, frontFarAngle, coat.bodyDark, coat.hoof);
+
+      // Schweif (weht beim Laufen)
+      const tailWave = Math.sin(ponyState.runPhase * 1.8) * 5;
+      ponyCtx.strokeStyle = coat.mane;
+      ponyCtx.lineWidth = 7;
+      ponyCtx.lineCap = 'round';
+      ponyCtx.beginPath();
+      ponyCtx.moveTo(-22, 4);
+      ponyCtx.quadraticCurveTo(-36, -2 + tailWave, -40, 12 + tailWave);
+      ponyCtx.stroke();
 
       // Körper
       ponyCtx.fillStyle = coat.body;
       ponyCtx.beginPath();
-      ponyCtx.ellipse(0, 6, 24, 14, 0, 0, Math.PI * 2);
+      ponyCtx.ellipse(0, 6, 25, 14, 0, 0, Math.PI * 2);
       ponyCtx.fill();
 
-      // Kopf & Hals
+      // Vordere Beine
+      drawPonyLeg(ponyCtx, -16, 12, backNearAngle, coat.body, coat.hoof);
+      drawPonyLeg(ponyCtx, 10, 12, frontNearAngle, coat.body, coat.hoof);
+
+      // Hals & Kopf
+      ponyCtx.fillStyle = coat.body;
       ponyCtx.beginPath();
-      ponyCtx.ellipse(20, -8, 12, 9, -0.35, 0, Math.PI * 2);
+      ponyCtx.ellipse(15, -3, 9, 12, 0.35, 0, Math.PI * 2);
       ponyCtx.fill();
 
-      // Mähne
+      ponyCtx.beginPath();
+      ponyCtx.ellipse(23, -12, 13, 9, -0.2, 0, Math.PI * 2);
+      ponyCtx.fill();
+
+      // Ohr
+      ponyCtx.beginPath();
+      ponyCtx.moveTo(15, -18);
+      ponyCtx.lineTo(18, -28);
+      ponyCtx.lineTo(22, -18);
+      ponyCtx.closePath();
+      ponyCtx.fill();
+
+      // Mähne (wippt beim Galopp)
+      const maneBounce = Math.sin(ponyState.runPhase * 2) * 2;
       ponyCtx.fillStyle = coat.mane;
       ponyCtx.beginPath();
-      ponyCtx.arc(10, -8, 9, 0, Math.PI * 2);
+      ponyCtx.arc(11, -11 + maneBounce * 0.4, 7.5, 0, Math.PI * 2);
+      ponyCtx.arc(6, -4 + maneBounce * 0.6, 6.5, 0, Math.PI * 2);
       ponyCtx.fill();
 
       // Einhorn-Horn
       if (coat.horn) {
         ponyCtx.fillStyle = '#facc15';
         ponyCtx.beginPath();
-        ponyCtx.moveTo(24, -15);
-        ponyCtx.lineTo(34, -29);
-        ponyCtx.lineTo(29, -12);
+        ponyCtx.moveTo(25, -19);
+        ponyCtx.lineTo(35, -34);
+        ponyCtx.lineTo(30, -16);
         ponyCtx.closePath();
         ponyCtx.fill();
       }
@@ -1762,7 +1920,7 @@
       // Auge
       ponyCtx.fillStyle = '#0f172a';
       ponyCtx.beginPath();
-      ponyCtx.arc(24, -10, 2.5, 0, Math.PI * 2);
+      ponyCtx.arc(26, -13, 2.5, 0, Math.PI * 2);
       ponyCtx.fill();
 
       ponyCtx.restore();
@@ -1787,17 +1945,120 @@
     /* =========================================================================
        APP 2: TIER- & WELT-MEMORY / MEMORY ANIMALI & MONDO
        ========================================================================= */
-    // Eigene Kettenbagger-SVG-Illustration
+    // Eigene Kettenbagger-SVG-Illustration im schattierten Emoji-Stil
     const EXCAVATOR_SVG = `
-      <svg viewBox="0 0 120 80" class="w-16 h-12 sm:w-20 sm:h-14" aria-hidden="true">
-        <rect x="14" y="54" width="66" height="16" rx="8" fill="#334155"/>
-        <circle cx="24" cy="62" r="5" fill="#94a3b8"/>
-        <circle cx="47" cy="62" r="5" fill="#94a3b8"/>
-        <circle cx="70" cy="62" r="5" fill="#94a3b8"/>
-        <rect x="20" y="30" width="44" height="24" rx="5" fill="#f59e0b"/>
-        <rect x="44" y="20" width="18" height="14" rx="3" fill="#bae6fd" stroke="#0f172a" stroke-width="2"/>
-        <path d="M64 38 L94 16 L106 38" fill="none" stroke="#ea580c" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M100 36 L112 44 L102 52 L95 44 Z" fill="#475569"/>
+      <svg viewBox="0 0 128 96" class="w-20 h-14 sm:w-24 sm:h-16 drop-shadow-sm" aria-hidden="true">
+        <defs>
+          <linearGradient id="ex-body-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#fde047"/>
+            <stop offset="50%" stop-color="#f59e0b"/>
+            <stop offset="100%" stop-color="#d97706"/>
+          </linearGradient>
+          <linearGradient id="ex-arm-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fbbf24"/>
+            <stop offset="55%" stop-color="#f97316"/>
+            <stop offset="100%" stop-color="#c2410c"/>
+          </linearGradient>
+          <linearGradient id="ex-glass-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#e0f2fe"/>
+            <stop offset="55%" stop-color="#7dd3fc"/>
+            <stop offset="100%" stop-color="#0284c7"/>
+          </linearGradient>
+          <linearGradient id="ex-track-grad" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#475569"/>
+            <stop offset="50%" stop-color="#1e293b"/>
+            <stop offset="100%" stop-color="#0f172a"/>
+          </linearGradient>
+          <radialGradient id="ex-wheel-grad" cx="35%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#f1f5f9"/>
+            <stop offset="55%" stop-color="#94a3b8"/>
+            <stop offset="100%" stop-color="#334155"/>
+          </radialGradient>
+          <linearGradient id="ex-bucket-grad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#cbd5e1"/>
+            <stop offset="55%" stop-color="#64748b"/>
+            <stop offset="100%" stop-color="#334155"/>
+          </linearGradient>
+          <radialGradient id="ex-beacon-grad" cx="40%" cy="35%" r="65%">
+            <stop offset="0%" stop-color="#fef9c3"/>
+            <stop offset="50%" stop-color="#fb923c"/>
+            <stop offset="100%" stop-color="#ea580c"/>
+          </radialGradient>
+        </defs>
+
+        <!-- Bodenschatten -->
+        <ellipse cx="52" cy="86" rx="44" ry="5" fill="#0f172a" opacity="0.16"/>
+
+        <!-- Unterwagen & Raupenkette -->
+        <rect x="26" y="61" width="40" height="6" rx="2" fill="#334155" stroke="#0f172a" stroke-width="1.5"/>
+        <rect x="10" y="65" width="72" height="20" rx="10" fill="url(#ex-track-grad)" stroke="#0f172a" stroke-width="2"/>
+        <rect x="14" y="69" width="64" height="12" rx="6" fill="#1e293b"/>
+        <!-- Kettenglieder oben -->
+        <g fill="#64748b" opacity="0.85">
+          <rect x="19" y="65" width="4" height="2.2" rx="1"/>
+          <rect x="29" y="65" width="4" height="2.2" rx="1"/>
+          <rect x="39" y="65" width="4" height="2.2" rx="1"/>
+          <rect x="49" y="65" width="4" height="2.2" rx="1"/>
+          <rect x="59" y="65" width="4" height="2.2" rx="1"/>
+          <rect x="69" y="65" width="4" height="2.2" rx="1"/>
+        </g>
+        <!-- Laufrollen -->
+        <circle cx="21" cy="75" r="5.5" fill="url(#ex-wheel-grad)" stroke="#0f172a" stroke-width="1.2"/>
+        <circle cx="21" cy="75" r="2" fill="#334155"/>
+        <circle cx="37" cy="75" r="5.5" fill="url(#ex-wheel-grad)" stroke="#0f172a" stroke-width="1.2"/>
+        <circle cx="37" cy="75" r="2" fill="#334155"/>
+        <circle cx="55" cy="75" r="5.5" fill="url(#ex-wheel-grad)" stroke="#0f172a" stroke-width="1.2"/>
+        <circle cx="55" cy="75" r="2" fill="#334155"/>
+        <circle cx="71" cy="75" r="5.5" fill="url(#ex-wheel-grad)" stroke="#0f172a" stroke-width="1.2"/>
+        <circle cx="71" cy="75" r="2" fill="#334155"/>
+
+        <!-- Rundumleuchte auf dem Dach -->
+        <rect x="46" y="11" width="7" height="7" rx="3.2" fill="url(#ex-beacon-grad)" stroke="#9a3412" stroke-width="1.3"/>
+
+        <!-- Führerhaus -->
+        <path d="M36 41 L40 18 Q41 16 44 16 L60 16 Q63 16 64 19 L68 41 Z" fill="url(#ex-body-grad)" stroke="#78350f" stroke-width="2" stroke-linejoin="round"/>
+        <!-- Kabinenscheibe mit Glanzreflex -->
+        <path d="M41 21 L59 21 L62 37 L39 37 Z" fill="url(#ex-glass-grad)" stroke="#0f172a" stroke-width="1.5" stroke-linejoin="round"/>
+        <polygon points="43,22.5 50,22.5 45,35.5 40.5,35.5" fill="#ffffff" opacity="0.65"/>
+
+        <!-- Oberwagen / Motorhaube -->
+        <rect x="13" y="38" width="56" height="25" rx="7" fill="url(#ex-body-grad)" stroke="#78350f" stroke-width="2"/>
+        <rect x="17" y="40" width="48" height="4.5" rx="2.2" fill="#fef9c3" opacity="0.7"/>
+        <!-- Roter Warnstreifen hinten -->
+        <rect x="14" y="54" width="14" height="6.5" rx="2.5" fill="#ef4444" stroke="#991b1b" stroke-width="1"/>
+        <!-- Lüftungsschlitze -->
+        <g stroke="#92400e" stroke-width="2" stroke-linecap="round">
+          <line x1="21" y1="45.5" x2="31" y2="45.5"/>
+          <line x1="21" y1="50" x2="31" y2="50"/>
+        </g>
+
+        <!-- Hydraulikzylinder -->
+        <line x1="65" y1="49" x2="82" y2="33" stroke="#64748b" stroke-width="4.5" stroke-linecap="round"/>
+        <line x1="76" y1="39" x2="87" y2="28" stroke="#f1f5f9" stroke-width="2.2" stroke-linecap="round"/>
+        <line x1="79" y1="18" x2="94" y2="11" stroke="#64748b" stroke-width="3.5" stroke-linecap="round"/>
+        <line x1="90" y1="13" x2="100" y2="23" stroke="#f1f5f9" stroke-width="1.8" stroke-linecap="round"/>
+
+        <!-- Ausleger (Hauptarm) -->
+        <path d="M60 45 L87 15 Q91 12 95 16 L93 22 L68 51 Z" fill="url(#ex-arm-grad)" stroke="#7c2d12" stroke-width="2" stroke-linejoin="round"/>
+        <line x1="65" y1="44" x2="88" y2="18" stroke="#fef08a" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+
+        <!-- Löffelstiel (Vorderarm) -->
+        <path d="M90 16 L108 45 L102 49 L87 22 Z" fill="url(#ex-arm-grad)" stroke="#7c2d12" stroke-width="2" stroke-linejoin="round"/>
+        <line x1="92" y1="19" x2="105" y2="42" stroke="#fed7aa" stroke-width="1.4" stroke-linecap="round" opacity="0.75"/>
+
+        <!-- Gelenkbolzen -->
+        <circle cx="64" cy="47" r="3.5" fill="#e2e8f0" stroke="#334155" stroke-width="1.4"/>
+        <circle cx="91" cy="18" r="3.5" fill="#e2e8f0" stroke="#334155" stroke-width="1.4"/>
+        <circle cx="105" cy="46" r="3.2" fill="#e2e8f0" stroke="#334155" stroke-width="1.4"/>
+
+        <!-- Schattierte Baggerschaufel mit Zähnen -->
+        <path d="M103 44 C115 44 120 53 116 62 C112 70 101 70 94 64 L98 55 Z" fill="url(#ex-bucket-grad)" stroke="#1e293b" stroke-width="2" stroke-linejoin="round"/>
+        <path d="M97 56 L104 47 L107 58 Z" fill="#1e293b" opacity="0.45"/>
+        <path d="M113 48 C116 52 116 57 113 61" fill="none" stroke="#f8fafc" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
+        <!-- Schaufelzähne -->
+        <polygon points="94,63 88,67 95,67" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.1"/>
+        <polygon points="97,66 92,71 99,70" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.1"/>
+        <polygon points="101,67 98,73 104,70" fill="#cbd5e1" stroke="#1e293b" stroke-width="1.1"/>
       </svg>
     `;
 
@@ -1951,6 +2212,7 @@
           </div>
         `;
 
+        wrapper.appendChild(cardEl);
         wrapper.addEventListener('click', () => handleMemoryFlip(idx, cardEl));
         board.appendChild(wrapper);
       });
