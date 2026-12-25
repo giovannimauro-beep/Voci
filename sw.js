@@ -1,6 +1,7 @@
 /* Offline-Cache fuer die Kinder Spielesammlung */
-const CACHE = 'spielesammlung-v2';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './voci-audio.js'];
+const CACHE = 'spielesammlung-v4';
+const AUDIO_VERSION = '20261225-tt-clock-1';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './voci-audio.js?v=' + AUDIO_VERSION];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
@@ -21,12 +22,14 @@ self.addEventListener('fetch', (e) => {
     })));
     return;
   }
-  // Eigene Dateien: Netz zuerst (immer aktuell), Offline aus dem Cache
+  // Eigene Dateien: Netz zuerst mit Revalidierung (kein Versions-Mix aus
+  // neuem index.html und altem voci-audio.js), Offline aus dem Cache.
   if (url.origin === self.location.origin) {
-    e.respondWith(fetch(e.request).then((res) => {
+    e.respondWith(fetch(e.request, { cache: 'no-cache' }).then((res) => {
       const copy = res.clone();
       caches.open(CACHE).then((c) => c.put(e.request, copy));
       return res;
-    }).catch(() => caches.match(e.request).then((hit) => hit || caches.match('./index.html'))));
+    }).catch(() => caches.match(e.request, { ignoreSearch: true })
+      .then((hit) => hit || caches.match('./index.html'))));
   }
 });

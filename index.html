@@ -1746,23 +1746,31 @@
     let speechPlaying = false;
     let speechAudioEl = null;
     let vociAudioPromise = null;
+    // Bei jedem Audio-Update erhoehen: verhindert Versions-Mix aus neuem
+    // index.html und altem gecachtem voci-audio.js (Fallback-Geraete-Stimme).
+    const VOCI_AUDIO_VERSION = '20261225-tt-clock-1';
 
-    function loadVociAudio() {
-      if (window.VOCI_AUDIO) return Promise.resolve(window.VOCI_AUDIO);
-      if (vociAudioPromise) return vociAudioPromise;
-      vociAudioPromise = new Promise((resolve, reject) => {
+    function loadVociAudio(forceReload = false) {
+      if (!forceReload && window.VOCI_AUDIO && window.VOCI_AUDIO_VERSION === VOCI_AUDIO_VERSION) {
+        return Promise.resolve(window.VOCI_AUDIO);
+      }
+      if (vociAudioPromise && !forceReload) return vociAudioPromise;
+      const promise = new Promise((resolve, reject) => {
         const sc = document.createElement('script');
-        sc.src = 'voci-audio.js';
+        sc.src = 'voci-audio.js?v=' + VOCI_AUDIO_VERSION + (forceReload ? '&r=' + Date.now() : '');
         sc.onload = () => resolve(window.VOCI_AUDIO || null);
-        sc.onerror = () => { vociAudioPromise = null; reject(new Error('voci-audio load failed')); };
+        sc.onerror = () => { if (vociAudioPromise === promise) vociAudioPromise = null; reject(new Error('voci-audio load failed')); };
         document.head.appendChild(sc);
       });
-      return vociAudioPromise;
+      vociAudioPromise = promise;
+      return promise;
     }
-    // Clips im Leerlauf vorladen, damit die erste Karte nicht wartet
+    // Clips frueh vorladen, damit die erste Ansage nicht warten muss;
+    // die Queue wartet sonst auf das Laden statt auf die Geraete-Stimme.
     if ('requestIdleCallback' in window) {
       window.requestIdleCallback(() => { if (speechEnabled) loadVociAudio().catch(() => {}); }, { timeout: 4000 });
     }
+    setTimeout(() => { if (speechEnabled) loadVociAudio().catch(() => {}); }, 300);
 
     function stopSpeechPlayback() {
       speechInterruptToken++;
@@ -1805,13 +1813,26 @@
       };
       const fallback = () => speakWithSynth(item, token, done);
       if (!item.clips || !item.clips.length) { fallback(); return; }
-      loadVociAudio().then((bank) => {
+      const langKey = item.lang.slice(0, 2).toLowerCase();
+      const tryBank = (bank, retried) => {
         if (token !== speechInterruptToken) return;
-        const langKey = item.lang.slice(0, 2).toLowerCase();
         const srcs = item.clips.map((k) => bank && bank[langKey] && bank[langKey][k]);
-        if (srcs.some((src) => !src)) { fallback(); return; }
+        if (srcs.some((src) => !src)) {
+          // Fehlender Clip = vermutlich altes gecachtes voci-audio.js:
+          // einmal mit Cache-Buster neu laden, erst dann Geraete-Stimme.
+          if (!retried) {
+            loadVociAudio(true).then((fresh) => tryBank(fresh, true))
+              .catch(() => { if (token === speechInterruptToken) fallback(); });
+          } else fallback();
+          return;
+        }
         playClipSequence(srcs, token, done, fallback);
-      }).catch(() => { if (token === speechInterruptToken) fallback(); });
+      };
+      loadVociAudio().then((bank) => tryBank(bank, false)).catch(() => {
+        if (token !== speechInterruptToken) return;
+        loadVociAudio(true).then((fresh) => tryBank(fresh, true))
+          .catch(() => { if (token === speechInterruptToken) fallback(); });
+      });
     }
 
     function playClipSequence(srcs, token, done, fallback) {
@@ -1891,6 +1912,12 @@
         { clip: 'ttWrongRead1', de: '💪 Fast! Prüfe den kurzen Zeiger.', it: '💪 Quasi! Controlla la lancetta corta.' },
         { clip: 'ttWrongRead2', de: '💪 Noch nicht. Schau zuerst auf die Stunden, dann auf die Minuten.', it: '💪 Non ancora. Guarda prima le ore, poi i minuti.' },
         { clip: 'ttWrongRead3', de: '💪 Gleich geschafft! Versuch es noch einmal in Ruhe.', it: '💪 Ci sei quasi! Riprova con calma.' }
+      ],
+      ttTryAgain: [
+        { clip: 'ttTryAgain', de: 'Probiere es noch einmal!', it: 'Riprova!' },
+        { clip: 'ttTryAgain1', de: 'Versuch es noch einmal in Ruhe!', it: 'Prova ancora con calma!' },
+        { clip: 'ttTryAgain2', de: 'Los, noch einmal!', it: 'Dai, riprova!' },
+        { clip: 'ttTryAgain3', de: 'Gleich geschafft, noch einmal!', it: 'Ci sei quasi, riprova!' }
       ],
       pairPrefix: [
         { clip: 'pairPrefix', de: 'Paar gefunden:', it: 'Coppia trovata:' },
@@ -2184,7 +2211,7 @@
         ttSetPrompt: (timeStr) => `Stelle die Zeiger auf ${timeStr} Uhr!`,
         ttCorrect: '🌟 Super! Die Uhrzeit stimmt genau!',
         ttWrongRead: '💪 Nicht ganz! Schau auf den kurzen Stunden- und langen Minutenzeiger.',
-        ttWrongSet: (curStr) => `💪 Aktuell steht die Uhr auf ${curStr}. Probiere es noch einmal!`,
+        ttWrongSet: (curStr, tryText) => `💪 Aktuell steht die Uhr auf ${curStr}. ${tryText || 'Probiere es noch einmal!'}`,
 
         ageRally: 'ab 5 Jahren',
         titleRally: 'Rally 3D',
@@ -2327,7 +2354,7 @@
         ttSetPrompt: (timeStr) => `Sposta le lancette sulle ${timeStr}!`,
         ttCorrect: "🌟 Fantastico! L'ora è proprio quella!",
         ttWrongRead: '💪 Quasi! Guarda la lancetta corta delle ore e quella lunga dei minuti.',
-        ttWrongSet: (curStr) => `💪 Ora segna le ${curStr}. Riprova!`,
+        ttWrongSet: (curStr, tryText) => `💪 Ora segna le ${curStr}. ${tryText || 'Riprova!'}`,
 
         ageRally: 'dai 5 anni',
         titleRally: 'Rally 3D',
@@ -5502,11 +5529,22 @@
         }, 1250);
       } else {
         const curStr = formatClockTime(ttSetHour, ttSetMinute);
+        const encouragement = pickPraise('ttTryAgain');
         fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-rose-500';
-        fb.textContent = t.ttWrongSet(curStr);
+        fb.textContent = t.ttWrongSet(curStr, encouragement.text);
         playTone(230, 0.14, 'sawtooth', 0.08);
-        speakText(t.ttWrongSet(curStr), null, { queue: true });
+        speakText(t.ttWrongSet(curStr, encouragement.text), null, {
+          queue: true,
+          clips: ['ttNowPrefix'].concat(clockTimeClips(ttSetHour, ttSetMinute), [encouragement.clip])
+        });
       }
+    }
+
+    // Uhrzeit als KI-Clip-Sequenz: IT "le dodici e mezza" / "l'una in punto",
+    // DE "zwölf Uhr dreissig" / "ein Uhr". Minuten nur in 5er-Schritten.
+    function clockTimeClips(hour12, minute) {
+      if (currentLang === 'it') return ['ttHour' + hour12, 'ttMin' + minute];
+      return [(hour12 === 1 ? 'ttHour1' : 'num' + hour12), 'ttMin' + minute];
     }
 
     function getTimeTrainerPromptText() {
@@ -5516,7 +5554,9 @@
     }
 
     function speakCurrentTimeTrainerPrompt() {
-      speakText(getTimeTrainerPromptText(), null, ttMode === 'read' ? { clip: 'ttReadPrompt' } : {});
+      speakText(getTimeTrainerPromptText(), null, ttMode === 'read'
+        ? { clip: 'ttReadPrompt' }
+        : { clips: ['ttSetPrefix'].concat(clockTimeClips(ttTargetHour, ttTargetMinute)) });
     }
 
     function updateTimeTrainerLabels() {
@@ -6026,7 +6066,7 @@
     // PWA: Service Worker (Offline) + Installieren-Button
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
       window.addEventListener('load', () => {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
+        navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then((reg) => reg.update()).catch(() => {});
       });
     }
     let deferredInstallPrompt = null;
