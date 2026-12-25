@@ -1,6 +1,6 @@
 /* Offline-Cache fuer die Kinder Spielesammlung */
-const CACHE = 'spielesammlung-v4';
-const AUDIO_VERSION = '20261225-tt-clock-1';
+const CACHE = 'spielesammlung-v5';
+const AUDIO_VERSION = '20261225-tt-clock-2';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './voci-audio.js?v=' + AUDIO_VERSION];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));

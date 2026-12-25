@@ -1748,7 +1748,7 @@
     let vociAudioPromise = null;
     // Bei jedem Audio-Update erhoehen: verhindert Versions-Mix aus neuem
     // index.html und altem gecachtem voci-audio.js (Fallback-Geraete-Stimme).
-    const VOCI_AUDIO_VERSION = '20261225-tt-clock-1';
+    const VOCI_AUDIO_VERSION = '20261225-tt-clock-2';
 
     function loadVociAudio(forceReload = false) {
       if (!forceReload && window.VOCI_AUDIO && window.VOCI_AUDIO_VERSION === VOCI_AUDIO_VERSION) {
@@ -5493,18 +5493,18 @@
             updateTimeTrainerLabels();
             fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-600';
             const praise = pickPraise('ttCorrect');
-            fb.textContent = praise.text;
+            fb.textContent = praise.text + ' ' + correctTimeSentence(ttTargetHour, ttTargetMinute);
             playSuccessFanfare();
-            speakText(praise.text, null, { clip: praise.clip });
+            speakText(fb.textContent, null, { clips: [praise.clip].concat(correctTimeClips(ttTargetHour, ttTargetMinute)) });
             setTimeout(() => {
               if (activeAppId === 'time-trainer' && ttMode === 'read') newTimeTrainerRound();
-            }, 1250);
+            }, 2400);
           } else {
             fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-rose-500';
             const encouragement = pickPraise('ttWrongRead');
-            fb.textContent = encouragement.text;
+            fb.textContent = encouragement.text + ' ' + correctTimeSentence(ttTargetHour, ttTargetMinute);
             playTone(230, 0.14, 'sawtooth', 0.08);
-            speakText(encouragement.text, null, { queue: true, clip: encouragement.clip });
+            speakText(fb.textContent, null, { queue: true, clips: [encouragement.clip].concat(correctTimeClips(ttTargetHour, ttTargetMinute)) });
           }
         });
         container.appendChild(btn);
@@ -5521,21 +5521,21 @@
         updateTimeTrainerLabels();
         fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-600';
         const praise = pickPraise('ttCorrect');
-        fb.textContent = praise.text;
+        fb.textContent = praise.text + ' ' + correctTimeSentence(ttTargetHour, ttTargetMinute);
         playSuccessFanfare();
-        speakText(praise.text, null, { clip: praise.clip });
+        speakText(fb.textContent, null, { clips: [praise.clip].concat(correctTimeClips(ttTargetHour, ttTargetMinute)) });
         setTimeout(() => {
           if (activeAppId === 'time-trainer' && ttMode === 'set') newTimeTrainerRound();
-        }, 1250);
+        }, 2400);
       } else {
         const curStr = formatClockTime(ttSetHour, ttSetMinute);
         const encouragement = pickPraise('ttTryAgain');
         fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-rose-500';
-        fb.textContent = t.ttWrongSet(curStr, encouragement.text);
+        fb.textContent = t.ttWrongSet(curStr, encouragement.text) + ' ' + targetTimeSentence(ttTargetHour, ttTargetMinute);
         playTone(230, 0.14, 'sawtooth', 0.08);
-        speakText(t.ttWrongSet(curStr, encouragement.text), null, {
+        speakText(fb.textContent, null, {
           queue: true,
-          clips: ['ttNowPrefix'].concat(clockTimeClips(ttSetHour, ttSetMinute), [encouragement.clip])
+          clips: ['ttNowPrefix'].concat(clockTimeClips(ttSetHour, ttSetMinute), [encouragement.clip], targetTimeClips(ttTargetHour, ttTargetMinute))
         });
       }
     }
@@ -5545,6 +5545,27 @@
     function clockTimeClips(hour12, minute) {
       if (currentLang === 'it') return ['ttHour' + hour12, 'ttMin' + minute];
       return [(hour12 === 1 ? 'ttHour1' : 'num' + hour12), 'ttMin' + minute];
+    }
+
+    // Richtige Uhrzeit als Satz: IT "Sono le 3:30!" / "È l'1:00!",
+    // DE "Es ist 3:30 Uhr!" - Anzeige und Clip-Sequenz gehoeren zusammen.
+    function correctTimeSentence(hour12, minute) {
+      const timeStr = formatClockTime(hour12, minute);
+      if (currentLang === 'it') return (hour12 === 1 ? "È l'" : 'Sono le ') + timeStr + '!';
+      return 'Es ist ' + timeStr + ' Uhr!';
+    }
+    function correctTimeClips(hour12, minute) {
+      const prefix = currentLang === 'it' ? (hour12 === 1 ? 'ttItIsE' : 'ttItIsSono') : 'ttItIs';
+      return [prefix].concat(clockTimeClips(hour12, minute));
+    }
+    // Zielzeit als Hilfe beim Stellen: IT wie oben, DE "Ziel ist 3:30 Uhr."
+    function targetTimeSentence(hour12, minute) {
+      if (currentLang === 'it') return correctTimeSentence(hour12, minute);
+      return 'Ziel ist ' + formatClockTime(hour12, minute) + ' Uhr.';
+    }
+    function targetTimeClips(hour12, minute) {
+      if (currentLang === 'it') return correctTimeClips(hour12, minute);
+      return ['ttTargetPrefix'].concat(clockTimeClips(hour12, minute));
     }
 
     function getTimeTrainerPromptText() {
