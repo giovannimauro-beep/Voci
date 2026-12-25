@@ -753,7 +753,7 @@
         </button>
 
         <!-- Globaler Ton-Schalter -->
-        <button id="global-sound-btn" onclick="toggleGlobalMute()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 font-bold text-xs sm:text-sm transition flex items-center gap-1.5 active:scale-95">
+        <button id="global-sound-btn" onclick="toggleGlobalMute()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-50 text-indigo-900 border border-indigo-200 font-bold text-xs sm:text-sm transition flex items-center gap-1.5 active:scale-95">
           <span id="global-sound-icon">🔊</span>
           <span id="global-sound-text">Ton an</span>
         </button>
@@ -1478,9 +1478,32 @@
         </div>
       </div>
 
+      <!-- Lied-Buttons zum Vorspielen -->
+      <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border border-cyan-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="music-songs-title" class="font-display text-lg sm:text-xl font-bold text-slate-800">🎶 Lieder vorspielen</h3>
+          <button onclick="stopMusicMelody()" id="music-stop-btn" class="hidden px-3.5 py-2 rounded-2xl bg-rose-600 text-white font-bold text-sm shadow transition">⏹️ <span id="music-stop-label">Stopp</span></button>
+        </div>
+        <div id="music-song-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+      </div>
+
       <!-- 8 Klangplatten (C5 bis C6 / Do bis Do²) -->
       <div class="bg-white/90 rounded-3xl p-4 sm:p-6 shadow-lg border-2 border-cyan-100">
         <div id="sound-pads-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4 min-h-[240px]"></div>
+      </div>
+
+      <!-- Nachspiel-Spiel (Simon-Prinzip) -->
+      <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border-2 border-indigo-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="music-game-title" class="font-display text-lg sm:text-xl font-bold text-slate-800">🎧 Nachspiel-Spiel</h3>
+          <span id="music-game-score" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-900 text-xs sm:text-sm font-extrabold"></span>
+        </div>
+        <p id="music-game-message" class="font-display text-base sm:text-lg font-bold text-slate-700"></p>
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="startMusicGame()" id="music-game-start" class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow transition">▶️ <span id="music-game-start-label">Spiel starten</span></button>
+          <button onclick="replayMusicGameSequence()" id="music-game-listen" class="hidden px-4 py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-950 font-bold text-sm border border-sky-300 transition">👂 <span id="music-game-listen-label">Noch einmal anhören</span></button>
+          <button onclick="stopMusicGame()" id="music-game-stop" class="hidden px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm border border-slate-300 transition">⏹️ <span id="music-game-stop-label">Spiel beenden</span></button>
+        </div>
       </div>
     </section>
 
@@ -2215,10 +2238,26 @@
 
         ageMusic: 'ab 3 Jahren',
         titleMusic: 'Klang- & Musik-Spielbrett',
-        descMusic: 'Spiele 8 bunte Klangplatten von C5 bis C6 mit Xylophon, Glocke oder Sanft sowie Tonleiter und Sternenlied!',
+        descMusic: 'Spiele 8 bunte Klangplatten von C5 bis C6 mit Xylophon, Glocke oder Sanft mit Liedern zum Vorspielen und einem Nachspiel-Spiel!',
         musicSubtitle: 'Tippe auf die 8 Klangplatten von C5 bis C6 oder spiele eine Melodie ab.',
         musicScale: 'Tonleiter',
         musicTwinkle: 'Sternenlied',
+        musicSongsTitle: '🎶 Lieder vorspielen',
+        musicStop: 'Stopp',
+        musicGameTitle: '🎧 Nachspiel-Spiel',
+        musicGameStart: 'Spiel starten',
+        musicGameRestart: 'Noch einmal spielen',
+        musicGameListen: 'Noch einmal anhören',
+        musicGameStop: 'Spiel beenden',
+        musicGameIdle: 'Höre dir die Tonfolge an und tippe sie dann auf den Klangplatten nach. Jede Runde kommt ein Ton dazu!',
+        musicGameListenMsg: '👂 Gut zuhören …',
+        musicGameYourTurn: '🎹 Jetzt du! Tippe die Töne nach.',
+        musicGameLevel: 'Runde',
+        musicGameBest: 'Rekord',
+        musicGamePraise: ['🌟 Super nachgespielt!', '🎉 Genau richtig!', '👏 Tolles Gehör!', '✨ Weiter so!'],
+        musicGameWrong: ['💪 Fast! Höre dir die Folge noch einmal an.', '🌈 Nicht ganz – noch einmal anhören und probieren!', '🎵 Knapp daneben! Du schaffst das.'],
+        musicGameOver: 'Die Folge war',
+        musicGameTones: 'Töne lang',
         musicTimbre: 'Klang:',
         timbreXylophone: '🪵 Xylophon',
         timbreBell: '🔔 Glocke',
@@ -2360,10 +2399,26 @@
 
         ageMusic: 'dai 3 anni',
         titleMusic: 'Tavola Sonora & Musica',
-        descMusic: 'Suona 8 piastre colorate da Do (C5) a Do² (C6) con xilofono, campana o morbido, oltre a scala e stellina!',
+        descMusic: 'Suona 8 piastre colorate da Do (C5) a Do² (C6) con xilofono, campana o morbido, con canzoni da ascoltare e un gioco del ripeti!',
         musicSubtitle: 'Tocca le 8 piastre sonore da C5 a C6 oppure ascolta una melodia.',
         musicScale: 'Scala',
         musicTwinkle: 'Stella lucente',
+        musicSongsTitle: '🎶 Ascolta le canzoni',
+        musicStop: 'Stop',
+        musicGameTitle: '🎧 Gioco del ripeti',
+        musicGameStart: 'Inizia il gioco',
+        musicGameRestart: 'Gioca ancora',
+        musicGameListen: 'Ascolta ancora',
+        musicGameStop: 'Termina il gioco',
+        musicGameIdle: 'Ascolta la sequenza di suoni e poi ripetila toccando le piastre. Ogni giro si aggiunge un suono!',
+        musicGameListenMsg: '👂 Ascolta bene …',
+        musicGameYourTurn: '🎹 Tocca a te! Ripeti i suoni.',
+        musicGameLevel: 'Giro',
+        musicGameBest: 'Record',
+        musicGamePraise: ['🌟 Ripetuto benissimo!', '🎉 Esatto!', '👏 Che orecchio fantastico!', '✨ Continua così!'],
+        musicGameWrong: ['💪 Quasi! Ascolta ancora la sequenza.', '🌈 Non proprio – ascolta ancora e riprova!', '🎵 Ci sei quasi! Ce la fai.'],
+        musicGameOver: 'La sequenza era lunga',
+        musicGameTones: 'suoni',
         musicTimbre: 'Suono:',
         timbreXylophone: '🪵 Xilofono',
         timbreBell: '🔔 Campana',
@@ -2541,6 +2596,7 @@
       document.getElementById('timbre-bell').textContent = t.timbreBell;
       document.getElementById('timbre-soft').textContent = t.timbreSoft;
       if (typeof renderSoundPads === 'function') renderSoundPads();
+      if (typeof updateMusicLabels === 'function') updateMusicLabels();
 
       // App 8
       document.getElementById('age-time-trainer').textContent = t.ageTimeTrainer;
@@ -2617,6 +2673,7 @@
         focusTypingInput();
       } else if (appKey === 'music') {
         renderSoundPads();
+        updateMusicLabels();
       } else if (appKey === 'time-trainer') {
         initTimeTrainer();
       } else if (appKey === 'rally') {
@@ -2651,10 +2708,8 @@
         cancelAnimationFrame(muAnimId);
         muAnimId = null;
       }
-      if (melodyTimeoutId) {
-        clearTimeout(melodyTimeoutId);
-        melodyTimeoutId = null;
-      }
+      if (typeof stopMusicMelody === 'function') stopMusicMelody();
+      if (typeof stopMusicGame === 'function') stopMusicGame(true);
       const muPanel = document.getElementById('mu-panel');
       if (muPanel) muPanel.hidden = true;
       clearTypingFadeTimer();
@@ -5262,7 +5317,50 @@
     ];
 
     let musicTimbre = 'xylophone'; // 'xylophone' | 'bell' | 'soft'
-    let melodyTimeoutId = null;
+    let melodyTimeoutIds = [];
+    let activeMelodyKind = null;
+
+    // Lieder als [Notenindex 0..7 (C5..C6), Schlaege]. Traditionelle
+    // Kinderlieder, vollstaendig und nur mit den 8 vorhandenen Toenen.
+    const MUSIC_SONGS = {
+      scale: { icon: '🎼', de: 'Tonleiter', it: 'Scala', beatMs: 300,
+        notes: [[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,2]] },
+      twinkle: { icon: '⭐', de: 'Sternenlied', it: 'Stella lucente', beatMs: 420,
+        notes: [[0,1],[0,1],[4,1],[4,1],[5,1],[5,1],[4,2],
+                [3,1],[3,1],[2,1],[2,1],[1,1],[1,1],[0,2],
+                [4,1],[4,1],[3,1],[3,1],[2,1],[2,1],[1,2],
+                [4,1],[4,1],[3,1],[3,1],[2,1],[2,1],[1,2],
+                [0,1],[0,1],[4,1],[4,1],[5,1],[5,1],[4,2],
+                [3,1],[3,1],[2,1],[2,1],[1,1],[1,1],[0,2]] },
+      entchen: { icon: '🦆', de: 'Alle meine Entchen', it: 'Tutte le paperelle', beatMs: 380,
+        notes: [[0,1],[1,1],[2,1],[3,1],[4,1],[4,1],
+                [5,1],[5,1],[5,1],[5,1],[4,2],
+                [5,1],[5,1],[5,1],[5,1],[4,2],
+                [3,1],[3,1],[3,1],[3,1],[2,1],[2,1],
+                [1,1],[1,1],[1,1],[1,1],[0,2]] },
+      haenschen: { icon: '🚶', de: 'Hänschen klein', it: 'Hans il piccolo', beatMs: 400,
+        notes: [[4,1],[2,1],[2,2],[3,1],[1,1],[1,2],
+                [0,1],[1,1],[2,1],[3,1],[4,1],[4,1],[4,2],
+                [4,1],[2,1],[2,2],[3,1],[1,1],[1,2],
+                [0,1],[2,1],[4,1],[4,1],[0,2]] },
+      jakob: { icon: '🔔', de: 'Bruder Jakob', it: 'Fra Martino', beatMs: 420,
+        notes: [[0,1],[1,1],[2,1],[0,1],[0,1],[1,1],[2,1],[0,1],
+                [2,1],[3,1],[4,2],[2,1],[3,1],[4,2],
+                [4,0.5],[5,0.5],[4,0.5],[3,0.5],[2,1],[0,1],
+                [4,0.5],[5,0.5],[4,0.5],[3,0.5],[2,1],[0,1],
+                [0,1],[2,1],[0,2],[0,1],[2,1],[0,2]] },
+      ode: { icon: '🎻', de: 'Ode an die Freude', it: 'Inno alla gioia', beatMs: 400,
+        notes: [[2,1],[2,1],[3,1],[4,1],[4,1],[3,1],[2,1],[1,1],
+                [0,1],[0,1],[1,1],[2,1],[2,1.5],[1,0.5],[1,2],
+                [2,1],[2,1],[3,1],[4,1],[4,1],[3,1],[2,1],[1,1],
+                [0,1],[0,1],[1,1],[2,1],[1,1.5],[0,0.5],[0,2]] },
+      lamm: { icon: '🐑', de: 'Kleines Lamm', it: 'Agnellino', beatMs: 400,
+        notes: [[2,1],[1,1],[0,1],[1,1],[2,1],[2,1],[2,2],
+                [1,1],[1,1],[1,2],[2,1],[4,1],[4,2],
+                [2,1],[1,1],[0,1],[1,1],[2,1],[2,1],[2,1],[2,1],
+                [1,1],[1,1],[2,1],[1,1],[0,2]] }
+    };
+    const MUSIC_SONG_ORDER = ['scale', 'twinkle', 'entchen', 'haenschen', 'jakob', 'ode', 'lamm'];
 
     function setMusicTimbre(timbre) {
       musicTimbre = timbre;
@@ -5313,33 +5411,197 @@
           <span class="font-display text-2xl sm:text-3xl font-bold">${label}</span>
           <span class="text-xl">🎶</span>
         `;
-        btn.addEventListener('pointerdown', () => playNoteByIndex(n.idx));
+        btn.addEventListener('pointerdown', () => handleMusicPadTap(n.idx));
         grid.appendChild(btn);
       });
     }
 
-    function playMusicMelody(kind) {
-      if (melodyTimeoutId) {
-        clearTimeout(melodyTimeoutId);
-        melodyTimeoutId = null;
-      }
-
-      const steps = kind === 'scale'
-        ? [
-            { idx: 0, delay: 0 }, { idx: 1, delay: 260 }, { idx: 2, delay: 520 }, { idx: 3, delay: 780 },
-            { idx: 4, delay: 1040 }, { idx: 5, delay: 1300 }, { idx: 6, delay: 1560 }, { idx: 7, delay: 1820 }
-          ]
-        : [
-            // Sternenlied (Alle meine Entchen / Twinkle C-C-G-G-A-A-G)
-            { idx: 0, delay: 0 }, { idx: 0, delay: 300 }, { idx: 4, delay: 600 }, { idx: 4, delay: 900 },
-            { idx: 5, delay: 1200 }, { idx: 5, delay: 1500 }, { idx: 4, delay: 1820 }
-          ];
-
-      steps.forEach((st) => {
-        setTimeout(() => {
-          if (activeAppId === 'music') playNoteByIndex(st.idx);
-        }, st.delay);
+    function renderMusicSongButtons() {
+      const grid = document.getElementById('music-song-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      const colors = ['bg-cyan-600 hover:bg-cyan-700', 'bg-indigo-600 hover:bg-indigo-700',
+        'bg-amber-500', 'bg-emerald-600 hover:bg-emerald-700',
+        'bg-rose-600', 'bg-indigo-600 hover:bg-indigo-700',
+        'bg-sky-600 hover:bg-sky-700'];
+      MUSIC_SONG_ORDER.forEach((kind, i) => {
+        const song = MUSIC_SONGS[kind];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.dataset.songKind = kind;
+        const active = activeMelodyKind === kind;
+        btn.className = 'music-song-btn px-3.5 py-2.5 rounded-2xl text-white font-bold text-sm shadow transition flex items-center justify-center gap-1.5 ' +
+          colors[i % colors.length] + (active ? ' ring-4 ring-sky-400' : '');
+        btn.textContent = (active ? '⏹️ ' : song.icon + ' ') + (currentLang === 'de' ? song.de : song.it);
+        btn.addEventListener('click', () => playMusicMelody(kind));
+        grid.appendChild(btn);
       });
+      const stopBtn = document.getElementById('music-stop-btn');
+      if (stopBtn) stopBtn.classList.toggle('hidden', !activeMelodyKind);
+    }
+
+    function updateMusicLabels() {
+      const t = TRANSLATIONS[currentLang];
+      const set = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+      set('music-songs-title', t.musicSongsTitle);
+      set('music-stop-label', t.musicStop);
+      set('music-game-title', t.musicGameTitle);
+      set('music-game-start-label', musicGameState.phase === 'over' ? t.musicGameRestart : t.musicGameStart);
+      set('music-game-listen-label', t.musicGameListen);
+      set('music-game-stop-label', t.musicGameStop);
+      renderMusicSongButtons();
+      updateMusicGameUI();
+    }
+
+    function clearMelodyTimers() {
+      melodyTimeoutIds.forEach((id) => clearTimeout(id));
+      melodyTimeoutIds = [];
+    }
+
+    function stopMusicMelody() {
+      clearMelodyTimers();
+      if (activeMelodyKind) {
+        activeMelodyKind = null;
+        renderMusicSongButtons();
+      }
+    }
+
+    function playMusicMelody(kind) {
+      const song = MUSIC_SONGS[kind];
+      if (!song) return;
+      // Erneutes Tippen auf das laufende Lied stoppt es.
+      if (activeMelodyKind === kind) { stopMusicMelody(); return; }
+      stopMusicGame(true);
+      clearMelodyTimers();
+      activeMelodyKind = kind;
+      renderMusicSongButtons();
+      let delay = 0;
+      song.notes.forEach((note) => {
+        const at = delay;
+        melodyTimeoutIds.push(setTimeout(() => {
+          if (activeAppId === 'music' && activeMelodyKind === kind) playNoteByIndex(note[0]);
+        }, at));
+        delay += note[1] * song.beatMs;
+      });
+      melodyTimeoutIds.push(setTimeout(() => {
+        if (activeMelodyKind === kind) { activeMelodyKind = null; renderMusicSongButtons(); }
+      }, delay + 150));
+    }
+
+    /* Nachspiel-Spiel: Tonfolge anhoeren und nachtippen (Simon-Prinzip) */
+    const musicGameState = {
+      phase: 'idle', // idle | listening | input | over
+      sequence: [],
+      inputPos: 0,
+      lastPraiseIdx: -1,
+      lastWrongIdx: -1,
+      timers: []
+    };
+
+    function musicGamePick(list, lastKey) {
+      let i = Math.floor(Math.random() * list.length);
+      if (list.length > 1 && i === musicGameState[lastKey]) i = (i + 1) % list.length;
+      musicGameState[lastKey] = i;
+      return list[i];
+    }
+
+    function clearMusicGameTimers() {
+      musicGameState.timers.forEach((id) => clearTimeout(id));
+      musicGameState.timers = [];
+    }
+
+    function updateMusicGameUI(message) {
+      const t = TRANSLATIONS[currentLang];
+      const msg = document.getElementById('music-game-message');
+      const score = document.getElementById('music-game-score');
+      const listen = document.getElementById('music-game-listen');
+      const stop = document.getElementById('music-game-stop');
+      const startLabel = document.getElementById('music-game-start-label');
+      if (!msg || !score) return;
+      const best = loadRecords().musicGameBest || 0;
+      const level = musicGameState.sequence.length;
+      score.textContent = (level ? t.musicGameLevel + ' ' + level + ' · ' : '') +
+        '🏆 ' + t.musicGameBest + ': ' + best;
+      if (message) msg.textContent = message;
+      else if (musicGameState.phase === 'idle') msg.textContent = t.musicGameIdle;
+      const playing = musicGameState.phase === 'listening' || musicGameState.phase === 'input';
+      if (listen) listen.classList.toggle('hidden', musicGameState.phase !== 'input');
+      if (stop) stop.classList.toggle('hidden', !playing);
+      if (startLabel) startLabel.textContent =
+        musicGameState.phase === 'over' ? t.musicGameRestart : t.musicGameStart;
+    }
+
+    function startMusicGame() {
+      stopMusicMelody();
+      clearMusicGameTimers();
+      musicGameState.sequence = [];
+      musicGameState.inputPos = 0;
+      nextMusicGameRound();
+    }
+
+    function nextMusicGameRound() {
+      musicGameState.sequence.push(Math.floor(Math.random() * SOUND_NOTES.length));
+      musicGameState.inputPos = 0;
+      playMusicGameSequence();
+    }
+
+    function playMusicGameSequence() {
+      const t = TRANSLATIONS[currentLang];
+      clearMusicGameTimers();
+      musicGameState.phase = 'listening';
+      musicGameState.inputPos = 0;
+      updateMusicGameUI(t.musicGameListenMsg);
+      const stepMs = Math.max(420, 700 - musicGameState.sequence.length * 25);
+      musicGameState.sequence.forEach((idx, i) => {
+        musicGameState.timers.push(setTimeout(() => {
+          if (activeAppId === 'music' && musicGameState.phase === 'listening') playNoteByIndex(idx);
+        }, 550 + i * stepMs));
+      });
+      musicGameState.timers.push(setTimeout(() => {
+        if (musicGameState.phase !== 'listening') return;
+        musicGameState.phase = 'input';
+        updateMusicGameUI(TRANSLATIONS[currentLang].musicGameYourTurn);
+      }, 550 + musicGameState.sequence.length * stepMs + 250));
+    }
+
+    function replayMusicGameSequence() {
+      if (musicGameState.phase !== 'input') return;
+      playMusicGameSequence();
+    }
+
+    function handleMusicPadTap(idx) {
+      if (musicGameState.phase === 'listening') return; // waehrend Vorspielen gesperrt
+      playNoteByIndex(idx);
+      if (musicGameState.phase !== 'input') return;
+      const t = TRANSLATIONS[currentLang];
+      if (idx === musicGameState.sequence[musicGameState.inputPos]) {
+        musicGameState.inputPos++;
+        if (musicGameState.inputPos >= musicGameState.sequence.length) {
+          saveRecord('musicGameBest', musicGameState.sequence.length);
+          updateMusicGameUI(musicGamePick(t.musicGamePraise, 'lastPraiseIdx'));
+          musicGameState.phase = 'listening';
+          musicGameState.timers.push(setTimeout(() => {
+            if (activeAppId === 'music' && musicGameState.phase === 'listening') nextMusicGameRound();
+          }, 1100));
+        }
+      } else {
+        playTone(220, 0.18, 'sawtooth', 0.07);
+        const reached = musicGameState.sequence.length;
+        musicGameState.phase = 'over';
+        updateMusicGameUI(musicGamePick(t.musicGameWrong, 'lastWrongIdx') + ' ' +
+          t.musicGameOver + ' ' + reached + ' ' + t.musicGameTones + '.');
+      }
+    }
+
+    function stopMusicGame(silent) {
+      clearMusicGameTimers();
+      if (musicGameState.phase !== 'idle') {
+        musicGameState.phase = 'idle';
+        musicGameState.sequence = [];
+        musicGameState.inputPos = 0;
+        if (!silent) updateMusicGameUI();
+        else updateMusicGameUI(TRANSLATIONS[currentLang].musicGameIdle);
+      }
     }
 
     /* =========================================================================
@@ -6172,6 +6434,7 @@
       if (r.memoryPairs) parts.push('🧠 ' + r.memoryPairs);
       if (r.mathCorrect) parts.push('🔢 ' + r.mathCorrect);
       if (r.ttSolved) parts.push('🕰️ ' + r.ttSolved);
+      if (r.musicGameBest) parts.push('🎵 ' + r.musicGameBest);
       if (parts.length === 1) parts.push(de ? 'Spiele los und sammle Sterne!' : 'Gioca e raccogli stelle!');
       el.textContent = parts.join('  ·  ');
       const il = document.getElementById('install-label');
