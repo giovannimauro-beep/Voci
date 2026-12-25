@@ -4781,7 +4781,7 @@
 
     function newRallyState() {
       return { x: 0, speed: 0, distance: 0, stars: 0, scroll: 0, curve: 0, curveTarget: 0,
-               curveTimer: 0, spawnTimer: 40, items: [], shake: 0, invuln: 0, msgTimer: 0, dust: [] };
+               curveTimer: 0, spawnTimer: 40, items: [], shake: 0, invuln: 0, msgTimer: 0, dust: [], yaw: 0 };
     }
     function rallyText() { return RALLY_TEXT[currentLang] || RALLY_TEXT.de; }
 
@@ -4852,6 +4852,9 @@
       st.x += steer * 0.028 * (0.6 + st.speed * 0.5);
       st.x -= st.curve * 0.0016 * st.speed; // Kurve drückt das Auto nach außen
       st.x = Math.max(-1.35, Math.min(1.35, st.x));
+      // Gierwinkel: nach rechts lenken -> linke Fahrzeugseite wird sichtbar (und umgekehrt)
+      const yawTarget = Math.max(-1, Math.min(1, steer + st.curve * 0.22));
+      st.yaw += (yawTarget - st.yaw) * 0.07;
       st.distance += st.speed * 0.55;
       st.scroll += st.speed * 0.045;
       if (--st.curveTimer <= 0) {
@@ -4995,57 +4998,171 @@
       ctx.restore();
     }
     function drawRallyCar(ctx, W, H, st) {
-      const steer = (rallyKeys.right ? 1 : 0) - (rallyKeys.left ? 1 : 0);
+      // yaw > 0: Auto faehrt nach rechts, man sieht seine linke Seite.
+      // yaw < 0: Auto faehrt nach links, man sieht seine rechte Seite.
+      const yaw = Math.max(-1, Math.min(1, st.yaw || 0));
       const carX = W / 2 + st.x * W * 0.30;
-      const carY = H - 18 + Math.sin(Date.now() / 70) * (rallyRunning ? 2.2 : 0);
-      const cw = 210, ch = 118;
-      ctx.save(); ctx.translate(carX, carY); ctx.rotate(steer * 0.045);
+      const bounce = rallyRunning ? Math.sin(Date.now() / 62) * 2.4 : 0;
+      const carY = H - 14 + bounce;
+      const cw = 248;              // breiter, flacher, sportlicher
+      const depth = yaw * 58;      // Versatz der Front gegenueber dem Heck (3D-Tiefe)
+      const side = yaw >= 0 ? -1 : 1; // sichtbare Flanke
+      const sideW = Math.abs(yaw) * 62; // Breite der sichtbaren Seite
+      ctx.save(); ctx.translate(carX, carY);
+      ctx.rotate(yaw * 0.028); // leichtes Rollen in der Kurve
       if (st.invuln > 0 && Math.floor(Date.now() / 110) % 2 === 0) ctx.globalAlpha = 0.55;
-      // Schatten
-      ctx.fillStyle = 'rgba(0,0,0,0.28)';
-      ctx.beginPath(); ctx.ellipse(0, 4, cw * 0.56, 20, 0, 0, Math.PI * 2); ctx.fill();
-      // Räder
-      ctx.fillStyle = '#1e293b';
-      [[-cw * 0.46, -34], [cw * 0.46, -34]].forEach((wh) => {
-        ctx.beginPath(); ctx.ellipse(wh[0], wh[1], 26, 36, 0, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(wh[0], wh[1], 11, 0, Math.PI * 2); ctx.fill();
-        ctx.fillStyle = '#1e293b';
-      });
-      // Karosserie
-      const body = ctx.createLinearGradient(0, -ch, 0, 0);
-      body.addColorStop(0, '#f87171'); body.addColorStop(1, '#dc2626');
-      ctx.fillStyle = body;
-      ctx.beginPath();
-      ctx.moveTo(-cw / 2, -8); ctx.lineTo(-cw / 2, -52);
-      ctx.quadraticCurveTo(-cw / 2, -78, -cw * 0.34, -82);
-      ctx.lineTo(cw * 0.34, -82);
-      ctx.quadraticCurveTo(cw / 2, -78, cw / 2, -52);
-      ctx.lineTo(cw / 2, -8); ctx.quadraticCurveTo(0, 8, -cw / 2, -8);
+
+      const poly = (pts, fill) => {
+        ctx.fillStyle = fill; ctx.beginPath();
+        pts.forEach((pt, i) => i === 0 ? ctx.moveTo(pt[0], pt[1]) : ctx.lineTo(pt[0], pt[1]));
+        ctx.closePath(); ctx.fill();
+      };
+      const grad = (y0, y1, c0, c1) => {
+        const g = ctx.createLinearGradient(0, y0, 0, y1);
+        g.addColorStop(0, c0); g.addColorStop(1, c1); return g;
+      };
+
+      // Schatten (folgt der Ausrichtung)
+      ctx.fillStyle = 'rgba(0,0,0,0.30)';
+      ctx.beginPath(); ctx.ellipse(depth * 0.35, 6, cw * 0.60, 21, 0, 0, Math.PI * 2); ctx.fill();
+
+      // ---- Sichtbare Fahrzeugseite (Flanke) ----
+      if (sideW > 3) {
+        const rx = side * cw / 2;                 // Heckkante der sichtbaren Seite
+        const fx = rx + depth + side * sideW * 0.15; // Frontkante, in Fahrtrichtung versetzt
+        // Seitenwand mit Verlauf (dunkler = Tiefe)
+        poly([[rx, -16], [rx, -66], [fx, -92], [fx + side * 6, -34], [fx, -10]],
+             grad(-95, -5, '#b91c1c', '#7f1d1d'));
+        // Seitenfenster
+        poly([[rx - side * 6, -70], [fx + side * 4, -90], [fx + side * 2, -74], [rx - side * 8, -62]],
+             grad(-92, -60, '#e0f2fe', '#38bdf8'));
+        // Rennstreifen + Startnummer auf der Flanke
+        poly([[rx, -46], [fx + side * 3, -58], [fx + side * 3, -44], [rx, -34]], '#facc15');
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath(); ctx.ellipse((rx + fx) / 2, -30, Math.max(4, sideW * 0.30), 15, 0, 0, Math.PI * 2); ctx.fill();
+        if (sideW > 22) {
+          ctx.fillStyle = '#991b1b'; ctx.font = '900 19px Fredoka, sans-serif';
+          ctx.textAlign = 'center'; ctx.fillText('7', (rx + fx) / 2, -23);
+        }
+        // Vorderrad der sichtbaren Seite (kleiner = weiter weg)
+        drawRallyWheel(ctx, fx - side * 4, -22, 19, 26);
+        // Seitenspiegel
+        ctx.fillStyle = '#111827';
+        ctx.beginPath(); ctx.ellipse(fx + side * 8, -78, 10, 7, 0, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // ---- Hinterraeder (breit, sportlich) ----
+      drawRallyWheel(ctx, -cw * 0.47 + depth * 0.12, -30, 30, 42);
+      drawRallyWheel(ctx,  cw * 0.47 + depth * 0.12, -30, 30, 42);
+      // Schmutzfaenger
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(-cw * 0.47 - 24, -26, 48, 24);
+      ctx.fillRect( cw * 0.47 - 24, -26, 48, 24);
+
+      // ---- Heckpartie ----
+      const rear = grad(-96, 0, '#ef4444', '#b91c1c');
+      ctx.fillStyle = rear; ctx.beginPath();
+      ctx.moveTo(-cw / 2, -10);
+      ctx.lineTo(-cw / 2, -58);
+      ctx.quadraticCurveTo(-cw / 2, -88, -cw * 0.36, -94);
+      ctx.lineTo(cw * 0.36, -94);
+      ctx.quadraticCurveTo(cw / 2, -88, cw / 2, -58);
+      ctx.lineTo(cw / 2, -10);
+      ctx.quadraticCurveTo(0, 6, -cw / 2, -10);
       ctx.closePath(); ctx.fill();
-      // Kabine & Fenster
+      // Kotfluegel-Verbreiterungen
       ctx.fillStyle = '#991b1b';
-      ctx.beginPath();
-      ctx.moveTo(-cw * 0.33, -80); ctx.lineTo(-cw * 0.24, -ch);
-      ctx.quadraticCurveTo(0, -ch - 12, cw * 0.24, -ch);
-      ctx.lineTo(cw * 0.33, -80); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = '#bae6fd';
-      ctx.beginPath();
-      ctx.moveTo(-cw * 0.27, -84); ctx.lineTo(-cw * 0.20, -ch + 4);
-      ctx.quadraticCurveTo(0, -ch - 5, cw * 0.20, -ch + 4);
-      ctx.lineTo(cw * 0.27, -84); ctx.closePath(); ctx.fill();
-      // Heckspoiler, Streifen, Lichter, Auspuff
-      ctx.fillStyle = '#1e293b'; ctx.fillRect(-cw * 0.52, -104, cw * 1.04, 13);
-      ctx.fillRect(-cw * 0.36, -92, 12, 16); ctx.fillRect(cw * 0.36 - 12, -92, 12, 16);
-      ctx.fillStyle = '#facc15'; ctx.fillRect(-16, -82, 32, 66);
-      ctx.fillStyle = '#fff7ed';
-      ctx.beginPath(); ctx.ellipse(-cw * 0.36, -44, 24, 13, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(cw * 0.36, -44, 24, 13, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#450a0a';
-      ctx.beginPath(); ctx.ellipse(-cw * 0.36, -44, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(cw * 0.36, -44, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = '#334155';
-      ctx.beginPath(); ctx.ellipse(-cw * 0.30, -6, 15, 8, 0, 0, Math.PI * 2); ctx.fill();
-      ctx.beginPath(); ctx.ellipse(cw * 0.30, -6, 15, 8, 0, 0, Math.PI * 2); ctx.fill();
+      [-1, 1].forEach((sd) => {
+        ctx.beginPath(); ctx.ellipse(sd * cw * 0.46, -52, 34, 30, 0, Math.PI, Math.PI * 2); ctx.fill();
+      });
+      // Rennstreifen ueber Heck und Dach (wandern mit der Ausrichtung)
+      ctx.fillStyle = '#f8fafc';
+      ctx.fillRect(-30 + depth * 0.25, -94, 22, 82);
+      ctx.fillStyle = '#1d4ed8';
+      ctx.fillRect(-4 + depth * 0.25, -94, 22, 82);
+      // Durchgehendes LED-Ruecklichtband
+      ctx.fillStyle = '#450a0a'; ctx.fillRect(-cw * 0.44, -76, cw * 0.88, 17);
+      ctx.fillStyle = rallyKeys.boost ? '#fca5a5' : '#ef4444';
+      ctx.fillRect(-cw * 0.42, -72, cw * 0.84, 9);
+      ctx.fillStyle = 'rgba(255,255,255,0.75)';
+      ctx.fillRect(-cw * 0.42, -72, cw * 0.84, 3);
+      // Diffusor + Auspuffe (mit Turbo-Flamme)
+      ctx.fillStyle = '#111827';
+      poly([[-cw * 0.38, -22], [cw * 0.38, -22], [cw * 0.33, -2], [-cw * 0.33, -2]], '#111827');
+      ctx.strokeStyle = '#374151'; ctx.lineWidth = 4;
+      [-0.18, -0.06, 0.06, 0.18].forEach((f) => {
+        ctx.beginPath(); ctx.moveTo(cw * f, -21); ctx.lineTo(cw * f * 0.9, -3); ctx.stroke();
+      });
+      [-1, 1].forEach((sd) => {
+        const ex = sd * cw * 0.30;
+        if (rallyKeys.boost && rallyRunning) {
+          const fl = 26 + Math.random() * 30;
+          poly([[ex - 11, -8], [ex + 11, -8], [ex, -8 + fl]], 'rgba(249,115,22,0.85)');
+          poly([[ex - 6, -8], [ex + 6, -8], [ex, -8 + fl * 0.62]], 'rgba(253,224,71,0.95)');
+        }
+        ctx.fillStyle = '#e5e7eb';
+        ctx.beginPath(); ctx.ellipse(ex, -10, 16, 9, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#030712';
+        ctx.beginPath(); ctx.ellipse(ex, -10, 10, 5.5, 0, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // ---- Kabine / Dach (in Fahrtrichtung versetzt = 3D) ----
+      const roofX = depth * 0.85;
+      // Dachflaeche
+      poly([[-cw * 0.34, -92], [-cw * 0.25 + roofX, -138], [cw * 0.25 + roofX, -138], [cw * 0.34, -92]],
+           grad(-140, -90, '#dc2626', '#991b1b'));
+      // Heckscheibe
+      poly([[-cw * 0.30, -94], [-cw * 0.22 + roofX, -132], [cw * 0.22 + roofX, -132], [cw * 0.30, -94]],
+           grad(-134, -92, '#7dd3fc', '#0369a1'));
+      ctx.fillStyle = 'rgba(255,255,255,0.55)';
+      poly([[-cw * 0.20 + roofX * 0.6, -128], [-cw * 0.08 + roofX * 0.6, -128], [-cw * 0.16, -96], [-cw * 0.24, -96]],
+           'rgba(255,255,255,0.45)');
+      // Dachstreifen + Lufteinlass (Rallye-Scoop)
+      ctx.fillStyle = '#f8fafc';
+      poly([[-30 + depth * 0.25, -94], [-26 + roofX, -138], [-4 + roofX, -138], [-8 + depth * 0.25, -94]], '#f8fafc');
+      poly([[-4 + depth * 0.25, -94], [0 + roofX, -138], [22 + roofX, -138], [18 + depth * 0.25, -94]], '#1d4ed8');
+      ctx.fillStyle = '#111827';
+      ctx.beginPath(); ctx.ellipse(roofX, -140, 30, 10, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#374151';
+      ctx.beginPath(); ctx.ellipse(roofX, -143, 30, 8, 0, Math.PI, Math.PI * 2); ctx.fill();
+      // Antenne
+      ctx.strokeStyle = '#111827'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(roofX + cw * 0.18, -136);
+      ctx.lineTo(roofX + cw * 0.18 - yaw * 14, -168); ctx.stroke();
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(roofX + cw * 0.18 - yaw * 14, -170, 5, 0, Math.PI * 2); ctx.fill();
+
+      // ---- Grosser Heckspoiler (perspektivisch) ----
+      const wingY = -128, wingX = depth * 0.55;
+      ctx.fillStyle = '#111827';
+      ctx.fillRect(-cw * 0.34 + wingX * 0.4, wingY + 8, 13, 30);
+      ctx.fillRect( cw * 0.34 - 13 + wingX * 0.4, wingY + 8, 13, 30);
+      poly([[-cw * 0.56 + wingX, wingY], [cw * 0.56 + wingX, wingY],
+            [cw * 0.52 + wingX, wingY + 15], [-cw * 0.52 + wingX, wingY + 15]],
+           grad(wingY, wingY + 16, '#374151', '#030712'));
+      // Spoiler-Endplatten
+      poly([[-cw * 0.56 + wingX, wingY - 12], [-cw * 0.56 + wingX + 12, wingY - 12],
+            [-cw * 0.52 + wingX + 10, wingY + 17], [-cw * 0.52 + wingX, wingY + 17]], '#dc2626');
+      poly([[cw * 0.56 + wingX, wingY - 12], [cw * 0.56 + wingX - 12, wingY - 12],
+            [cw * 0.52 + wingX - 10, wingY + 17], [cw * 0.52 + wingX, wingY + 17]], '#dc2626');
+      ctx.restore();
+    }
+    function drawRallyWheel(ctx, x, y, rx, ry) {
+      ctx.save(); ctx.translate(x, y);
+      ctx.fillStyle = '#0f172a';
+      ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#1f2937';
+      ctx.beginPath(); ctx.ellipse(0, 0, rx * 0.78, ry * 0.78, 0, 0, Math.PI * 2); ctx.fill();
+      // Felge mit rotierenden Speichen
+      const ang = rallyRunning ? Date.now() / 55 : 0.6;
+      ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = Math.max(3, rx * 0.16); ctx.lineCap = 'round';
+      for (let i = 0; i < 5; i++) {
+        const a = ang + i * Math.PI * 2 / 5;
+        ctx.beginPath(); ctx.moveTo(0, 0);
+        ctx.lineTo(Math.cos(a) * rx * 0.62, Math.sin(a) * ry * 0.62); ctx.stroke();
+      }
+      ctx.fillStyle = '#facc15';
+      ctx.beginPath(); ctx.arc(0, 0, rx * 0.24, 0, Math.PI * 2); ctx.fill();
       ctx.restore();
     }
     // Steuerung: Tastatur + Touch-Buttons
