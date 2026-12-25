@@ -752,6 +752,9 @@
           <span id="global-speech-text">Vorlesen: An</span>
         </button>
 
+        <!-- Stimmenwahl (automatisch = beste verfuegbare Stimme) -->
+        <select id="global-voice-select" onchange="changeSpeechVoice(this)" class="px-2 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-950 border border-amber-300 font-bold text-xs transition" style="max-width:9.5rem" aria-label="Stimme waehlen"></select>
+
         <!-- Globaler Ton-Schalter -->
         <button id="global-sound-btn" onclick="toggleGlobalMute()" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 text-indigo-900 border border-indigo-200 font-bold text-xs sm:text-sm transition flex items-center gap-1.5 active:scale-95">
           <span id="global-sound-icon">🔊</span>
@@ -1619,6 +1622,7 @@
     let currentLang = 'de';
     let globalMuted = false;
     let speechEnabled = true;
+    let speechVoiceURI = { de: '', it: '' }; // gewaehlte Stimme pro Sprache ('' = automatisch beste)
     let mathTaskType = 'mixed'; // 'mixed' | 'count' | 'add' | 'sub'
     let mathMaxRange = 5;
     let mathShowHelp = true;
@@ -1633,6 +1637,7 @@
           lang: currentLang,
           globalMuted: globalMuted,
           speechEnabled: speechEnabled,
+          speechVoiceURI: speechVoiceURI,
           mathTaskType: mathTaskType,
           mathMaxRange: mathMaxRange,
           mathShowHelp: mathShowHelp,
@@ -1654,6 +1659,10 @@
         if (s.lang === 'de' || s.lang === 'it') currentLang = s.lang;
         if (typeof s.globalMuted === 'boolean') globalMuted = s.globalMuted;
         if (typeof s.speechEnabled === 'boolean') speechEnabled = s.speechEnabled;
+        if (s.speechVoiceURI && typeof s.speechVoiceURI === 'object') {
+          if (typeof s.speechVoiceURI.de === 'string') speechVoiceURI.de = s.speechVoiceURI.de;
+          if (typeof s.speechVoiceURI.it === 'string') speechVoiceURI.it = s.speechVoiceURI.it;
+        }
         if (['mixed', 'count', 'add', 'sub'].includes(s.mathTaskType)) mathTaskType = s.mathTaskType;
         if ([5, 10, 20].includes(Number(s.mathMaxRange))) mathMaxRange = Number(s.mathMaxRange);
         if (typeof s.mathShowHelp === 'boolean') mathShowHelp = s.mathShowHelp;
@@ -1668,8 +1677,13 @@
     // Stimmen laden asynchron (v. a. iOS/Safari): Liste aktuell halten,
     // damit explizit eine Stimme in der richtigen Sprache gewaehlt werden kann.
     let speechVoices = [];
+    let speechVoicesRefreshing = false;
     function refreshSpeechVoices() {
+      if (speechVoicesRefreshing) return;
+      speechVoicesRefreshing = true;
       try { speechVoices = window.speechSynthesis.getVoices() || []; } catch (e) { speechVoices = []; }
+      speechVoicesRefreshing = false;
+      populateVoiceSelect();
     }
     if ('speechSynthesis' in window) {
       refreshSpeechVoices();
@@ -1678,13 +1692,87 @@
     let speechInterruptToken = 0;
     let speechLastCancelAt = 0;
 
-    function pickSpeechVoice(langCode) {
+    // Qualitaets-Ranking: natuerliche/neural/premium Stimmen stark bevorzugen.
+    // Wichtig auf iOS: die lokale "compact"-Stimme klingt robotisch und darf
+    // nicht gewinnen, nur weil sie localService ist.
+    const SPEECH_KNOWN_GOOD = {
+      it: ['alice', 'federica', 'luca', 'paola', 'elsa'],
+      de: ['anna', 'petra', 'yannick', 'helena', 'katja', 'conrad', 'amala', 'killian', 'seraphina']
+    };
+    function speechVoiceScore(voice, langCode) {
+      const hay = ((voice.name || '') + ' ' + (voice.voiceURI || '')).toLowerCase();
+      let score = 0;
+      if (hay.includes('natural')) score += 100;
+      if (hay.includes('neural')) score += 100;
+      if (hay.includes('premium')) score += 90;
+      if (hay.includes('enhanced')) score += 80;
+      if (hay.includes('siri')) score += 70;
+      if (hay.includes('wavenet')) score += 70;
+      if (hay.includes('online')) score += 60;
+      if (hay.includes('google')) score += 40;
+      if (hay.includes('microsoft')) score += 35;
+      const known = SPEECH_KNOWN_GOOD[langCode.slice(0, 2).toLowerCase()] || [];
+      if (known.some((n) => new RegExp('\\b' + n + '\\b').test(hay))) score += 30;
+      if (voice.default) score += 5;
+      if (voice.localService) score += 2; // nur Offline-Vorteil, keine Qualitaet
+      if (hay.includes('compact')) score -= 120;
+      if (hay.includes('espeak')) score -= 150;
+      if (hay.includes('festival')) score -= 150;
+      if (hay.includes('eloquence')) score -= 60;
+      return score;
+    }
+
+    function speechVoicePool(langCode) {
       if (!speechVoices.length) refreshSpeechVoices();
       const prefix = langCode.slice(0, 2).toLowerCase();
       const exact = speechVoices.filter((v) => (v.lang || '').toLowerCase() === langCode.toLowerCase());
       const sameLang = speechVoices.filter((v) => (v.lang || '').toLowerCase().startsWith(prefix));
       const pool = exact.length ? exact : sameLang;
-      return pool.find((v) => v.localService) || pool.find((v) => v.default) || pool[0] || null;
+      return pool
+        .map((v, i) => ({ v, i, score: speechVoiceScore(v, langCode) }))
+        .sort((a, b) => (b.score - a.score) || (a.i - b.i))
+        .map((x) => x.v);
+    }
+
+    function pickSpeechVoice(langCode) {
+      const pool = speechVoicePool(langCode);
+      const wanted = speechVoiceURI[langCode.slice(0, 2).toLowerCase()] || '';
+      if (wanted) {
+        const chosen = pool.find((v) => v.voiceURI === wanted || v.name === wanted);
+        if (chosen) return chosen;
+      }
+      return pool[0] || null;
+    }
+
+    // Kleines Stimmen-Menue neben dem Vorlesen-Schalter: Auswahl pro Sprache,
+    // Wechsel spielt gleich eine Hoerprobe. '' = automatisch beste Stimme.
+    function populateVoiceSelect() {
+      const sel = document.getElementById('global-voice-select');
+      if (!sel) return;
+      const langCode = currentLang === 'it' ? 'it-IT' : 'de-DE';
+      const pool = speechVoicePool(langCode);
+      const wanted = speechVoiceURI[currentLang] || '';
+      sel.innerHTML = '';
+      const auto = document.createElement('option');
+      auto.value = '';
+      auto.textContent = currentLang === 'it' ? '🎙️ Voce: automatica' : '🎙️ Stimme: automatisch';
+      sel.appendChild(auto);
+      pool.forEach((v) => {
+        const opt = document.createElement('option');
+        opt.value = v.voiceURI || v.name;
+        opt.textContent = v.name;
+        sel.appendChild(opt);
+      });
+      sel.value = pool.some((v) => (v.voiceURI || v.name) === wanted) ? wanted : '';
+      sel.setAttribute('aria-label', currentLang === 'it' ? 'Scegli la voce' : 'Stimme waehlen');
+    }
+
+    function changeSpeechVoice(sel) {
+      speechVoiceURI[currentLang] = sel.value || '';
+      saveGlobalSettings();
+      if (speechEnabled) {
+        speakText(currentLang === 'it' ? 'Ciao! Questa è la mia voce.' : 'Hallo! So klinge ich.');
+      }
     }
 
     // speakText(text) unterbricht laufende Ansagen (Standard, z. B. Rechnen,
@@ -1695,13 +1783,15 @@
       // Emojis nicht vorlesen lassen (klingt sonst wie "Party-Popper ...")
       const clean = String(text).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim();
       if (!clean) return;
+      // Einzelwoerter (z. B. Memory-Karten) mit Punkt: natuerlichere Intonation
+      const spoken = /^[^\s.!?…]+$/.test(clean) && clean.length > 1 ? clean + '.' : clean;
       try {
         const synth = window.speechSynthesis;
         const langCode = forceLang || (currentLang === 'it' ? 'it-IT' : 'de-DE');
-        const utter = new SpeechSynthesisUtterance(clean);
+        const utter = new SpeechSynthesisUtterance(spoken);
         utter.lang = langCode;
-        utter.rate = 0.96;
-        utter.pitch = 1.05;
+        utter.rate = 0.95;
+        utter.pitch = 1.0;
         const voice = pickSpeechVoice(langCode);
         if (voice) utter.voice = voice;
         const start = () => {
@@ -1749,6 +1839,7 @@
         icon.textContent = speechEnabled ? '🗣️' : '🤐';
         text.textContent = speechEnabled ? 'Leggi: Attivo' : 'Leggi: Spento';
       }
+      populateVoiceSelect();
     }
 
     /* =========================================================================
