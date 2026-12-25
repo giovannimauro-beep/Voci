@@ -2321,6 +2321,8 @@
         musicGameOver: 'Die Folge war',
         musicGameListenFirst: '👂 Erst zuhören … gleich darfst du tippen!',
         musicGameTryAgain: 'Höre noch einmal gut zu!',
+        musicGameCorrectVersion: '🎧 So wäre es richtig gewesen:',
+        musicGameRestarting: '🌈 Keine Herzen mehr – wir beginnen von vorne!',
         musicGameTones: 'Töne lang',
         musicTimbre: 'Klang:',
         timbreXylophone: '🪵 Xylophon',
@@ -2484,6 +2486,8 @@
         musicGameOver: 'La sequenza era lunga',
         musicGameListenFirst: '👂 Prima ascolta … tra poco tocca a te!',
         musicGameTryAgain: 'Ascolta ancora bene!',
+        musicGameCorrectVersion: '🎧 Ecco la versione giusta:',
+        musicGameRestarting: '🌈 Cuori finiti – ricominciamo da capo!',
         musicGameTones: 'suoni',
         musicTimbre: 'Suono:',
         timbreXylophone: '🪵 Xilofono',
@@ -5643,12 +5647,13 @@
       playMusicGameSequence();
     }
 
-    function playMusicGameSequence() {
+    function playMusicGameSequence(opts) {
       const t = TRANSLATIONS[currentLang];
       clearMusicGameTimers();
       musicGameState.phase = 'listening';
       musicGameState.inputPos = 0;
-      updateMusicGameUI(t.musicGameListenMsg);
+      updateMusicGameUI((opts && opts.message) || t.musicGameListenMsg,
+        opts && opts.kind ? opts.kind : '');
       const stepMs = Math.max(420, 700 - musicGameState.sequence.length * 25);
       musicGameState.sequence.forEach((idx, i) => {
         musicGameState.timers.push(setTimeout(() => {
@@ -5657,8 +5662,9 @@
       });
       musicGameState.timers.push(setTimeout(() => {
         if (musicGameState.phase !== 'listening') return;
+        if (opts && typeof opts.onDone === 'function') { opts.onDone(); return; }
         musicGameState.phase = 'input';
-        updateMusicGameUI(TRANSLATIONS[currentLang].musicGameYourTurn);
+        updateMusicGameUI(TRANSLATIONS[currentLang].musicGameYourTurn, '');
       }, 550 + musicGameState.sequence.length * stepMs + 250));
     }
 
@@ -5703,22 +5709,43 @@
         setTimeout(() => playTone(220, 0.42, 'sawtooth', 0.2, 165, true), 230);
         musicGameState.lives--;
         const wrongMsg = musicGamePick(t.musicGameWrong, 'lastWrongIdx');
-        if (musicGameState.lives > 0) {
-          musicGameState.phase = 'feedback';
-          musicGameState.inputPos = 0;
-          updateMusicGameUI('❌ ' + wrongMsg + ' ' + t.musicGameTryAgain, 'is-wrong-msg');
-          musicGameState.timers.push(setTimeout(() => {
-            if (activeAppId === 'music' && musicGameState.phase === 'feedback') {
-              playMusicGameSequence();
+        const reached = musicGameState.sequence.length;
+        // Rekord der erreichten Folgenlaenge sichern, bevor es weitergeht.
+        saveRecord('musicGameBest', Math.max(0, reached - 1));
+        musicGameState.phase = 'feedback';
+        musicGameState.inputPos = 0;
+        updateMusicGameUI('❌ ' + wrongMsg + ' ' + t.musicGameTryAgain, 'is-wrong-msg');
+        // Immer zuerst die richtige Version vollstaendig vorspielen.
+        musicGameState.timers.push(setTimeout(() => {
+          if (activeAppId !== 'music' || musicGameState.phase !== 'feedback') return;
+          playMusicGameSequence({
+            message: TRANSLATIONS[currentLang].musicGameCorrectVersion,
+            kind: 'is-wait-msg',
+            onDone: () => {
+              const tt = TRANSLATIONS[currentLang];
+              if (musicGameState.lives > 0) {
+                // Gleiche Runde noch einmal versuchen.
+                musicGameState.phase = 'input';
+                musicGameState.inputPos = 0;
+                updateMusicGameUI(tt.musicGameYourTurn, '');
+              } else {
+                // Keine Herzen mehr: erreichte Laenge zeigen, dann
+                // automatisch von vorne beginnen.
+                musicGameState.phase = 'feedback';
+                updateMusicGameUI(tt.musicGameRestarting + ' ' +
+                  tt.musicGameOver + ' ' + reached + ' ' + tt.musicGameTones + '.',
+                  'is-wait-msg');
+                musicGameState.timers.push(setTimeout(() => {
+                  if (activeAppId !== 'music' || musicGameState.phase !== 'feedback') return;
+                  musicGameState.sequence = [];
+                  musicGameState.inputPos = 0;
+                  musicGameState.lives = 3;
+                  nextMusicGameRound();
+                }, 2400));
+              }
             }
-          }, 1600));
-        } else {
-          const reached = musicGameState.sequence.length;
-          musicGameState.phase = 'over';
-          musicGameState.inputPos = 0;
-          updateMusicGameUI('❌ ' + wrongMsg + ' ' +
-            t.musicGameOver + ' ' + reached + ' ' + t.musicGameTones + '.', 'is-wrong-msg');
-        }
+          });
+        }, 1600));
       }
     }
 
