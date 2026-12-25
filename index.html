@@ -1762,7 +1762,7 @@
       sel.innerHTML = '';
       const auto = document.createElement('option');
       auto.value = '';
-      auto.textContent = currentLang === 'it' ? '🎙️ Voce: automatica' : '🎙️ Stimme: automatisch';
+      auto.textContent = currentLang === 'it' ? '🎙️ Riserva: automatica' : '🎙️ Ersatz: automatisch';
       sel.appendChild(auto);
       pool.forEach((v) => {
         const opt = document.createElement('option');
@@ -1778,61 +1778,143 @@
       speechVoiceURI[currentLang] = sel.value || '';
       saveGlobalSettings();
       if (speechEnabled) {
-        speakText(currentLang === 'it' ? 'Ciao! Questa è la mia voce.' : 'Hallo! So klinge ich.');
+        speakText(currentLang === 'it' ? 'Ciao! Questa è la mia voce.' : 'Hallo! So klinge ich.', null, { clip: 'voiceSample' });
       }
     }
 
-    // speakText(text) unterbricht laufende Ansagen (Standard, z. B. Rechnen,
-    // Uhrzeit-Trainer). Mit { queue: true } wird die Ansage hinten angehaengt,
-    // ohne die laufende zu kappen (z. B. Memory-Karten nacheinander).
+    // Ansagen-Warteschlange: vor-generierte KI-Stimmen-Clips (voci-audio.js,
+    // lazy geladen) haben Vorrang; fehlt eine Clip oder schlaegt die
+    // Wiedergabe fehl, spricht die Geraete-Stimme (speechSynthesis) als Ersatz.
+    // speakText(text) unterbricht laufende Ansagen (Standard), mit
+    // { queue: true } wird angehaengt (z. B. Memory-Karten nacheinander).
+    // { clip: 'mem-cat' } oder { clips: ['pairPrefix', 'mem-cat'] } waehlt Clips.
+    let speechQueue = [];
+    let speechPlaying = false;
+    let speechAudioEl = null;
+    let vociAudioPromise = null;
+
+    function loadVociAudio() {
+      if (window.VOCI_AUDIO) return Promise.resolve(window.VOCI_AUDIO);
+      if (vociAudioPromise) return vociAudioPromise;
+      vociAudioPromise = new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'voci-audio.js';
+        sc.onload = () => resolve(window.VOCI_AUDIO || null);
+        sc.onerror = () => { vociAudioPromise = null; reject(new Error('voci-audio load failed')); };
+        document.head.appendChild(sc);
+      });
+      return vociAudioPromise;
+    }
+    // Clips im Leerlauf vorladen, damit die erste Karte nicht wartet
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(() => { if (speechEnabled) loadVociAudio().catch(() => {}); }, { timeout: 4000 });
+    }
+
+    function stopSpeechPlayback() {
+      speechInterruptToken++;
+      speechQueue = [];
+      speechPlaying = false;
+      if (speechAudioEl) { try { speechAudioEl.pause(); } catch (e) {} speechAudioEl = null; }
+      if ('speechSynthesis' in window) {
+        try { window.speechSynthesis.cancel(); speechLastCancelAt = Date.now(); } catch (e) {}
+      }
+    }
+
     function speakText(text, forceLang = null, options = {}) {
-      if (!speechEnabled || !text || !('speechSynthesis' in window)) return;
-      // Emojis nicht vorlesen lassen (klingt sonst wie "Party-Popper ...")
+      if (!speechEnabled || !text) return;
       const clean = String(text).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim();
       if (!clean) return;
-      // Einzelwoerter (z. B. Memory-Karten) mit Punkt: natuerlichere Intonation
-      const spoken = /^[^\s.!?…]+$/.test(clean) && clean.length > 1 ? clean + '.' : clean;
+      const item = {
+        text: clean,
+        lang: forceLang || (currentLang === 'it' ? 'it-IT' : 'de-DE'),
+        clips: options.clips || (options.clip ? [options.clip] : null)
+      };
+      if (options && options.queue) {
+        speechQueue.push(item);
+      } else {
+        stopSpeechPlayback();
+        speechQueue = [item];
+      }
+      processSpeechQueue();
+    }
+
+    function processSpeechQueue() {
+      if (speechPlaying || !speechQueue.length) return;
+      if (!speechEnabled) { speechQueue = []; return; }
+      const item = speechQueue.shift();
+      speechPlaying = true;
+      const token = speechInterruptToken;
+      const done = () => {
+        if (token !== speechInterruptToken) return;
+        speechPlaying = false;
+        processSpeechQueue();
+      };
+      const fallback = () => speakWithSynth(item, token, done);
+      if (!item.clips || !item.clips.length) { fallback(); return; }
+      loadVociAudio().then((bank) => {
+        if (token !== speechInterruptToken) return;
+        const langKey = item.lang.slice(0, 2).toLowerCase();
+        const srcs = item.clips.map((k) => bank && bank[langKey] && bank[langKey][k]);
+        if (srcs.some((src) => !src)) { fallback(); return; }
+        playClipSequence(srcs, token, done, fallback);
+      }).catch(() => { if (token === speechInterruptToken) fallback(); });
+    }
+
+    function playClipSequence(srcs, token, done, fallback) {
+      let i = 0;
+      const next = () => {
+        if (token !== speechInterruptToken) return;
+        if (i >= srcs.length) { speechAudioEl = null; done(); return; }
+        const audio = new Audio(srcs[i++]);
+        speechAudioEl = audio;
+        let advanced = false;
+        const advance = () => { if (!advanced) { advanced = true; next(); } };
+        audio.onended = advance;
+        audio.onerror = () => { if (!advanced) { advanced = true; speechAudioEl = null; fallback(); } };
+        const p = audio.play();
+        if (p && p.catch) p.catch(() => { if (!advanced) { advanced = true; speechAudioEl = null; fallback(); } });
+      };
+      next();
+    }
+
+    function speakWithSynth(item, token, done) {
+      if (!('speechSynthesis' in window)) { done(); return; }
       try {
         const synth = window.speechSynthesis;
-        const langCode = forceLang || (currentLang === 'it' ? 'it-IT' : 'de-DE');
+        const spoken = /^[^\s.!?…]+$/.test(item.text) && item.text.length > 1 ? item.text + '.' : item.text;
         const utter = new SpeechSynthesisUtterance(spoken);
-        utter.lang = langCode;
+        utter.lang = item.lang;
         utter.rate = 0.95;
         utter.pitch = 1.0;
-        const voice = pickSpeechVoice(langCode);
+        const voice = pickSpeechVoice(item.lang);
         if (voice) utter.voice = voice;
+        let finished = false;
+        const finish = () => { if (!finished) { finished = true; done(); } };
+        utter.onend = finish;
+        utter.onerror = finish;
+        // iOS meldet onend nicht immer: Sicherheits-Timeout nach Textlaenge
+        setTimeout(finish, 1500 + spoken.length * 220);
         const start = () => {
+          if (token !== speechInterruptToken) { finish(); return; }
           try { if (synth.paused) synth.resume(); } catch (e) {}
           synth.speak(utter);
         };
-        if (options && options.queue) {
-          speechInterruptToken++;
-          start();
-        } else if (synth.speaking || synth.pending || Date.now() - speechLastCancelAt < 80) {
-          // iOS Safari verschluckt speak() direkt nach cancel():
-          // erst abbrechen, dann mit kleiner Pause neu starten.
-          const token = ++speechInterruptToken;
-          if (synth.speaking || synth.pending) { synth.cancel(); speechLastCancelAt = Date.now(); }
-          const wait = Math.max(0, 80 - (Date.now() - speechLastCancelAt));
-          setTimeout(() => { if (token === speechInterruptToken) start(); }, wait);
-        } else {
-          speechInterruptToken++;
-          start();
-        }
+        // iOS Safari verschluckt speak() direkt nach cancel()
+        const wait = Math.max(0, 80 - (Date.now() - speechLastCancelAt));
+        if (wait > 0) setTimeout(start, wait); else start();
       } catch (e) {
-        // Ignoriere SpeechSynthesis-Fehler
+        done();
       }
     }
 
+
     function toggleSpeechEnabled() {
       speechEnabled = !speechEnabled;
-      if (!speechEnabled && 'speechSynthesis' in window) {
-        try { window.speechSynthesis.cancel(); } catch (e) {}
-      }
+      if (!speechEnabled) stopSpeechPlayback();
       syncSpeechUI();
       saveGlobalSettings();
       if (speechEnabled) {
-        speakText(currentLang === 'de' ? 'Vorlesen ist an.' : 'Lettura vocale attiva.');
+        speakText(currentLang === 'de' ? 'Vorlesen ist an.' : 'Lettura vocale attiva.', null, { clip: 'speechOn' });
       }
     }
 
@@ -2152,7 +2234,7 @@
         p2Score: 'Giocatore 2',
         pairsLabel: 'Coppie',
         pairFound: (word) => `Coppia trovata: ${word}!`,
-        winSingle: '🎉 Bravissimo! Hai trovato tutte le coppie!',
+        winSingle: '🎉 Fantastico! Hai trovato tutte le coppie!',
         winP1: '🏆 Vince Giocatore 1!',
         winP2: '🏆 Vince Giocatore 2!',
         winTie: '🤝 Pareggio — che bella partita!',
@@ -2236,7 +2318,7 @@
         ttNext: 'Nuovo esercizio',
         ttReadPrompt: "Che ore segna l'orologio?",
         ttSetPrompt: (timeStr) => `Sposta le lancette sulle ${timeStr}!`,
-        ttCorrect: "🌟 Bravissimo! L'ora è proprio quella!",
+        ttCorrect: "🌟 Fantastico! L'ora è proprio quella!",
         ttWrongRead: '💪 Quasi! Guarda la lancetta corta delle ore e quella lunga dei minuti.',
         ttWrongSet: (curStr) => `💪 Ora segna le ${curStr}. Riprova!`,
 
@@ -2587,7 +2669,7 @@
       box.style.filter = 'saturate(1.25) hue-rotate(-12deg)';
 
       playTone(210, 0.18, 'sawtooth', 0.11, 120);
-      speakText(t.ponyHitSpoken);
+      speakText(t.ponyHitSpoken, null, { clip: 'ponyHit' });
 
       if (ponyHitBubbleTimer) clearTimeout(ponyHitBubbleTimer);
       ponyHitBubbleTimer = setTimeout(() => {
@@ -3252,7 +3334,7 @@
       cardEl.classList.add('is-flipped');
       flippedIndices.push(idx);
       playTone(540, 0.07, 'sine', 0.1);
-      speakText(currentLang === 'de' ? card.item.de : card.item.it, null, { queue: true });
+      speakText(currentLang === 'de' ? card.item.de : card.item.it, null, { queue: true, clip: 'mem-' + card.item.id });
 
       if (flippedIndices.length === 2) {
         memoryLock = true;
@@ -3270,7 +3352,7 @@
           playTone(784, 0.14, 'triangle', 0.12, 1046);
 
           const spokenWord = currentLang === 'de' ? firstCard.item.de : firstCard.item.it;
-          speakText(TRANSLATIONS[currentLang].pairFound(spokenWord), null, { queue: true });
+          speakText(TRANSLATIONS[currentLang].pairFound(spokenWord), null, { queue: true, clips: ['pairPrefix', 'mem-' + firstCard.item.id] });
 
           flippedIndices = [];
           memoryLock = false;
@@ -3305,7 +3387,8 @@
         } else {
           winText.textContent = t.winTie;
         }
-        speakText(winText.textContent, null, { queue: true });
+        const winClip = memoryPlayers === 1 ? 'winSingle' : (scores[1] > scores[2] ? 'winP1' : (scores[2] > scores[1] ? 'winP2' : 'winTie'));
+        speakText(winText.textContent, null, { queue: true, clip: winClip });
         document.getElementById('memory-win-banner').classList.remove('hidden');
       }
     }
@@ -4078,6 +4161,7 @@
         fb.textContent = t.mathCorrect;
         playSuccessFanfare();
         speakText(String(chosen));
+        speakText(t.mathCorrect, null, { queue: true, clip: 'mathCorrect' });
         launchMathConfetti();
         setTimeout(() => {
           if (activeAppId === 'math') generateMathQuestion();
@@ -4088,7 +4172,7 @@
         fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-rose-500';
         fb.textContent = t.mathTryAgain;
         playTone(240, 0.14, 'sawtooth', 0.08);
-        speakText(t.mathTryAgain, null, { queue: true });
+        speakText(t.mathTryAgain, null, { queue: true, clip: 'mathTryAgain' });
       }
     }
 
@@ -5366,7 +5450,7 @@
             fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-600';
             fb.textContent = t.ttCorrect;
             playSuccessFanfare();
-            speakText(t.ttCorrect);
+            speakText(t.ttCorrect, null, { clip: 'ttCorrect' });
             setTimeout(() => {
               if (activeAppId === 'time-trainer' && ttMode === 'read') newTimeTrainerRound();
             }, 1250);
@@ -5374,7 +5458,7 @@
             fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-rose-500';
             fb.textContent = t.ttWrongRead;
             playTone(230, 0.14, 'sawtooth', 0.08);
-            speakText(t.ttWrongRead, null, { queue: true });
+            speakText(t.ttWrongRead, null, { queue: true, clip: 'ttWrongRead' });
           }
         });
         container.appendChild(btn);
@@ -5392,7 +5476,7 @@
         fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-600';
         fb.textContent = t.ttCorrect;
         playSuccessFanfare();
-        speakText(t.ttCorrect);
+        speakText(t.ttCorrect, null, { clip: 'ttCorrect' });
         setTimeout(() => {
           if (activeAppId === 'time-trainer' && ttMode === 'set') newTimeTrainerRound();
         }, 1250);
@@ -5412,7 +5496,7 @@
     }
 
     function speakCurrentTimeTrainerPrompt() {
-      speakText(getTimeTrainerPromptText());
+      speakText(getTimeTrainerPromptText(), null, ttMode === 'read' ? { clip: 'ttReadPrompt' } : {});
     }
 
     function updateTimeTrainerLabels() {
@@ -5432,7 +5516,7 @@
             crash: '💥 Ups! Langsamer weiterfahren …', paused: '⏸️ Pause' },
       it: { subtitle: 'Guida con ◀ ▶ o le frecce, raccogli le stelle ed evita gli ostacoli!',
             start: '▶️ Via', pause: '⏸️ Pausa', resume: '▶️ Continua', reset: '↺ Nuova', boost: '🚀 Turbo',
-            ready: 'Pronto? Premi Via! 🏁', go: 'Si parte! 🏎️💨', star: '⭐ Stella raccolta!',
+            ready: 'Tutto pronto? Premi Via! 🏁', go: 'Si parte! 🏎️💨', star: '⭐ Stella raccolta!',
             crash: '💥 Ops! Rallenta e continua …', paused: '⏸️ Pausa' }
     };
     let rallyAnimId = null;

@@ -1,6 +1,6 @@
 /* Offline-Cache fuer die Kinder Spielesammlung */
-const CACHE = 'spielesammlung-v1';
-const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg'];
+const CACHE = 'spielesammlung-v2';
+const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg', './voci-audio.js'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
