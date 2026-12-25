@@ -5325,38 +5325,39 @@
     const MUSIC_SONGS = {
       scale: { icon: '🎼', de: 'Tonleiter', it: 'Scala', beatMs: 300,
         notes: [[0,1],[1,1],[2,1],[3,1],[4,1],[5,1],[6,1],[7,2]] },
+      // [null, Schlaege] = Atempause zwischen den Phrasen (kein Ton)
       twinkle: { icon: '⭐', de: 'Sternenlied', it: 'Stella lucente', beatMs: 420,
-        notes: [[0,1],[0,1],[4,1],[4,1],[5,1],[5,1],[4,2],
-                [3,1],[3,1],[2,1],[2,1],[1,1],[1,1],[0,2],
-                [4,1],[4,1],[3,1],[3,1],[2,1],[2,1],[1,2],
-                [4,1],[4,1],[3,1],[3,1],[2,1],[2,1],[1,2],
-                [0,1],[0,1],[4,1],[4,1],[5,1],[5,1],[4,2],
+        notes: [[0,1],[0,1],[4,1],[4,1],[5,1],[5,1],[4,2],[null,1],
+                [3,1],[3,1],[2,1],[2,1],[1,1],[1,1],[0,2],[null,1],
+                [4,1],[4,1],[3,1],[3,1],[2,1],[2,1],[1,2],[null,1],
+                [4,1],[4,1],[3,1],[3,1],[2,1],[2,1],[1,2],[null,1],
+                [0,1],[0,1],[4,1],[4,1],[5,1],[5,1],[4,2],[null,1],
                 [3,1],[3,1],[2,1],[2,1],[1,1],[1,1],[0,2]] },
-      entchen: { icon: '🦆', de: 'Alle meine Entchen', it: 'Tutte le paperelle', beatMs: 380,
+      entchen: { icon: '🦆', de: 'Alle meine Entchen', it: 'Tutte le paperelle', beatMs: 410,
         notes: [[0,1],[1,1],[2,1],[3,1],[4,1],[4,1],
-                [5,1],[5,1],[5,1],[5,1],[4,2],
-                [5,1],[5,1],[5,1],[5,1],[4,2],
+                [5,1],[5,1],[5,1],[5,1],[4,2],[null,1],
+                [5,1],[5,1],[5,1],[5,1],[4,2],[null,1],
                 [3,1],[3,1],[3,1],[3,1],[2,1],[2,1],
                 [1,1],[1,1],[1,1],[1,1],[0,2]] },
       haenschen: { icon: '🚶', de: 'Hänschen klein', it: 'Hans il piccolo', beatMs: 400,
-        notes: [[4,1],[2,1],[2,2],[3,1],[1,1],[1,2],
-                [0,1],[1,1],[2,1],[3,1],[4,1],[4,1],[4,2],
-                [4,1],[2,1],[2,2],[3,1],[1,1],[1,2],
+        notes: [[4,1],[2,1],[2,2],[3,1],[1,1],[1,2],[null,1],
+                [0,1],[1,1],[2,1],[3,1],[4,1],[4,1],[4,2],[null,1],
+                [4,1],[2,1],[2,2],[3,1],[1,1],[1,2],[null,1],
                 [0,1],[2,1],[4,1],[4,1],[0,2]] },
       jakob: { icon: '🔔', de: 'Bruder Jakob', it: 'Fra Martino', beatMs: 420,
-        notes: [[0,1],[1,1],[2,1],[0,1],[0,1],[1,1],[2,1],[0,1],
-                [2,1],[3,1],[4,2],[2,1],[3,1],[4,2],
+        notes: [[0,1],[1,1],[2,1],[0,1],[0,1],[1,1],[2,1],[0,1],[null,0.5],
+                [2,1],[3,1],[4,2],[2,1],[3,1],[4,2],[null,0.5],
                 [4,0.5],[5,0.5],[4,0.5],[3,0.5],[2,1],[0,1],
-                [4,0.5],[5,0.5],[4,0.5],[3,0.5],[2,1],[0,1],
+                [4,0.5],[5,0.5],[4,0.5],[3,0.5],[2,1],[0,1],[null,0.5],
                 [0,1],[2,1],[0,2],[0,1],[2,1],[0,2]] },
       ode: { icon: '🎻', de: 'Ode an die Freude', it: 'Inno alla gioia', beatMs: 400,
         notes: [[2,1],[2,1],[3,1],[4,1],[4,1],[3,1],[2,1],[1,1],
-                [0,1],[0,1],[1,1],[2,1],[2,1.5],[1,0.5],[1,2],
+                [0,1],[0,1],[1,1],[2,1],[2,1.5],[1,0.5],[1,2],[null,1],
                 [2,1],[2,1],[3,1],[4,1],[4,1],[3,1],[2,1],[1,1],
                 [0,1],[0,1],[1,1],[2,1],[1,1.5],[0,0.5],[0,2]] },
       lamm: { icon: '🐑', de: 'Kleines Lamm', it: 'Agnellino', beatMs: 400,
-        notes: [[2,1],[1,1],[0,1],[1,1],[2,1],[2,1],[2,2],
-                [1,1],[1,1],[1,2],[2,1],[4,1],[4,2],
+        notes: [[2,1],[1,1],[0,1],[1,1],[2,1],[2,1],[2,2],[null,1],
+                [1,1],[1,1],[1,2],[2,1],[4,1],[4,2],[null,1],
                 [2,1],[1,1],[0,1],[1,1],[2,1],[2,1],[2,1],[2,1],
                 [1,1],[1,1],[2,1],[1,1],[0,2]] }
     };
@@ -5378,13 +5379,15 @@
       if (!item) return;
 
       if (!globalMuted) {
+        // Klang lang genug, damit gehaltene Noten nicht vor dem naechsten
+        // Einsatz verklingen und Loecher in der Melodie entstehen.
         if (musicTimbre === 'xylophone') {
-          playTone(item.freq, 0.24, 'triangle', 0.18, item.freq * 0.985);
+          playTone(item.freq, 0.55, 'triangle', 0.18, item.freq * 0.985);
         } else if (musicTimbre === 'bell') {
-          playTone(item.freq, 0.42, 'sine', 0.15);
-          playTone(item.freq * 2, 0.25, 'sine', 0.05);
+          playTone(item.freq, 0.8, 'sine', 0.15);
+          playTone(item.freq * 2, 0.4, 'sine', 0.05);
         } else {
-          playTone(item.freq, 0.35, 'sine', 0.12);
+          playTone(item.freq, 0.65, 'sine', 0.12);
         }
       }
 
@@ -5478,9 +5481,13 @@
       let delay = 0;
       song.notes.forEach((note) => {
         const at = delay;
-        melodyTimeoutIds.push(setTimeout(() => {
-          if (activeAppId === 'music' && activeMelodyKind === kind) playNoteByIndex(note[0]);
-        }, at));
+        // [null, Schlaege] ist eine Atempause: kein Ton, kein Highlight,
+        // die Zeit laeuft einfach weiter.
+        if (note[0] !== null) {
+          melodyTimeoutIds.push(setTimeout(() => {
+            if (activeAppId === 'music' && activeMelodyKind === kind) playNoteByIndex(note[0]);
+          }, at));
+        }
         delay += note[1] * song.beatMs;
       });
       melodyTimeoutIds.push(setTimeout(() => {
