@@ -5822,8 +5822,9 @@
         }
       } else {
         // Unuebersehbar: Platte rot + Schuetteln, zwei tiefe Fehlentoene,
-        // grosse rote Nachricht. Kein sofortiges Game Over: ein Herz weniger,
-        // Folge wird noch einmal vorgespielt, gleiche Runde erneut versuchen.
+        // grosse rote Nachricht. Kein sofortiges Game Over: ein Herz weniger.
+        // Fehler 1 und 2: Folge wird noch einmal vorgespielt, gleiche Runde
+        // erneut versuchen. Fehler 3: keine Wiederholung, direkt Neustart.
         flashMusicPad(idx, 'is-wrong', 900);
         // Deutlich hoerbarer Fehlerton: laut, zwei absteigende Toene mit
         // Sustain. Der Plattenton wird bei Fehler gar nicht erst gespielt,
@@ -5838,28 +5839,32 @@
         saveRecord('musicGameBest', Math.max(0, reached - 1));
         musicGameState.phase = 'feedback';
         musicGameState.inputPos = 0;
-        updateMusicGameUI('❌ ' + wrongMsg + ' ' + t.musicGameTryAgain, 'is-wrong-msg');
-        // Immer zuerst die richtige Version vollstaendig vorspielen.
-        musicGameState.timers.push(setTimeout(() => {
-          if (activeAppId !== 'music' || musicGameState.phase !== 'feedback') return;
-          playMusicGameSequence({
-            message: TRANSLATIONS[currentLang].musicGameCorrectVersion,
-            kind: 'is-wait-msg',
-            onDone: () => {
-              const tt = TRANSLATIONS[currentLang];
-              if (musicGameState.lives > 0) {
-                // Gleiche Runde noch einmal versuchen.
+        if (musicGameState.lives > 0) {
+          updateMusicGameUI('❌ ' + wrongMsg + ' ' + t.musicGameTryAgain, 'is-wrong-msg');
+          // Richtige Version vollstaendig vorspielen, dann gleiche Runde
+          // noch einmal versuchen.
+          musicGameState.timers.push(setTimeout(() => {
+            if (activeAppId !== 'music' || musicGameState.phase !== 'feedback') return;
+            playMusicGameSequence({
+              message: TRANSLATIONS[currentLang].musicGameCorrectVersion,
+              kind: 'is-wait-msg',
+              onDone: () => {
                 musicGameState.phase = 'input';
                 musicGameState.inputPos = 0;
-                updateMusicGameUI(tt.musicGameYourTurn, '');
-              } else {
-                // Keine Herzen mehr: deutliche Neustart-Animation,
-                // danach beginnt das Spiel automatisch von vorne.
-                showMusicGameRestart(reached);
+                updateMusicGameUI(TRANSLATIONS[currentLang].musicGameYourTurn, '');
               }
-            }
-          });
-        }, 1600));
+            });
+          }, 1600));
+        } else {
+          // Dritter Fehler, keine Herzen mehr: Die Melodie wird NICHT noch
+          // einmal wiederholt. Nach kurzer Pause direkt die deutliche
+          // Neustart-Animation, danach beginnt das Spiel von vorne.
+          updateMusicGameUI('❌ ' + wrongMsg + ' ' + t.musicGameRestarting, 'is-wrong-msg');
+          musicGameState.timers.push(setTimeout(() => {
+            if (activeAppId !== 'music' || musicGameState.phase !== 'feedback') return;
+            showMusicGameRestart(reached);
+          }, 1400));
+        }
       }
     }
 
