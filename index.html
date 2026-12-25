@@ -703,6 +703,62 @@
       filter: brightness(1.15);
       box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.8), 0 10px 20px rgba(0, 0, 0, 0.2);
     }
+    /* Nachspiel-Spiel: unuebersehbare Rueckmeldung an der Platte */
+    @keyframes musicPadShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-8px) rotate(-2deg); }
+      40% { transform: translateX(8px) rotate(2deg); }
+      60% { transform: translateX(-6px); }
+      80% { transform: translateX(6px); }
+    }
+    @keyframes musicPadWiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-3deg); }
+      75% { transform: rotate(3deg); }
+    }
+    @keyframes musicMsgPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.06); }
+    }
+    .sound-pad.is-wrong {
+      animation: musicPadShake 0.45s ease-in-out;
+      filter: brightness(1.1) saturate(1.4);
+      box-shadow: 0 0 0 7px rgba(220, 38, 38, 0.95), 0 0 0 13px rgba(254, 202, 202, 0.9), 0 14px 24px rgba(0, 0, 0, 0.25);
+    }
+    .sound-pad.is-correct {
+      filter: brightness(1.2);
+      box-shadow: 0 0 0 7px rgba(22, 163, 74, 0.95), 0 0 0 13px rgba(187, 247, 208, 0.9), 0 14px 24px rgba(0, 0, 0, 0.2);
+    }
+    .sound-pad.is-wait {
+      animation: musicPadWiggle 0.35s ease-in-out;
+      box-shadow: 0 0 0 6px rgba(2, 132, 199, 0.85), 0 10px 20px rgba(0, 0, 0, 0.2);
+    }
+    #music-game-message.is-wrong-msg {
+      color: #b91c1c;
+      background: #fef2f2;
+      border: 3px solid #f87171;
+      border-radius: 1rem;
+      padding: 0.6rem 0.9rem;
+      font-size: 1.25rem;
+      line-height: 1.35;
+    }
+    #music-game-message.is-good-msg {
+      color: #15803d;
+      background: #f0fdf4;
+      border: 3px solid #4ade80;
+      border-radius: 1rem;
+      padding: 0.6rem 0.9rem;
+    }
+    #music-game-message.is-wait-msg {
+      color: #0369a1;
+      animation: musicMsgPulse 0.6s ease-in-out 2;
+    }
+    #music-game-progress {
+      font-size: 1.35rem;
+      letter-spacing: 0.35rem;
+      min-height: 1.8rem;
+      color: #4f46e5;
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1499,6 +1555,7 @@
           <span id="music-game-score" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-900 text-xs sm:text-sm font-extrabold"></span>
         </div>
         <p id="music-game-message" class="font-display text-base sm:text-lg font-bold text-slate-700"></p>
+        <div id="music-game-progress" aria-hidden="true"></div>
         <div class="flex flex-wrap items-center gap-2">
           <button onclick="startMusicGame()" id="music-game-start" class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow transition">▶️ <span id="music-game-start-label">Spiel starten</span></button>
           <button onclick="replayMusicGameSequence()" id="music-game-listen" class="hidden px-4 py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-950 font-bold text-sm border border-sky-300 transition">👂 <span id="music-game-listen-label">Noch einmal anhören</span></button>
@@ -2030,7 +2087,7 @@
       return sharedAudioCtx;
     }
 
-    function playTone(freq = 520, duration = 0.08, type = 'sine', gainVal = 0.12, endFreq = null) {
+    function playTone(freq = 520, duration = 0.08, type = 'sine', gainVal = 0.12, endFreq = null, sustain = false) {
       if (globalMuted) return;
       try {
         const ctx = getAudioContext();
@@ -2043,6 +2100,11 @@
           osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), ctx.currentTime + duration);
         }
         gain.gain.setValueAtTime(gainVal, ctx.currentTime);
+        if (sustain) {
+          // Lautstaerke halten und erst im letzten Drittel ausklingen lassen,
+          // damit der Ton nicht sofort verklingt (z. B. Fehlerton).
+          gain.gain.setValueAtTime(gainVal, ctx.currentTime + duration * 0.65);
+        }
         gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + duration);
         osc.connect(gain);
         gain.connect(ctx.destination);
@@ -2257,6 +2319,8 @@
         musicGamePraise: ['🌟 Super nachgespielt!', '🎉 Genau richtig!', '👏 Tolles Gehör!', '✨ Weiter so!'],
         musicGameWrong: ['💪 Fast! Höre dir die Folge noch einmal an.', '🌈 Nicht ganz – noch einmal anhören und probieren!', '🎵 Knapp daneben! Du schaffst das.'],
         musicGameOver: 'Die Folge war',
+        musicGameListenFirst: '👂 Erst zuhören … gleich darfst du tippen!',
+        musicGameTryAgain: 'Höre noch einmal gut zu!',
         musicGameTones: 'Töne lang',
         musicTimbre: 'Klang:',
         timbreXylophone: '🪵 Xylophon',
@@ -2418,6 +2482,8 @@
         musicGamePraise: ['🌟 Ripetuto benissimo!', '🎉 Esatto!', '👏 Che orecchio fantastico!', '✨ Continua così!'],
         musicGameWrong: ['💪 Quasi! Ascolta ancora la sequenza.', '🌈 Non proprio – ascolta ancora e riprova!', '🎵 Ci sei quasi! Ce la fai.'],
         musicGameOver: 'La sequenza era lunga',
+        musicGameListenFirst: '👂 Prima ascolta … tra poco tocca a te!',
+        musicGameTryAgain: 'Ascolta ancora bene!',
         musicGameTones: 'suoni',
         musicTimbre: 'Suono:',
         timbreXylophone: '🪵 Xilofono',
@@ -5335,9 +5401,9 @@
                 [3,1],[3,1],[2,1],[2,1],[1,1],[1,1],[0,2]] },
       // 2/4-Takt: Achtel (0.5) und Viertel (1), Sol traegt doppelt so lang
       entchen: { icon: '🦆', de: 'Alle meine Entchen', it: 'Tutte le paperelle', beatMs: 500,
-        notes: [[0,0.5],[1,0.5],[2,0.5],[3,0.5],[4,1],[4,1],
-                [5,0.5],[5,0.5],[5,0.5],[5,0.5],[4,2],[null,0.5],
-                [5,0.5],[5,0.5],[5,0.5],[5,0.5],[4,2],[null,0.5],
+        notes: [[0,0.5],[1,0.5],[2,0.5],[3,0.5],[4,2],[4,2],
+                [5,0.5],[5,0.5],[5,0.5],[5,0.5],[4,3],[null,0.5],
+                [5,0.5],[5,0.5],[5,0.5],[5,0.5],[4,3],[null,0.5],
                 [3,0.5],[3,0.5],[3,0.5],[3,0.5],[2,1],[2,1],
                 [1,0.5],[1,0.5],[1,0.5],[1,0.5],[0,2]] },
       haenschen: { icon: '🚶', de: 'Hänschen klein', it: 'Hans il piccolo', beatMs: 400,
@@ -5498,9 +5564,11 @@
 
     /* Nachspiel-Spiel: Tonfolge anhoeren und nachtippen (Simon-Prinzip) */
     const musicGameState = {
-      phase: 'idle', // idle | listening | input | over
+      phase: 'idle', // idle | listening | input | feedback | over
       sequence: [],
       inputPos: 0,
+      lives: 3,
+      messageKind: '',
       lastPraiseIdx: -1,
       lastWrongIdx: -1,
       timers: []
@@ -5518,21 +5586,42 @@
       musicGameState.timers = [];
     }
 
-    function updateMusicGameUI(message) {
+    function flashMusicPad(idx, cls, ms) {
+      const padEl = document.querySelector(`.sound-pad[data-note-idx="${idx}"]`);
+      if (!padEl) return;
+      padEl.classList.remove(cls);
+      void padEl.offsetWidth; // Animation neu starten
+      padEl.classList.add(cls);
+      setTimeout(() => padEl.classList.remove(cls), ms || 600);
+    }
+
+    function updateMusicGameUI(message, kind) {
       const t = TRANSLATIONS[currentLang];
       const msg = document.getElementById('music-game-message');
       const score = document.getElementById('music-game-score');
+      const progress = document.getElementById('music-game-progress');
       const listen = document.getElementById('music-game-listen');
       const stop = document.getElementById('music-game-stop');
       const startLabel = document.getElementById('music-game-start-label');
       if (!msg || !score) return;
       const best = loadRecords().musicGameBest || 0;
       const level = musicGameState.sequence.length;
+      const hearts = '❤️'.repeat(Math.max(0, musicGameState.lives)) +
+        '🤍'.repeat(Math.max(0, 3 - musicGameState.lives));
       score.textContent = (level ? t.musicGameLevel + ' ' + level + ' · ' : '') +
-        '🏆 ' + t.musicGameBest + ': ' + best;
+        hearts + ' · 🏆 ' + t.musicGameBest + ': ' + best;
+      if (progress) {
+        progress.textContent = level
+          ? musicGameState.sequence.map((_, i) =>
+              i < musicGameState.inputPos ? '⭐' : '○').join('')
+          : '';
+      }
+      if (kind !== undefined) musicGameState.messageKind = kind || '';
+      msg.classList.remove('is-wrong-msg', 'is-good-msg', 'is-wait-msg');
+      if (musicGameState.messageKind) msg.classList.add(musicGameState.messageKind);
       if (message) msg.textContent = message;
       else if (musicGameState.phase === 'idle') msg.textContent = t.musicGameIdle;
-      const playing = musicGameState.phase === 'listening' || musicGameState.phase === 'input';
+      const playing = ['listening', 'input', 'feedback'].includes(musicGameState.phase);
       if (listen) listen.classList.toggle('hidden', musicGameState.phase !== 'input');
       if (stop) stop.classList.toggle('hidden', !playing);
       if (startLabel) startLabel.textContent =
@@ -5544,6 +5633,7 @@
       clearMusicGameTimers();
       musicGameState.sequence = [];
       musicGameState.inputPos = 0;
+      musicGameState.lives = 3;
       nextMusicGameRound();
     }
 
@@ -5578,26 +5668,57 @@
     }
 
     function handleMusicPadTap(idx) {
-      if (musicGameState.phase === 'listening') return; // waehrend Vorspielen gesperrt
-      playNoteByIndex(idx);
-      if (musicGameState.phase !== 'input') return;
       const t = TRANSLATIONS[currentLang];
+      if (musicGameState.phase === 'listening' || musicGameState.phase === 'feedback') {
+        // Kleine Rueckmeldung statt stumm ignorieren, keine Strafe.
+        flashMusicPad(idx, 'is-wait', 400);
+        updateMusicGameUI(t.musicGameListenFirst, 'is-wait-msg');
+        return;
+      }
+      if (musicGameState.phase !== 'input') { playNoteByIndex(idx); return; }
       if (idx === musicGameState.sequence[musicGameState.inputPos]) {
+        playNoteByIndex(idx);
+        flashMusicPad(idx, 'is-correct', 450);
         musicGameState.inputPos++;
         if (musicGameState.inputPos >= musicGameState.sequence.length) {
           saveRecord('musicGameBest', musicGameState.sequence.length);
-          updateMusicGameUI(musicGamePick(t.musicGamePraise, 'lastPraiseIdx'));
-          musicGameState.phase = 'listening';
+          musicGameState.phase = 'feedback';
+          updateMusicGameUI(musicGamePick(t.musicGamePraise, 'lastPraiseIdx'), 'is-good-msg');
           musicGameState.timers.push(setTimeout(() => {
-            if (activeAppId === 'music' && musicGameState.phase === 'listening') nextMusicGameRound();
+            if (activeAppId === 'music' && musicGameState.phase === 'feedback') nextMusicGameRound();
           }, 1100));
+        } else {
+          updateMusicGameUI(t.musicGameYourTurn);
         }
       } else {
-        playTone(220, 0.18, 'sawtooth', 0.07);
-        const reached = musicGameState.sequence.length;
-        musicGameState.phase = 'over';
-        updateMusicGameUI(musicGamePick(t.musicGameWrong, 'lastWrongIdx') + ' ' +
-          t.musicGameOver + ' ' + reached + ' ' + t.musicGameTones + '.');
+        // Unuebersehbar: Platte rot + Schuetteln, zwei tiefe Fehlentoene,
+        // grosse rote Nachricht. Kein sofortiges Game Over: ein Herz weniger,
+        // Folge wird noch einmal vorgespielt, gleiche Runde erneut versuchen.
+        flashMusicPad(idx, 'is-wrong', 900);
+        // Deutlich hoerbarer Fehlerton: laut, zwei absteigende Toene mit
+        // Sustain. Der Plattenton wird bei Fehler gar nicht erst gespielt,
+        // damit er den Fehlerton nicht uebertoent. getAudioContext()
+        // ruft bei Bedarf resume() auf (iOS).
+        playTone(330, 0.28, 'sawtooth', 0.2, 262, true);
+        setTimeout(() => playTone(220, 0.42, 'sawtooth', 0.2, 165, true), 230);
+        musicGameState.lives--;
+        const wrongMsg = musicGamePick(t.musicGameWrong, 'lastWrongIdx');
+        if (musicGameState.lives > 0) {
+          musicGameState.phase = 'feedback';
+          musicGameState.inputPos = 0;
+          updateMusicGameUI('❌ ' + wrongMsg + ' ' + t.musicGameTryAgain, 'is-wrong-msg');
+          musicGameState.timers.push(setTimeout(() => {
+            if (activeAppId === 'music' && musicGameState.phase === 'feedback') {
+              playMusicGameSequence();
+            }
+          }, 1600));
+        } else {
+          const reached = musicGameState.sequence.length;
+          musicGameState.phase = 'over';
+          musicGameState.inputPos = 0;
+          updateMusicGameUI('❌ ' + wrongMsg + ' ' +
+            t.musicGameOver + ' ' + reached + ' ' + t.musicGameTones + '.', 'is-wrong-msg');
+        }
       }
     }
 
@@ -5607,7 +5728,8 @@
         musicGameState.phase = 'idle';
         musicGameState.sequence = [];
         musicGameState.inputPos = 0;
-        if (!silent) updateMusicGameUI();
+        musicGameState.lives = 3;
+        if (!silent) updateMusicGameUI(null, '');
         else updateMusicGameUI(TRANSLATIONS[currentLang].musicGameIdle);
       }
     }
