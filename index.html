@@ -1567,6 +1567,9 @@
               12:00
             </div>
             <div>
+              <button type="button" id="tt-digital-toggle" onclick="toggleTimeTrainerDigital()" aria-pressed="false" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 active:scale-95 font-bold text-xs sm:text-sm text-slate-800 border border-slate-300 transition">🙈 Digitalanzeige aus</button>
+            </div>
+            <div>
               <button onclick="checkTimeTrainerSetAnswer()" id="tt-check-btn" class="px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 active:scale-95 text-white font-display text-xl font-bold shadow-md transition">
                 ✅ <span id="tt-check-label">Prüfen</span>
               </button>
@@ -1625,6 +1628,7 @@
     let typingThemeIdx = 0;
     let typingFontIdx = 0;
     let typingCurrentFadeIdx = 1; // 5 Sek.
+    let ttShowDigital = true; // Digitale Anzeige der eingestellten Zeit im Uhrzeit-Trainer
     let activeAppId = null;
 
     function saveGlobalSettings() {
@@ -1638,7 +1642,8 @@
           mathShowHelp: mathShowHelp,
           typingThemeIdx: typingThemeIdx,
           typingFontIdx: typingFontIdx,
-          typingCurrentFadeIdx: typingCurrentFadeIdx
+          typingCurrentFadeIdx: typingCurrentFadeIdx,
+          ttShowDigital: ttShowDigital
         };
         localStorage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify(payload));
       } catch (e) {
@@ -1660,6 +1665,7 @@
         if (typeof s.typingThemeIdx === 'number') typingThemeIdx = s.typingThemeIdx;
         if (typeof s.typingFontIdx === 'number') typingFontIdx = s.typingFontIdx;
         if (typeof s.typingCurrentFadeIdx === 'number') typingCurrentFadeIdx = s.typingCurrentFadeIdx;
+        if (typeof s.ttShowDigital === 'boolean') ttShowDigital = s.ttShowDigital;
       } catch (e) {
         // Fallback auf Standardwerte
       }
@@ -2204,6 +2210,8 @@
         ttSubtitle: 'Lerne Uhrzeiten ablesen oder stelle die Zeiger auf die Zielzeit ein.',
         ttModeRead: '👀 Ablesen',
         ttModeSet: '✋ Zeiger stellen',
+        ttHideDigital: '🙈 Digitalanzeige aus',
+        ttShowDigital: '👁️ Digitalanzeige an',
         ttSpeak: 'Vorlesen',
         ttScore: 'Gelöst',
         ttNext: 'Neue Aufgabe',
@@ -2347,6 +2355,8 @@
         ttSubtitle: "Impara a leggere l'orologio o sposta le lancette sull'ora richiesta.",
         ttModeRead: '👀 Leggi ora',
         ttModeSet: '✋ Sposta lancette',
+        ttHideDigital: '🙈 Nascondi ora digitale',
+        ttShowDigital: '👁️ Mostra ora digitale',
         ttSpeak: 'Leggi',
         ttScore: 'Risolte',
         ttNext: 'Nuovo esercizio',
@@ -5369,7 +5379,7 @@
       const hourAngle = ((hour12 % 12) + minute / 60) * 30;
       document.getElementById('tt-hour-hand').setAttribute('transform', `rotate(${hourAngle} 160 160)`);
       document.getElementById('tt-minute-hand').setAttribute('transform', `rotate(${minAngle} 160 160)`);
-      document.getElementById('tt-current-set-readout').textContent = formatClockTime(hour12, minute);
+      document.getElementById('tt-current-set-readout').textContent = ttShowDigital ? formatClockTime(hour12, minute) : '🕐 ??:??';
     }
 
     function setTimeTrainerMode(mode) {
@@ -5580,10 +5590,28 @@
         : { clips: ['ttSetPrefix'].concat(clockTimeClips(ttTargetHour, ttTargetMinute)) });
     }
 
+    function updateTimeTrainerDigitalToggle() {
+      const t = TRANSLATIONS[currentLang];
+      const btn = document.getElementById('tt-digital-toggle');
+      if (!btn) return;
+      btn.textContent = ttShowDigital ? t.ttHideDigital : t.ttShowDigital;
+      btn.setAttribute('aria-pressed', String(!ttShowDigital));
+      const readout = document.getElementById('tt-current-set-readout');
+      if (readout) readout.textContent = ttShowDigital ? formatClockTime(ttSetHour, ttSetMinute) : '🕐 ??:??';
+    }
+
+    function toggleTimeTrainerDigital() {
+      ttShowDigital = !ttShowDigital;
+      saveGlobalSettings();
+      updateTimeTrainerDigitalToggle();
+      playTone(ttShowDigital ? 700 : 420, 0.07, 'sine', 0.08);
+    }
+
     function updateTimeTrainerLabels() {
       const t = TRANSLATIONS[currentLang];
       document.getElementById('tt-score-label').textContent = `${t.ttScore}: ${ttScore} ⭐`;
       document.getElementById('tt-prompt-text').textContent = getTimeTrainerPromptText();
+      updateTimeTrainerDigitalToggle();
     }
 
 
