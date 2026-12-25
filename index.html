@@ -3811,7 +3811,8 @@
       for (let i = 0; i < mathA; i++) {
         const dot = document.createElement('span');
         dot.className = 'w-6 h-6 rounded-full bg-emerald-500 text-white text-xs font-bold inline-flex items-center justify-center shadow';
-        dot.textContent = i + 1;
+        // Beim Zaehlen keine Zahlen in den Punkten, sonst kann man die Antwort ablesen
+        dot.textContent = mathOp === 'count' ? '' : i + 1;
         container.appendChild(dot);
       }
 
