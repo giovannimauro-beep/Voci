@@ -5066,9 +5066,37 @@
       newTimeTrainerRound();
     }
 
+
+    // Realistische Tageszeiten statt mitten in der Nacht:
+    // Aufstehen/Schulweg, Schule, Mittag, Nachmittag, Abendessen, Bettzeit.
+    function pickRealisticTime() {
+      const blocks = [
+        // [vonMinuten, bisMinuten, Gewicht]
+        [6 * 60 + 30, 8 * 60 + 15, 3],   // aufstehen, Fruehstueck, Schulweg
+        [8 * 60, 11 * 60 + 45, 3],       // Schule / Kindergarten
+        [12 * 60, 13 * 60 + 30, 2],      // Mittagessen
+        [13 * 60 + 30, 17 * 60, 3],      // Nachmittag, Spielen, Hausaufgaben
+        [17 * 60, 19 * 60 + 30, 2],      // Abendessen
+        [19 * 60 + 30, 21 * 60, 1.5]     // Bettzeit
+      ];
+      let total = 0;
+      blocks.forEach((b) => { total += b[2]; });
+      let r = Math.random() * total;
+      let block = blocks[0];
+      for (const b of blocks) { r -= b[2]; if (r <= 0) { block = b; break; } }
+      let mins = block[0] + Math.random() * (block[1] - block[0]);
+      // Minuten wie im echten Leben: oft glatt, halb oder viertel
+      const snap = Math.random();
+      if (snap < 0.45) mins = Math.round(mins / 15) * 15;
+      else mins = Math.round(mins / 5) * 5;
+      const hour24 = Math.floor(mins / 60) % 24;
+      return { hour: ((hour24 + 11) % 12) + 1, minute: mins % 60 };
+    }
+
     function newTimeTrainerRound() {
-      ttTargetHour = Math.floor(Math.random() * 12) + 1;
-      ttTargetMinute = Math.floor(Math.random() * 12) * 5;
+      const picked = pickRealisticTime();
+      ttTargetHour = picked.hour;
+      ttTargetMinute = picked.minute;
 
       document.getElementById('tt-feedback').textContent = '';
 
@@ -5082,9 +5110,16 @@
         const correctStr = formatClockTime(ttTargetHour, ttTargetMinute);
         const optionSet = new Set([correctStr]);
         while (optionSet.size < 4) {
-          const rh = Math.floor(Math.random() * 12) + 1;
-          const rm = Math.floor(Math.random() * 12) * 5;
-          optionSet.add(formatClockTime(rh, rm));
+          // Falsche Antworten ebenfalls realistisch und nahe an der Zielzeit
+          if (Math.random() < 0.6) {
+            const offset = [15, -15, 30, -30, 45, -45, 60, -60][Math.floor(Math.random() * 8)];
+            let totalMins = ttTargetHour * 60 + ttTargetMinute + offset;
+            totalMins = ((totalMins % 720) + 720) % 720;
+            optionSet.add(formatClockTime(Math.floor(totalMins / 60) || 12, totalMins % 60));
+          } else {
+            const other = pickRealisticTime();
+            optionSet.add(formatClockTime(other.hour, other.minute));
+          }
         }
         ttReadChoices = Array.from(optionSet);
         for (let i = ttReadChoices.length - 1; i > 0; i--) {
