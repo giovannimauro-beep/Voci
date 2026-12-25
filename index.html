@@ -1561,24 +1561,9 @@
           <button onclick="setMusicTimbre('bell')" data-timbre="bell" class="music-timbre-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="timbre-bell">🔔 Glocke</button>
           <button onclick="setMusicTimbre('soft')" data-timbre="soft" class="music-timbre-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="timbre-soft">☁️ Sanft</button>
         </div>
-      </div>
-
-      <!-- Lied-Buttons zum Vorspielen -->
-      <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border border-cyan-200 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h3 id="music-songs-title" class="font-display text-lg sm:text-xl font-bold text-slate-800">🎶 Lieder vorspielen</h3>
-          <button onclick="stopMusicMelody()" id="music-stop-btn" class="hidden px-3.5 py-2 rounded-2xl bg-rose-600 text-white font-bold text-sm shadow transition">⏹️ <span id="music-stop-label">Stopp</span></button>
-        </div>
-        <div id="music-song-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-      </div>
-
-      <!-- 8 Klangplatten (C5 bis C6 / Do bis Do²) -->
-      <div class="bg-white/90 rounded-3xl p-4 sm:p-6 shadow-lg border-2 border-cyan-100">
-        <div id="sound-pads-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4 min-h-[240px]"></div>
-      </div>
 
       <!-- Nachspiel-Spiel (Simon-Prinzip) -->
-      <div class="music-game-panel bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border-2 border-indigo-200 space-y-3">
+      <div class="music-game-panel pt-2 border-t border-slate-100 space-y-3">
         <div id="music-game-restart-overlay" role="status" aria-live="polite">
           <div class="music-restart-card">
             <div class="music-restart-icon" aria-hidden="true">🔄</div>
@@ -1598,6 +1583,21 @@
           <button onclick="replayMusicGameSequence()" id="music-game-listen" class="hidden px-4 py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-950 font-bold text-sm border border-sky-300 transition">👂 <span id="music-game-listen-label">Noch einmal anhören</span></button>
           <button onclick="stopMusicGame()" id="music-game-stop" class="hidden px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm border border-slate-300 transition">⏹️ <span id="music-game-stop-label">Spiel beenden</span></button>
         </div>
+      </div>
+      </div>
+
+      <!-- 8 Klangplatten (C5 bis C6 / Do bis Do²) -->
+      <div class="bg-white/90 rounded-3xl p-4 sm:p-6 shadow-lg border-2 border-cyan-100">
+        <div id="sound-pads-grid" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3 sm:gap-4 min-h-[240px]"></div>
+      </div>
+
+      <!-- Lied-Buttons zum Vorspielen -->
+      <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border border-cyan-200 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <h3 id="music-songs-title" class="font-display text-lg sm:text-xl font-bold text-slate-800">🎶 Lieder vorspielen</h3>
+          <button onclick="stopMusicMelody()" id="music-stop-btn" class="hidden px-3.5 py-2 rounded-2xl bg-rose-600 text-white font-bold text-sm shadow transition">⏹️ <span id="music-stop-label">Stopp</span></button>
+        </div>
+        <div id="music-song-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
       </div>
     </section>
 
