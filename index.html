@@ -1750,11 +1750,12 @@
     // { clip: 'mem-cat' } oder { clips: ['pairPrefix', 'mem-cat'] } waehlt Clips.
     let speechQueue = [];
     let speechPlaying = false;
+    let speechCurrentItem = null;
     let speechAudioEl = null;
     let vociAudioPromise = null;
     // Bei jedem Audio-Update erhoehen: verhindert Versions-Mix aus neuem
     // index.html und altem gecachtem voci-audio.js (Fallback-Geraete-Stimme).
-    const VOCI_AUDIO_VERSION = '20261225-tt-clock-2';
+    const VOCI_AUDIO_VERSION = '20261225-tt-next-1';
 
     function loadVociAudio(forceReload = false) {
       if (!forceReload && window.VOCI_AUDIO && window.VOCI_AUDIO_VERSION === VOCI_AUDIO_VERSION) {
@@ -1780,22 +1781,30 @@
 
     function stopSpeechPlayback() {
       speechInterruptToken++;
+      const pending = speechQueue.concat(speechCurrentItem ? [speechCurrentItem] : []);
       speechQueue = [];
+      speechCurrentItem = null;
       speechPlaying = false;
+      // Wartende onDone-Callbacks trotzdem aufloesen, damit Ablaeufe
+      // (z. B. naechste Uhrzeit-Aufgabe) nicht haengen bleiben.
+      pending.forEach((it) => { if (it.onDone) { const cb = it.onDone; it.onDone = null; cb(true); } });
       if (speechAudioEl) { try { speechAudioEl.pause(); } catch (e) {} speechAudioEl = null; }
       if ('speechSynthesis' in window) {
         try { window.speechSynthesis.cancel(); speechLastCancelAt = Date.now(); } catch (e) {}
       }
     }
 
+    // Rueckgabe: true, wenn wirklich gesprochen wird. options.onDone wird
+    // aufgerufen, wenn die Ansage fertig (oder unterbrochen) ist.
     function speakText(text, forceLang = null, options = {}) {
-      if (!speechEnabled || !text) return;
+      if (!speechEnabled || !text) return false;
       const clean = String(text).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim();
-      if (!clean) return;
+      if (!clean) return false;
       const item = {
         text: clean,
         lang: forceLang || (currentLang === 'it' ? 'it-IT' : 'de-DE'),
-        clips: options.clips || (options.clip ? [options.clip] : null)
+        clips: options.clips || (options.clip ? [options.clip] : null),
+        onDone: options.onDone || null
       };
       if (options && options.queue) {
         speechQueue.push(item);
@@ -1804,6 +1813,7 @@
         speechQueue = [item];
       }
       processSpeechQueue();
+      return true;
     }
 
     function processSpeechQueue() {
@@ -1811,10 +1821,13 @@
       if (!speechEnabled) { speechQueue = []; return; }
       const item = speechQueue.shift();
       speechPlaying = true;
+      speechCurrentItem = item;
       const token = speechInterruptToken;
       const done = () => {
         if (token !== speechInterruptToken) return;
         speechPlaying = false;
+        speechCurrentItem = null;
+        if (item.onDone) { const cb = item.onDone; item.onDone = null; cb(); }
         processSpeechQueue();
       };
       const fallback = () => speakWithSynth(item, token, done);
@@ -1930,6 +1943,13 @@
         { clip: 'pairPrefix1', de: 'Da ist das Paar:', it: 'Ecco la coppia:' },
         { clip: 'pairPrefix2', de: 'Super, ein Paar:', it: 'Benissimo, coppia:' },
         { clip: 'pairPrefix3', de: 'Fantastisch, Paar:', it: 'Fantastico, coppia:' }
+      ],
+      ttNext: [
+        { clip: 'ttNext', de: '🚀 Hier kommt die nächste Übung!', it: '🚀 Ecco il prossimo esercizio!' },
+        { clip: 'ttNext1', de: '🚀 Schaffst du auch die nächste Uhrzeit?', it: '🚀 Riesci anche con la prossima ora?' },
+        { clip: 'ttNext2', de: '🚀 Bereit für die nächste Runde?', it: '🚀 Si continua con il prossimo giro!' },
+        { clip: 'ttNext3', de: "🚀 Weiter geht's, du schaffst das!", it: '🚀 Avanti, ce la fai!' },
+        { clip: 'ttNext4', de: '🚀 Und jetzt die nächste Uhrzeit!', it: '🚀 E ora la prossima ora!' }
       ],
       winSingle: [
         { clip: 'winSingle', de: '🎉 Toll gemacht! Alle Paare gefunden!', it: '🎉 Fantastico! Hai trovato tutte le coppie!' },
@@ -5332,6 +5352,9 @@
     let ttSetHour = 12; // 1..12
     let ttSetMinute = 0; // 0, 5, ..., 55
     let ttReadChoices = [];
+    let ttTransitionGen = 0; // entwertet spaete Uebergaenge (Modus-/Rundenwechsel)
+    let ttTransitioning = false; // Aufloesung + Uebergangssatz laeuft
+    let ttRevealActive = false; // geloeste Zeit digital zeigen, auch wenn ausgeblendet
 
     function buildTrainerDialMarks() {
       const g = document.getElementById('tt-ticks-and-nums');
@@ -5379,7 +5402,9 @@
       const hourAngle = ((hour12 % 12) + minute / 60) * 30;
       document.getElementById('tt-hour-hand').setAttribute('transform', `rotate(${hourAngle} 160 160)`);
       document.getElementById('tt-minute-hand').setAttribute('transform', `rotate(${minAngle} 160 160)`);
-      document.getElementById('tt-current-set-readout').textContent = ttShowDigital ? formatClockTime(hour12, minute) : '🕐 ??:??';
+      document.getElementById('tt-current-set-readout').textContent =
+        ttRevealActive ? formatClockTime(ttTargetHour, ttTargetMinute)
+        : (ttShowDigital ? formatClockTime(hour12, minute) : '🕐 ??:??');
     }
 
     function setTimeTrainerMode(mode) {
@@ -5394,12 +5419,14 @@
     }
 
     function adjustTrainerHour(delta) {
+      if (ttTransitioning) return;
       ttSetHour = (((ttSetHour - 1 + delta) % 12) + 12) % 12 + 1;
       updateTrainerHands(ttSetHour, ttSetMinute);
       playTone(500, 0.06, 'sine', 0.08);
     }
 
     function adjustTrainerMinute(delta) {
+      if (ttTransitioning) return;
       ttSetMinute = (((ttSetMinute + delta) % 60) + 60) % 60;
       updateTrainerHands(ttSetHour, ttSetMinute);
       playTone(640, 0.06, 'triangle', 0.08);
@@ -5438,6 +5465,9 @@
     }
 
     function newTimeTrainerRound() {
+      ttTransitionGen++;
+      ttTransitioning = false;
+      ttRevealActive = false;
       const picked = pickRealisticTime();
       ttTargetHour = picked.hour;
       ttTargetMinute = picked.minute;
@@ -5485,6 +5515,53 @@
       updateTimeTrainerLabels();
     }
 
+    // Nach richtiger Antwort: Lob + Uhrzeit zu Ende sprechen lassen (Zeit
+    // bleibt sichtbar, Zeiger stehen), dann motivierender Uebergangssatz,
+    // erst danach + kurze Pause die neue Aufgabe. Nicht zu frueh!
+    function startTimeTrainerTransition(praise) {
+      const mode = ttMode;
+      const gen = ++ttTransitionGen;
+      ttTransitioning = true;
+      ttRevealActive = true;
+      const fb = document.getElementById('tt-feedback');
+      fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-600';
+      fb.textContent = praise.text + ' ' + correctTimeSentence(ttTargetHour, ttTargetMinute);
+      // Aufloesung digital zeigen, auch wenn die Anzeige ausgeblendet ist
+      const readout = document.getElementById('tt-current-set-readout');
+      if (readout) readout.textContent = formatClockTime(ttTargetHour, ttTargetMinute);
+      playSuccessFanfare();
+      const stillValid = () => gen === ttTransitionGen && activeAppId === 'time-trainer' && ttMode === mode;
+      let phase = 0;
+      const nextRound = () => {
+        if (!stillValid()) return;
+        newTimeTrainerRound();
+      };
+      const showTransition = (interrupted) => {
+        // Unterbrochen (z. B. Vorlesen-Klick): Sicherheits-Timer uebernimmt
+        if (interrupted && speechEnabled) return;
+        if (phase !== 0 || !stillValid()) return;
+        phase = 1;
+        const next = pickPraise('ttNext');
+        fb.textContent = next.text;
+        let advanced = false;
+        const advance = (interrupted) => {
+          if (interrupted && speechEnabled) return;
+          if (advanced) return;
+          advanced = true;
+          if (stillValid()) setTimeout(nextRound, 750);
+        };
+        const spoken = speakText(next.text, null, { clip: next.clip, onDone: advance });
+        // Sicherheitsnetz: falls Audio haengt, nicht ewig warten
+        setTimeout(advance, spoken ? 6000 : 2000);
+      };
+      const spoken = speakText(fb.textContent, null, {
+        clips: [praise.clip].concat(correctTimeClips(ttTargetHour, ttTargetMinute)),
+        onDone: showTransition
+      });
+      // Sprache aus: feste Zeiten, damit Lob + Uhrzeit lesbar bleiben
+      setTimeout(showTransition, spoken ? 9000 : 2400);
+    }
+
     function renderTimeTrainerChoices() {
       const container = document.getElementById('tt-read-choices');
       container.innerHTML = '';
@@ -5496,19 +5573,13 @@
         btn.className = 'py-4 rounded-2xl bg-rose-50 hover:bg-rose-600 hover:text-white active:scale-95 border-2 border-rose-200 font-display text-2xl sm:text-3xl font-bold text-slate-800 shadow-sm transition';
         btn.textContent = choiceStr;
         btn.addEventListener('click', () => {
+          if (ttTransitioning) return;
           const t = TRANSLATIONS[currentLang];
           const fb = document.getElementById('tt-feedback');
           if (choiceStr === correctStr) {
             ttScore++; addRecord('ttSolved');
             updateTimeTrainerLabels();
-            fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-600';
-            const praise = pickPraise('ttCorrect');
-            fb.textContent = praise.text + ' ' + correctTimeSentence(ttTargetHour, ttTargetMinute);
-            playSuccessFanfare();
-            speakText(fb.textContent, null, { clips: [praise.clip].concat(correctTimeClips(ttTargetHour, ttTargetMinute)) });
-            setTimeout(() => {
-              if (activeAppId === 'time-trainer' && ttMode === 'read') newTimeTrainerRound();
-            }, 2400);
+            startTimeTrainerTransition(pickPraise('ttCorrect'));
           } else {
             fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-rose-500';
             const encouragement = pickPraise('ttWrongRead');
@@ -5522,6 +5593,7 @@
     }
 
     function checkTimeTrainerSetAnswer() {
+      if (ttTransitioning) return;
       const t = TRANSLATIONS[currentLang];
       const fb = document.getElementById('tt-feedback');
       const isMatch = ttSetHour === ttTargetHour && ttSetMinute === ttTargetMinute;
@@ -5529,14 +5601,7 @@
       if (isMatch) {
         ttScore++; addRecord('ttSolved');
         updateTimeTrainerLabels();
-        fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-600';
-        const praise = pickPraise('ttCorrect');
-        fb.textContent = praise.text + ' ' + correctTimeSentence(ttTargetHour, ttTargetMinute);
-        playSuccessFanfare();
-        speakText(fb.textContent, null, { clips: [praise.clip].concat(correctTimeClips(ttTargetHour, ttTargetMinute)) });
-        setTimeout(() => {
-          if (activeAppId === 'time-trainer' && ttMode === 'set') newTimeTrainerRound();
-        }, 2400);
+        startTimeTrainerTransition(pickPraise('ttCorrect'));
       } else {
         const curStr = formatClockTime(ttSetHour, ttSetMinute);
         const encouragement = pickPraise('ttTryAgain');
@@ -5597,7 +5662,8 @@
       btn.textContent = ttShowDigital ? t.ttHideDigital : t.ttShowDigital;
       btn.setAttribute('aria-pressed', String(!ttShowDigital));
       const readout = document.getElementById('tt-current-set-readout');
-      if (readout) readout.textContent = ttShowDigital ? formatClockTime(ttSetHour, ttSetMinute) : '🕐 ??:??';
+      if (readout) readout.textContent = ttRevealActive ? formatClockTime(ttTargetHour, ttTargetMinute)
+        : (ttShowDigital ? formatClockTime(ttSetHour, ttSetMinute) : '🕐 ??:??');
     }
 
     function toggleTimeTrainerDigital() {
