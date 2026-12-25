@@ -1872,7 +1872,7 @@
     let vociAudioPromise = null;
     // Bei jedem Audio-Update erhoehen: verhindert Versions-Mix aus neuem
     // index.html und altem gecachtem voci-audio.js (Fallback-Geraete-Stimme).
-    const VOCI_AUDIO_VERSION = '20261225-tt-next-1';
+    const VOCI_AUDIO_VERSION = '20261225-music-voice-1';
 
     function loadVociAudio(forceReload = false) {
       if (!forceReload && window.VOCI_AUDIO && window.VOCI_AUDIO_VERSION === VOCI_AUDIO_VERSION) {
@@ -2067,6 +2067,24 @@
         { clip: 'ttNext2', de: '🚀 Bereit für die nächste Runde?', it: '🚀 Si continua con il prossimo giro!' },
         { clip: 'ttNext3', de: "🚀 Weiter geht's, du schaffst das!", it: '🚀 Avanti, ce la fai!' },
         { clip: 'ttNext4', de: '🚀 Und jetzt die nächste Uhrzeit!', it: '🚀 E ora la prossima ora!' }
+      ],
+      musicCorrect: [
+        { clip: 'musicCorrect', de: '🌟 Sequenz richtig! Fantastisch!', it: '🌟 Sequenza giusta! Fantastico!' },
+        { clip: 'musicCorrect1', de: '🎉 Genau! Tolles Gehör!', it: '🎉 Esatto! Che orecchio fantastico!' },
+        { clip: 'musicCorrect2', de: '✨ Perfekt! Alle Töne richtig!', it: '✨ Perfetto! Tutti i suoni giusti!' },
+        { clip: 'musicCorrect3', de: '👏 Super! Sequenz geschafft!', it: '👏 Benissimo! Sequenza completata!' }
+      ],
+      musicWrong: [
+        { clip: 'musicWrong', de: '💪 Ups, falsche Sequenz. Hör noch einmal zu!', it: '💪 Ops, sequenza sbagliata. Ascolta ancora!' },
+        { clip: 'musicWrong1', de: '🌈 Fast! Hier kommt die richtige Sequenz.', it: '🌈 Quasi! Ecco la sequenza giusta.' },
+        { clip: 'musicWrong2', de: '🎵 Das war sie nicht. Gut zuhören!', it: '🎵 Non era quella. Ascolta bene!' },
+        { clip: 'musicWrong3', de: '💪 Knapp daneben! Hör dir die richtige Sequenz an.', it: '💪 Ci sei quasi! Ascolta la sequenza giusta.' }
+      ],
+      musicRestart: [
+        { clip: 'musicRestart', de: '🌈 Keine Herzen mehr! Wir beginnen von vorne!', it: '🌈 Cuori finiti! Si ricomincia da capo!' },
+        { clip: 'musicRestart1', de: '🔄 Neustart! Runde eins, du schaffst das!', it: '🔄 Si ricomincia! Giro uno, ce la fai!' },
+        { clip: 'musicRestart2', de: '🌈 Von vorne! Los geht es wieder!', it: '🌈 Nuovo inizio! Si riparte!' },
+        { clip: 'musicRestart3', de: '🔄 Neuer Anfang! Neue Sequenz, weiter geht es!', it: '🔄 Ricominciamo! Nuova sequenza, avanti!' }
       ],
       winSingle: [
         { clip: 'winSingle', de: '🎉 Toll gemacht! Alle Paare gefunden!', it: '🎉 Fantastico! Hai trovato tutte le coppie!' },
@@ -2351,8 +2369,6 @@
         musicGameYourTurn: '🎹 Jetzt du! Tippe die Töne nach.',
         musicGameLevel: 'Runde',
         musicGameBest: 'Rekord',
-        musicGamePraise: ['🌟 Super nachgespielt!', '🎉 Genau richtig!', '👏 Tolles Gehör!', '✨ Weiter so!'],
-        musicGameWrong: ['💪 Fast! Höre dir die Folge noch einmal an.', '🌈 Nicht ganz – noch einmal anhören und probieren!', '🎵 Knapp daneben! Du schaffst das.'],
         musicGameOver: 'Die Folge war',
         musicGameListenFirst: '👂 Erst zuhören … gleich darfst du tippen!',
         musicGameTryAgain: 'Höre noch einmal gut zu!',
@@ -2515,8 +2531,6 @@
         musicGameYourTurn: '🎹 Tocca a te! Ripeti i suoni.',
         musicGameLevel: 'Giro',
         musicGameBest: 'Record',
-        musicGamePraise: ['🌟 Ripetuto benissimo!', '🎉 Esatto!', '👏 Che orecchio fantastico!', '✨ Continua così!'],
-        musicGameWrong: ['💪 Quasi! Ascolta ancora la sequenza.', '🌈 Non proprio – ascolta ancora e riprova!', '🎵 Ci sei quasi! Ce la fai.'],
         musicGameOver: 'La sequenza era lunga',
         musicGameListenFirst: '👂 Prima ascolta … tra poco tocca a te!',
         musicGameTryAgain: 'Ascolta ancora bene!',
@@ -5606,16 +5620,23 @@
       inputPos: 0,
       lives: 3,
       messageKind: '',
-      lastPraiseIdx: -1,
-      lastWrongIdx: -1,
       timers: []
     };
 
-    function musicGamePick(list, lastKey) {
-      let i = Math.floor(Math.random() * list.length);
-      if (list.length > 1 && i === musicGameState[lastKey]) i = (i + 1) % list.length;
-      musicGameState[lastKey] = i;
-      return list[i];
+    // KI-Stimme fuer richtig/falsch/Neustart: erst sprechen, dann geht es
+    // weiter (naechste Runde, richtige Folge oder Neustart-Animation),
+    // damit Stimme und Toene sich nicht ueberlagern. Ohne Vorlesen oder
+    // bei fehlender Clip laeuft der Ablauf mit kurzer Pause weiter.
+    function speakMusicFeedback(variant, after) {
+      let finished = false;
+      const finish = () => { if (!finished) { finished = true; after(); } };
+      if (!speechEnabled) {
+        musicGameState.timers.push(setTimeout(finish, 900));
+        return;
+      }
+      const spoken = speakText(variant.text, null, { clip: variant.clip, onDone: finish });
+      if (!spoken) musicGameState.timers.push(setTimeout(finish, 900));
+      else musicGameState.timers.push(setTimeout(finish, 7000)); // Sicherheitsnetz
     }
 
     function clearMusicGameTimers() {
@@ -5676,13 +5697,14 @@
     // Symbol, Herzen, die sichtbar wieder auffuellen, Regenbogen-Welle ueber
     // alle 8 Klangplatten und froehlichem Arpeggio. Dauer ca. 2 Sekunden,
     // Eingabe ist waehrenddessen gesperrt (Phase 'restarting').
-    function showMusicGameRestart(reached) {
+    function showMusicGameRestart(reached, restartVariant) {
       const t = TRANSLATIONS[currentLang];
       musicGameState.phase = 'restarting';
       musicGameState.sequence = [];
       musicGameState.inputPos = 0;
       musicGameState.lives = 0;
-      updateMusicGameUI(t.musicGameRestarting + ' ' + t.musicGameOver + ' ' +
+      const restartText = restartVariant ? restartVariant.text : t.musicGameRestarting;
+      updateMusicGameUI(restartText + ' ' + t.musicGameOver + ' ' +
         reached + ' ' + t.musicGameTones + '.', 'is-wait-msg');
       const overlay = document.getElementById('music-game-restart-overlay');
       const title = document.getElementById('music-game-restart-title');
@@ -5690,7 +5712,7 @@
       const heartEls = overlay
         ? overlay.querySelectorAll('#music-game-restart-hearts .heart') : [];
       if (title) title.textContent = t.musicGameRestartBanner;
-      if (sub) sub.textContent = t.musicGameRestarting + ' ' + t.musicGameOver +
+      if (sub) sub.textContent = restartText + ' ' + t.musicGameOver +
         ' ' + reached + ' ' + t.musicGameTones + '.';
       heartEls.forEach((h) => h.classList.remove('is-filled'));
       if (overlay) {
@@ -5736,6 +5758,7 @@
     function startMusicGame() {
       stopMusicMelody();
       clearMusicGameTimers();
+      stopSpeechPlayback();
       hideMusicGameRestartOverlay();
       musicGameState.sequence = [];
       musicGameState.inputPos = 0;
@@ -5792,10 +5815,14 @@
         if (musicGameState.inputPos >= musicGameState.sequence.length) {
           saveRecord('musicGameBest', musicGameState.sequence.length);
           musicGameState.phase = 'feedback';
-          updateMusicGameUI(musicGamePick(t.musicGamePraise, 'lastPraiseIdx'), 'is-good-msg');
+          const praise = pickPraise('musicCorrect');
+          updateMusicGameUI(praise.text, 'is-good-msg');
           musicGameState.timers.push(setTimeout(() => {
-            if (activeAppId === 'music' && musicGameState.phase === 'feedback') nextMusicGameRound();
-          }, 1100));
+            if (activeAppId !== 'music' || musicGameState.phase !== 'feedback') return;
+            speakMusicFeedback(praise, () => {
+              if (activeAppId === 'music' && musicGameState.phase === 'feedback') nextMusicGameRound();
+            });
+          }, 350));
         } else {
           updateMusicGameUI(t.musicGameYourTurn);
         }
@@ -5812,43 +5839,51 @@
         playTone(330, 0.28, 'sawtooth', 0.2, 262, true);
         setTimeout(() => playTone(220, 0.42, 'sawtooth', 0.2, 165, true), 230);
         musicGameState.lives--;
-        const wrongMsg = musicGamePick(t.musicGameWrong, 'lastWrongIdx');
+        const wrongVariant = pickPraise('musicWrong');
         const reached = musicGameState.sequence.length;
         // Rekord der erreichten Folgenlaenge sichern, bevor es weitergeht.
         saveRecord('musicGameBest', Math.max(0, reached - 1));
         musicGameState.phase = 'feedback';
         musicGameState.inputPos = 0;
         if (musicGameState.lives > 0) {
-          updateMusicGameUI('❌ ' + wrongMsg + ' ' + t.musicGameTryAgain, 'is-wrong-msg');
-          // Richtige Version vollstaendig vorspielen, dann gleiche Runde
-          // noch einmal versuchen.
+          updateMusicGameUI('❌ ' + wrongVariant.text, 'is-wrong-msg');
+          // Erst Fehlerton, dann KI-Stimme, dann die richtige Version
+          // vollstaendig vorspielen und gleiche Runde noch einmal versuchen.
           musicGameState.timers.push(setTimeout(() => {
             if (activeAppId !== 'music' || musicGameState.phase !== 'feedback') return;
-            playMusicGameSequence({
-              message: TRANSLATIONS[currentLang].musicGameCorrectVersion,
-              kind: 'is-wait-msg',
-              onDone: () => {
-                musicGameState.phase = 'input';
-                musicGameState.inputPos = 0;
-                updateMusicGameUI(TRANSLATIONS[currentLang].musicGameYourTurn, '');
-              }
+            speakMusicFeedback(wrongVariant, () => {
+              if (activeAppId !== 'music' || musicGameState.phase !== 'feedback') return;
+              playMusicGameSequence({
+                message: TRANSLATIONS[currentLang].musicGameCorrectVersion,
+                kind: 'is-wait-msg',
+                onDone: () => {
+                  musicGameState.phase = 'input';
+                  musicGameState.inputPos = 0;
+                  updateMusicGameUI(TRANSLATIONS[currentLang].musicGameYourTurn, '');
+                }
+              });
             });
-          }, 1600));
+          }, 800));
         } else {
           // Dritter Fehler, keine Herzen mehr: Die Melodie wird NICHT noch
-          // einmal wiederholt. Nach kurzer Pause direkt die deutliche
-          // Neustart-Animation, danach beginnt das Spiel von vorne.
-          updateMusicGameUI('❌ ' + wrongMsg + ' ' + t.musicGameRestarting, 'is-wrong-msg');
+          // einmal wiederholt. Fehlerton, dann sagt die KI-Stimme, dass es
+          // von vorne beginnt, danach die deutliche Neustart-Animation.
+          const restartVariant = pickPraise('musicRestart');
+          updateMusicGameUI('❌ ' + restartVariant.text, 'is-wrong-msg');
           musicGameState.timers.push(setTimeout(() => {
             if (activeAppId !== 'music' || musicGameState.phase !== 'feedback') return;
-            showMusicGameRestart(reached);
-          }, 1400));
+            speakMusicFeedback(restartVariant, () => {
+              if (activeAppId !== 'music' || musicGameState.phase !== 'feedback') return;
+              showMusicGameRestart(reached, restartVariant);
+            });
+          }, 800));
         }
       }
     }
 
     function stopMusicGame(silent) {
       clearMusicGameTimers();
+      stopSpeechPlayback();
       hideMusicGameRestartOverlay();
       if (musicGameState.phase !== 'idle') {
         musicGameState.phase = 'idle';
