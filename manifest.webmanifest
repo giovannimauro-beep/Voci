@@ -1,0 +1,20 @@
+{
+  "name": "Kinder Spielesammlung — Raccolta Giochi Bambini",
+  "short_name": "Spielesammlung",
+  "description": "9 Lern- und Spielwelten für Kinder auf Deutsch und Italienisch.",
+  "lang": "de",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#fffbeb",
+  "theme_color": "#f59e0b",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

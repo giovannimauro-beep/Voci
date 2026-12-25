@@ -8,6 +8,11 @@
   <meta property="og:title" content="Kinder Spielesammlung — Raccolta Giochi Bambini" />
   <meta property="og:description" content="Spielen, Entdecken & Lernen auf Deutsch und Italienisch. / Giocare, scoprire e imparare in tedesco e italiano." />
   <meta property="og:type" content="website" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="apple-touch-icon" href="icon.svg" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Spielesammlung" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E🎮%3C/text%3E%3C/svg%3E" />
   <title>Kinder Spielesammlung — Raccolta Giochi Bambini</title>
   <style>/* Tailwind-Utilities, einmalig generiert und fest eingebaut (statt CDN-Compiler) */
@@ -607,6 +612,11 @@
             </button>
           </div>
         </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2">
+        <span id="records-bar" class="px-4 py-2 rounded-full bg-white/85 border border-amber-200 shadow-sm font-bold text-sm text-slate-700">🏆</span>
+        <button id="install-btn" onclick="installApp()" class="hidden px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-sm shadow transition">📲 <span id="install-label">App installieren</span></button>
       </div>
 
       <!-- Raster mit 9 großen App-Kacheln -->
@@ -2064,6 +2074,7 @@
       document.getElementById('desc-rally').textContent = t.descRally;
       document.getElementById('rally-title').textContent = t.titleRally;
       if (typeof updateRallyLabels === 'function') updateRallyLabels();
+      if (typeof updateRecordsBar === 'function') updateRecordsBar();
 
       syncSpeechUI();
       syncSoundUI();
@@ -2141,6 +2152,7 @@
       document.getElementById('btn-home-menu').classList.add('hidden');
       document.getElementById('btn-home-menu').classList.remove('inline-flex');
       document.getElementById('view-home').classList.remove('hidden');
+      updateRecordsBar();
       playTone(440, 0.07, 'sine', 0.09);
     }
 
@@ -2450,7 +2462,7 @@
         const iy = groundY - item.yOffset;
 
         if (Math.hypot(ponyX - item.x, (ponyCurrentY + 10) - iy) < 38) {
-          if (item.kind === 'star') ponyState.stars++;
+          if (item.kind === 'star') { ponyState.stars++; addRecord('ponyStars'); }
           if (item.kind === 'apple') ponyState.apples++;
           if (item.kind === 'ribbon') ponyState.ribbons++;
           updatePonyCounters();
@@ -2913,7 +2925,7 @@
           secondCard.matched = true;
           allCardEls[firstIdx].classList.add('is-matched');
           allCardEls[secondIdx].classList.add('is-matched');
-          scores[currentPlayer]++;
+          scores[currentPlayer]++; addRecord('memoryPairs');
           playTone(784, 0.14, 'triangle', 0.12, 1046);
 
           const spokenWord = currentLang === 'de' ? firstCard.item.de : firstCard.item.it;
@@ -3638,7 +3650,7 @@
       const t = TRANSLATIONS[currentLang];
       const fb = document.getElementById('math-feedback');
       if (chosen === currentMathAns) {
-        mathStreak++;
+        mathStreak++; addRecord('mathCorrect'); saveRecord('mathStreakBest', mathStreak);
         updateMathStreakLabel();
         fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-600';
         fb.textContent = t.mathCorrect;
@@ -4724,7 +4736,7 @@
           const t = TRANSLATIONS[currentLang];
           const fb = document.getElementById('tt-feedback');
           if (choiceStr === correctStr) {
-            ttScore++;
+            ttScore++; addRecord('ttSolved');
             updateTimeTrainerLabels();
             fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-600';
             fb.textContent = t.ttCorrect;
@@ -4749,7 +4761,7 @@
       const isMatch = ttSetHour === ttTargetHour && ttSetMinute === ttTargetMinute;
 
       if (isMatch) {
-        ttScore++;
+        ttScore++; addRecord('ttSolved');
         updateTimeTrainerLabels();
         fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-600';
         fb.textContent = t.ttCorrect;
@@ -4905,7 +4917,7 @@
           it.done = true;
           const hit = Math.abs(it.lane - st.x) < 0.34;
           if (hit && it.kind === 'star') {
-            st.stars++; setRallyMessage(rallyText().star, false);
+            st.stars++; addRecord('rallyStars'); setRallyMessage(rallyText().star, false);
             playTone(880, 0.12, 'sine', 0.14, 1320);
           } else if (hit && st.invuln === 0) {
             st.speed = 0.35; st.shake = 16; st.invuln = 90;
@@ -5253,6 +5265,54 @@
         }
       } catch (e) {}
       return false;
+    }
+
+
+    function addRecord(key, inc) {
+      try {
+        const records = loadRecords();
+        records[key] = (records[key] || 0) + (inc || 1);
+        localStorage.setItem(RECORDS_KEY, JSON.stringify(records));
+      } catch (e) {}
+    }
+    function updateRecordsBar() {
+      const el = document.getElementById('records-bar');
+      if (!el) return;
+      const r = loadRecords();
+      const de = currentLang === 'de';
+      const parts = ['🏆 ' + (de ? 'Deine Rekorde:' : 'I tuoi record:')];
+      if (r.rallyBest) parts.push('🏎️ ' + r.rallyBest + ' m');
+      if (r.ponyStars) parts.push('🐴 ⭐ ' + r.ponyStars);
+      if (r.memoryPairs) parts.push('🧠 ' + r.memoryPairs);
+      if (r.mathCorrect) parts.push('🔢 ' + r.mathCorrect);
+      if (r.ttSolved) parts.push('🕰️ ' + r.ttSolved);
+      if (parts.length === 1) parts.push(de ? 'Spiele los und sammle Sterne!' : 'Gioca e raccogli stelle!');
+      el.textContent = parts.join('  ·  ');
+      const il = document.getElementById('install-label');
+      if (il) il.textContent = de ? 'App installieren' : 'Installa app';
+    }
+
+    // PWA: Service Worker (Offline) + Installieren-Button
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('sw.js').catch(() => {});
+      });
+    }
+    let deferredInstallPrompt = null;
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredInstallPrompt = e;
+      const btn = document.getElementById('install-btn');
+      if (btn) btn.classList.remove('hidden');
+    });
+    function installApp() {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      deferredInstallPrompt.userChoice.finally(() => {
+        deferredInstallPrompt = null;
+        const btn = document.getElementById('install-btn');
+        if (btn) btn.classList.add('hidden');
+      });
     }
 
     // Rally-Canvas an Bildschirmgroesse + Pixeldichte anpassen (scharf auf Retina)
