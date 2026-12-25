@@ -349,6 +349,36 @@
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.25);
     }
 
+    #app-mouse-clock .designs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+    #app-mouse-clock .designs .dhead {
+      flex-basis: 100%;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    #app-mouse-clock .designs button {
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      padding: 7px 12px;
+      border-radius: 999px;
+      border: 3px solid #111;
+      background: #fff;
+      color: #111;
+      cursor: pointer;
+    }
+    #app-mouse-clock .designs button:active { transform: scale(0.95); }
+    #app-mouse-clock .designs .dice {
+      flex-basis: 100%;
+      background: #111;
+      color: #fff;
+      font-size: 17px;
+      padding: 11px 12px;
+    }
+
     #app-mouse-clock .lang button.on {
       background: #111;
       color: #fff;
@@ -1193,6 +1223,7 @@
       <div class="lang">
         <button id="mu-bIt" type="button">Italiano</button>
         <button id="mu-bDe" type="button">Deutsch</button>
+        <button id="mu-bDice" type="button">🎲 Zufall</button>
         <button id="mu-bSet" type="button"></button>
       </div>
       <div id="mu-panel" class="panel" hidden></div>
@@ -4192,6 +4223,156 @@
         setTimeout(fitText, 50);
       };
 
+
+      /* ===== Designs: vordefiniert + Zufallsgenerator ===== */
+      const FONT_BY_NAME = {};
+      FONTS.forEach((f) => { FONT_BY_NAME[f[0]] = f[1]; });
+      function mkDesign(o) {
+        return Object.assign({
+          shape: 'heart', face: true, smooth: true, nsize: 42,
+          font: FONT_BY_NAME['Comic (Standard)'], nfont: FONT_BY_NAME['Comic (Standard)']
+        }, o);
+      }
+      const DESIGNS = [
+        ['✨ Clean', '✨ Clean', mkDesign({ shape: 'circle', face: false, nsize: 44,
+          font: FONT_BY_NAME['Fredoka'], nfont: FONT_BY_NAME['Fredoka'],
+          bgc: '#e5e7eb', rim: '#111827', hc: '#ffffff', he: '#f3f4f6', num: '#111827',
+          hh: '#374151', mm: '#111827', ss: '#ef4444', eye: '#e5e7eb', nose: '#111827',
+          mouth: '#111827', cheek: '#fca5a5', txt: '#374151', dig: '#111827', digbg: '#ffffff', petal: '#e5e7eb' })],
+        ['🌃 Modern', '🌃 Moderno', mkDesign({ shape: 'square', face: false, nsize: 46,
+          font: FONT_BY_NAME['Fredoka'], nfont: FONT_BY_NAME['Fredoka'],
+          bgc: '#0f172a', rim: '#22d3ee', hc: '#1e293b', he: '#0f172a', num: '#e2e8f0',
+          hh: '#22d3ee', mm: '#f0abfc', ss: '#facc15', eye: '#334155', nose: '#22d3ee',
+          mouth: '#f0abfc', cheek: '#155e75', txt: '#a5f3fc', dig: '#22d3ee', digbg: '#0f172a', petal: '#164e63' })],
+        ['🕰️ Oldschool', '🕰️ Vintage', mkDesign({ shape: 'circle', face: false, smooth: false, nsize: 48,
+          font: FONT_BY_NAME['Georgia'], nfont: FONT_BY_NAME['Georgia'],
+          bgc: '#78350f', rim: '#92400e', hc: '#fffbeb', he: '#fde68a', num: '#451a03',
+          hh: '#451a03', mm: '#78350f', ss: '#b91c1c', eye: '#fef3c7', nose: '#b45309',
+          mouth: '#92400e', cheek: '#fcd34d', txt: '#fef3c7', dig: '#451a03', digbg: '#fef3c7', petal: '#d97706' })],
+        ['🍬 Candy', '🍬 Caramella', mkDesign({ shape: 'heart', face: true, nsize: 44,
+          font: FONT_BY_NAME['Baloo 2'], nfont: FONT_BY_NAME['Baloo 2'],
+          bgc: '#ec4899', rim: '#a21caf', hc: '#ffffff', he: '#fbcfe8', num: '#a21caf',
+          hh: '#f472b6', mm: '#be185d', ss: '#8b5cf6', eye: '#fdf2f8', nose: '#e11d48',
+          mouth: '#e11d48', cheek: '#fda4af', txt: '#fbcfe8', dig: '#be185d', digbg: '#ffffff', petal: '#facc15' })],
+        ['🌊 Ozean', '🌊 Oceano', mkDesign({ shape: 'circle', face: true, nsize: 44,
+          font: FONT_BY_NAME['Fredoka'], nfont: FONT_BY_NAME['Fredoka'],
+          bgc: '#0369a1', rim: '#0e7490', hc: '#f0f9ff', he: '#bae6fd', num: '#075985',
+          hh: '#38bdf8', mm: '#0369a1', ss: '#fb7185', eye: '#e0f2fe', nose: '#f97316',
+          mouth: '#0284c7', cheek: '#7dd3fc', txt: '#bae6fd', dig: '#075985', digbg: '#f0f9ff', petal: '#22d3ee' })],
+        ['🌲 Wald', '🌲 Foresta', mkDesign({ shape: 'flower', face: true, nsize: 42,
+          font: FONT_BY_NAME['Chewy'], nfont: FONT_BY_NAME['Chewy'],
+          bgc: '#166534', rim: '#15803d', hc: '#fefce8', he: '#bbf7d0', num: '#14532d',
+          hh: '#4ade80', mm: '#166534', ss: '#f59e0b', eye: '#f0fdf4', nose: '#dc2626',
+          mouth: '#16a34a', cheek: '#86efac', txt: '#bbf7d0', dig: '#14532d', digbg: '#fefce8', petal: '#facc15' })],
+        ['🌅 Sonnenuntergang', '🌅 Tramonto', mkDesign({ shape: 'heart', face: true, nsize: 44,
+          font: FONT_BY_NAME['Pacifico'], nfont: FONT_BY_NAME['Baloo 2'],
+          bgc: '#7c2d12', rim: '#ea580c', hc: '#fff7ed', he: '#fed7aa', num: '#9a3412',
+          hh: '#fb923c', mm: '#c2410c', ss: '#db2777', eye: '#ffedd5', nose: '#dc2626',
+          mouth: '#ea580c', cheek: '#fdba74', txt: '#fed7aa', dig: '#9a3412', digbg: '#fff7ed', petal: '#f43f5e' })],
+        ['🌌 Galaxie', '🌌 Galassia', mkDesign({ shape: 'circle', face: true, nsize: 44,
+          font: FONT_BY_NAME['Titan One'], nfont: FONT_BY_NAME['Titan One'],
+          bgc: '#1e1b4b', rim: '#7c3aed', hc: '#312e81', he: '#1e1b4b', num: '#e0e7ff',
+          hh: '#a78bfa', mm: '#f472b6', ss: '#fde047', eye: '#c7d2fe', nose: '#f472b6',
+          mouth: '#a78bfa', cheek: '#6d28d9', txt: '#c4b5fd', dig: '#e0e7ff', digbg: '#312e81', petal: '#8b5cf6' })],
+        ['🧁 Pastell', '🧁 Pastello', mkDesign({ shape: 'flower', face: true, nsize: 42,
+          font: FONT_BY_NAME['Comic (Standard)'], nfont: FONT_BY_NAME['Comic (Standard)'],
+          bgc: '#fbcfe8', rim: '#c084fc', hc: '#ffffff', he: '#fae8ff', num: '#9333ea',
+          hh: '#f9a8d4', mm: '#c084fc', ss: '#38bdf8', eye: '#ffffff', nose: '#fb7185',
+          mouth: '#f472b6', cheek: '#fecdd3', txt: '#e9d5ff', dig: '#9333ea', digbg: '#ffffff', petal: '#fde68a' })],
+        ['🏁 Rennwagen', '🏁 Bolide', mkDesign({ shape: 'square', face: false, nsize: 46,
+          font: FONT_BY_NAME['Titan One'], nfont: FONT_BY_NAME['Titan One'],
+          bgc: '#111827', rim: '#dc2626', hc: '#f8fafc', he: '#e2e8f0', num: '#111827',
+          hh: '#dc2626', mm: '#111827', ss: '#f59e0b', eye: '#e2e8f0', nose: '#dc2626',
+          mouth: '#111827', cheek: '#fca5a5', txt: '#fca5a5', dig: '#dc2626', digbg: '#111827', petal: '#f59e0b' })]
+      ];
+
+      function applyDesign(d) {
+        ITEMS.forEach((it) => {
+          if (d[it[0]]) {
+            saved[it[0]] = d[it[0]];
+            it[4].value = d[it[0]];
+            applyC(it[0], d[it[0]]);
+          }
+        });
+        saved.shape = d.shape; ssel.value = d.shape;
+        saved.font = d.font; fs.value = d.font; RT.setProperty('--font', d.font);
+        saved.nfont = d.nfont; nsel.value = d.nfont; RT.setProperty('--nfont', d.nfont);
+        saved.nsize = d.nsize; nr.value = d.nsize; RT.setProperty('--nsize', d.nsize + 'px');
+        saved.face = d.face; fcb.checked = d.face; showFace();
+        saved.smooth = d.smooth; smb.checked = d.smooth; smooth = d.smooth;
+        save();
+        applyShape(d.shape);
+        updatePanelLabels();
+        if (!smooth) tick();
+        setTimeout(fitText, 60);
+        setTimeout(fitText, 500);
+      }
+
+      function hslHex(h, s, l) {
+        h = ((h % 360) + 360) % 360; s /= 100; l /= 100;
+        const k = (n) => (n + h / 30) % 12;
+        const a = s * Math.min(l, 1 - l);
+        const f = (n) => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1)));
+        const to = (x) => Math.round(x * 255).toString(16).padStart(2, '0');
+        return '#' + to(f(0)) + to(f(8)) + to(f(4));
+      }
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+      function randomDesign() {
+        const hue = Math.floor(rnd(0, 360));
+        const comp = hue + pick([150, 180, 210, 120, 240]);
+        const dark = Math.random() < 0.35;
+        const d = mkDesign({
+          shape: pick(['heart', 'circle', 'square', 'flower']),
+          face: Math.random() < 0.7,
+          smooth: Math.random() < 0.8,
+          nsize: Math.round(rnd(34, 56)),
+          font: pick(FONTS)[1],
+          nfont: pick(FONTS)[1],
+          bgc: hslHex(hue, rnd(55, 85), dark ? rnd(14, 26) : rnd(38, 58)),
+          rim: hslHex(comp, rnd(60, 90), rnd(35, 55)),
+          hc: dark ? hslHex(hue, rnd(30, 60), rnd(16, 28)) : '#ffffff',
+          he: hslHex(hue, rnd(60, 90), dark ? rnd(10, 20) : rnd(78, 90)),
+          num: dark ? hslHex(hue, rnd(40, 80), rnd(82, 94)) : hslHex(hue, rnd(60, 90), rnd(24, 38)),
+          hh: hslHex(comp, rnd(65, 95), rnd(58, 74)),
+          mm: hslHex(hue, rnd(65, 95), dark ? rnd(62, 78) : rnd(34, 48)),
+          ss: hslHex(comp + 60, rnd(75, 100), rnd(50, 65)),
+          eye: hslHex(hue, rnd(20, 50), rnd(88, 97)),
+          nose: hslHex(comp, rnd(75, 95), rnd(45, 58)),
+          mouth: hslHex(comp, rnd(70, 92), rnd(42, 55)),
+          cheek: hslHex(comp, rnd(70, 95), rnd(72, 84)),
+          txt: hslHex(hue, rnd(60, 90), dark ? rnd(78, 90) : rnd(84, 94)),
+          dig: dark ? hslHex(hue, rnd(50, 85), rnd(80, 92)) : hslHex(hue, rnd(60, 90), rnd(22, 36)),
+          digbg: dark ? hslHex(hue, rnd(35, 65), rnd(12, 22)) : '#ffffff',
+          petal: hslHex(comp + 40, rnd(75, 100), rnd(55, 72))
+        });
+        applyDesign(d);
+        playTone(660, 0.1, 'sine', 0.09);
+        setTimeout(() => playTone(880, 0.12, 'sine', 0.09), 110);
+      }
+
+      const designBox = document.createElement('div');
+      designBox.className = 'designs';
+      const designHead = document.createElement('div');
+      designHead.className = 'dhead';
+      designBox.appendChild(designHead);
+      const diceBtn = document.createElement('button');
+      diceBtn.type = 'button';
+      diceBtn.className = 'dice';
+      diceBtn.onclick = randomDesign;
+      designBox.appendChild(diceBtn);
+      const designBtns = DESIGNS.map((entry) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.onclick = () => applyDesign(entry[2]);
+        designBox.appendChild(b);
+        return b;
+      });
+      panel.appendChild(designBox);
+      designBox.style.order = -5;
+      document.getElementById('mu-bDice').onclick = randomDesign;
+
       function updatePanelLabels() {
         const de = currentLang === 'de';
         const j = de ? 1 : 2;
@@ -4217,6 +4398,10 @@
         sp5.textContent = de ? 'Name' : 'Nome';
         sp6.textContent = de ? 'Sekundenzeiger gleitend' : 'Lancetta dei secondi fluida';
         sp7.textContent = de ? 'Bildschirm anlassen' : 'Schermo sempre acceso';
+        designHead.textContent = de ? '🎨 Designs' : '🎨 Design';
+        diceBtn.textContent = de ? '🎲 Zufalls-Design' : '🎲 Design casuale';
+        document.getElementById('mu-bDice').textContent = de ? '🎲 Zufall' : '🎲 Casuale';
+        DESIGNS.forEach((entry, i) => { designBtns[i].textContent = de ? entry[0] : entry[1]; });
         fitText();
       }
 
