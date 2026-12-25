@@ -4132,10 +4132,20 @@
           const z = [];
           for (let i = 0; i < 4; i++) {
             const t = ts[i];
-            t.setAttribute('font-size', TS[i]);
-            const len = t.getComputedTextLength();
-            const maxLen = TP[TK[i]].getTotalLength() * 0.96;
-            z[i] = len > maxLen ? Math.max(12, Math.floor((TS[i] * maxLen) / len)) : TS[i];
+            // Deutlicher Sicherheitsabstand: Glyphen jenseits des Pfadendes
+            // werden abgeschnitten (z. B. letzte Ziffer der Jahreszahl),
+            // dazu kommen Kontur, Buchstabenabstand und Kurvenverlauf.
+            const maxLen = TP[TK[i]].getTotalLength() * 0.84;
+            let size = TS[i];
+            t.setAttribute('font-size', size);
+            // Iterativ verkleinern und jeweils neu messen, weil breite
+            // Schriftarten (Titan One, Lobster, Pacifico) anders skalieren
+            // als die einfache Verhaeltnisrechnung annimmt.
+            while (size > 10 && t.getComputedTextLength() > maxLen) {
+              size -= 1;
+              t.setAttribute('font-size', size);
+            }
+            z[i] = size;
           }
           const a = Math.min(z[0], z[1]);
           const c = Math.min(z[2], z[3]);
@@ -4639,8 +4649,11 @@
         muAnimId = requestAnimationFrame(loop);
       };
 
-      if (document.fonts && document.fonts.ready) {
-        document.fonts.ready.then(fitText);
+      if (document.fonts) {
+        if (document.fonts.ready) document.fonts.ready.then(fitText);
+        if (document.fonts.addEventListener) {
+          document.fonts.addEventListener('loadingdone', () => setTimeout(fitText, 30));
+        }
       }
       updatePanelLabels();
     })();
