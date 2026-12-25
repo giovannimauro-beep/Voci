@@ -1665,16 +1665,63 @@
       }
     }
 
-    function speakText(text, forceLang = null) {
+    // Stimmen laden asynchron (v. a. iOS/Safari): Liste aktuell halten,
+    // damit explizit eine Stimme in der richtigen Sprache gewaehlt werden kann.
+    let speechVoices = [];
+    function refreshSpeechVoices() {
+      try { speechVoices = window.speechSynthesis.getVoices() || []; } catch (e) { speechVoices = []; }
+    }
+    if ('speechSynthesis' in window) {
+      refreshSpeechVoices();
+      try { window.speechSynthesis.addEventListener('voiceschanged', refreshSpeechVoices); } catch (e) {}
+    }
+    let speechInterruptToken = 0;
+    let speechLastCancelAt = 0;
+
+    function pickSpeechVoice(langCode) {
+      if (!speechVoices.length) refreshSpeechVoices();
+      const prefix = langCode.slice(0, 2).toLowerCase();
+      const exact = speechVoices.filter((v) => (v.lang || '').toLowerCase() === langCode.toLowerCase());
+      const sameLang = speechVoices.filter((v) => (v.lang || '').toLowerCase().startsWith(prefix));
+      const pool = exact.length ? exact : sameLang;
+      return pool.find((v) => v.localService) || pool.find((v) => v.default) || pool[0] || null;
+    }
+
+    // speakText(text) unterbricht laufende Ansagen (Standard, z. B. Rechnen,
+    // Uhrzeit-Trainer). Mit { queue: true } wird die Ansage hinten angehaengt,
+    // ohne die laufende zu kappen (z. B. Memory-Karten nacheinander).
+    function speakText(text, forceLang = null, options = {}) {
       if (!speechEnabled || !text || !('speechSynthesis' in window)) return;
+      // Emojis nicht vorlesen lassen (klingt sonst wie "Party-Popper ...")
+      const clean = String(text).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu, '').replace(/\s+/g, ' ').trim();
+      if (!clean) return;
       try {
-        window.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(String(text));
+        const synth = window.speechSynthesis;
         const langCode = forceLang || (currentLang === 'it' ? 'it-IT' : 'de-DE');
+        const utter = new SpeechSynthesisUtterance(clean);
         utter.lang = langCode;
         utter.rate = 0.96;
         utter.pitch = 1.05;
-        window.speechSynthesis.speak(utter);
+        const voice = pickSpeechVoice(langCode);
+        if (voice) utter.voice = voice;
+        const start = () => {
+          try { if (synth.paused) synth.resume(); } catch (e) {}
+          synth.speak(utter);
+        };
+        if (options && options.queue) {
+          speechInterruptToken++;
+          start();
+        } else if (synth.speaking || synth.pending || Date.now() - speechLastCancelAt < 80) {
+          // iOS Safari verschluckt speak() direkt nach cancel():
+          // erst abbrechen, dann mit kleiner Pause neu starten.
+          const token = ++speechInterruptToken;
+          if (synth.speaking || synth.pending) { synth.cancel(); speechLastCancelAt = Date.now(); }
+          const wait = Math.max(0, 80 - (Date.now() - speechLastCancelAt));
+          setTimeout(() => { if (token === speechInterruptToken) start(); }, wait);
+        } else {
+          speechInterruptToken++;
+          start();
+        }
       } catch (e) {
         // Ignoriere SpeechSynthesis-Fehler
       }
@@ -1863,6 +1910,7 @@
         p1Score: 'Spieler 1',
         p2Score: 'Spieler 2',
         pairsLabel: 'Paare',
+        pairFound: (word) => `Paar gefunden: ${word}!`,
         winSingle: '🎉 Toll gemacht! Alle Paare gefunden!',
         winP1: '🏆 Spieler 1 gewinnt!',
         winP2: '🏆 Spieler 2 gewinnt!',
@@ -2005,6 +2053,7 @@
         p1Score: 'Giocatore 1',
         p2Score: 'Giocatore 2',
         pairsLabel: 'Coppie',
+        pairFound: (word) => `Coppia trovata: ${word}!`,
         winSingle: '🎉 Bravissimo! Hai trovato tutte le coppie!',
         winP1: '🏆 Vince Giocatore 1!',
         winP2: '🏆 Vince Giocatore 2!',
@@ -3105,6 +3154,7 @@
       cardEl.classList.add('is-flipped');
       flippedIndices.push(idx);
       playTone(540, 0.07, 'sine', 0.1);
+      speakText(currentLang === 'de' ? card.item.de : card.item.it, null, { queue: true });
 
       if (flippedIndices.length === 2) {
         memoryLock = true;
@@ -3122,7 +3172,7 @@
           playTone(784, 0.14, 'triangle', 0.12, 1046);
 
           const spokenWord = currentLang === 'de' ? firstCard.item.de : firstCard.item.it;
-          speakText(spokenWord);
+          speakText(TRANSLATIONS[currentLang].pairFound(spokenWord), null, { queue: true });
 
           flippedIndices = [];
           memoryLock = false;
@@ -3157,7 +3207,7 @@
         } else {
           winText.textContent = t.winTie;
         }
-        speakText(winText.textContent);
+        speakText(winText.textContent, null, { queue: true });
         document.getElementById('memory-win-banner').classList.remove('hidden');
       }
     }
@@ -3940,6 +3990,7 @@
         fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-rose-500';
         fb.textContent = t.mathTryAgain;
         playTone(240, 0.14, 'sawtooth', 0.08);
+        speakText(t.mathTryAgain, null, { queue: true });
       }
     }
 
@@ -5225,6 +5276,7 @@
             fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-rose-500';
             fb.textContent = t.ttWrongRead;
             playTone(230, 0.14, 'sawtooth', 0.08);
+            speakText(t.ttWrongRead, null, { queue: true });
           }
         });
         container.appendChild(btn);
@@ -5251,6 +5303,7 @@
         fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-rose-500';
         fb.textContent = t.ttWrongSet(curStr);
         playTone(230, 0.14, 'sawtooth', 0.08);
+        speakText(t.ttWrongSet(curStr), null, { queue: true });
       }
     }
 
