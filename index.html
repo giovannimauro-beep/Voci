@@ -759,6 +759,50 @@
       min-height: 1.8rem;
       color: #4f46e5;
     }
+    /* Nachspiel-Spiel: unuebersehbare Neustart-Animation */
+    .music-game-panel { position: relative; overflow: hidden; }
+    @keyframes musicRestartPop {
+      0% { transform: scale(0.6) rotate(-3deg); opacity: 0; }
+      55% { transform: scale(1.08) rotate(1.5deg); opacity: 1; }
+      75% { transform: scale(0.97) rotate(0deg); }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    @keyframes musicRestartSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+    @keyframes musicHeartPop {
+      0% { transform: scale(0.2); opacity: 0.25; }
+      60% { transform: scale(1.55); opacity: 1; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    @keyframes musicRainbowWave {
+      0%, 100% { transform: translateY(0) scale(1); }
+      40% { transform: translateY(-14px) scale(1.1); filter: brightness(1.35) saturate(1.5); }
+    }
+    .sound-pad.is-rainbow {
+      animation: musicRainbowWave 0.55s ease-in-out;
+      box-shadow: 0 0 0 6px rgba(255,255,255,0.95), 0 0 0 12px rgba(99,102,241,0.75), 0 16px 28px rgba(0,0,0,0.25);
+    }
+    #music-game-restart-overlay {
+      position: absolute; inset: 0; z-index: 30;
+      display: none; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, rgba(99,102,241,0.94), rgba(236,72,153,0.94), rgba(245,158,11,0.94));
+      text-align: center; padding: 1rem;
+    }
+    #music-game-restart-overlay.is-showing { display: flex; }
+    #music-game-restart-overlay.is-leaving { opacity: 0; transition: opacity 0.3s ease; }
+    .music-restart-card { animation: musicRestartPop 0.55s cubic-bezier(0.34,1.56,0.64,1) both; color: #fff; }
+    .music-restart-icon { display: inline-block; font-size: 3.2rem; line-height: 1; animation: musicRestartSpin 0.9s ease-in-out 2; }
+    .music-restart-title { font-size: clamp(1.9rem, 7vw, 3rem); font-weight: 900; line-height: 1.1; text-shadow: 0 3px 0 rgba(0,0,0,0.18); }
+    .music-restart-hearts { font-size: 2.4rem; letter-spacing: 0.35rem; min-height: 3rem; }
+    .music-restart-hearts .heart { display: inline-block; opacity: 0.25; filter: grayscale(1); }
+    .music-restart-hearts .heart.is-filled { opacity: 1; filter: none; animation: musicHeartPop 0.5s cubic-bezier(0.34,1.56,0.64,1) both; }
+    .music-restart-sub { font-size: 1.05rem; font-weight: 800; }
+    @media (prefers-reduced-motion: reduce) {
+      .music-restart-card, .music-restart-icon,
+      .music-restart-hearts .heart.is-filled, .sound-pad.is-rainbow { animation: none !important; }
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -1549,7 +1593,15 @@
       </div>
 
       <!-- Nachspiel-Spiel (Simon-Prinzip) -->
-      <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border-2 border-indigo-200 space-y-3">
+      <div class="music-game-panel bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border-2 border-indigo-200 space-y-3">
+        <div id="music-game-restart-overlay" role="status" aria-live="polite">
+          <div class="music-restart-card">
+            <div class="music-restart-icon" aria-hidden="true">🔄</div>
+            <div id="music-game-restart-title" class="music-restart-title font-display">Neustart! Runde 1</div>
+            <div id="music-game-restart-hearts" class="music-restart-hearts" aria-hidden="true"><span class="heart">❤️</span><span class="heart">❤️</span><span class="heart">❤️</span></div>
+            <div id="music-game-restart-sub" class="music-restart-sub"></div>
+          </div>
+        </div>
         <div class="flex flex-wrap items-center justify-between gap-2">
           <h3 id="music-game-title" class="font-display text-lg sm:text-xl font-bold text-slate-800">🎧 Nachspiel-Spiel</h3>
           <span id="music-game-score" class="px-3 py-1 rounded-full bg-indigo-50 text-indigo-900 text-xs sm:text-sm font-extrabold"></span>
@@ -2323,6 +2375,7 @@
         musicGameTryAgain: 'Höre noch einmal gut zu!',
         musicGameCorrectVersion: '🎧 So wäre es richtig gewesen:',
         musicGameRestarting: '🌈 Keine Herzen mehr – wir beginnen von vorne!',
+        musicGameRestartBanner: 'Neustart! Runde 1',
         musicGameTones: 'Töne lang',
         musicTimbre: 'Klang:',
         timbreXylophone: '🪵 Xylophon',
@@ -2488,6 +2541,7 @@
         musicGameTryAgain: 'Ascolta ancora bene!',
         musicGameCorrectVersion: '🎧 Ecco la versione giusta:',
         musicGameRestarting: '🌈 Cuori finiti – ricominciamo da capo!',
+        musicGameRestartBanner: 'Si ricomincia! Giro 1',
         musicGameTones: 'suoni',
         musicTimbre: 'Suono:',
         timbreXylophone: '🪵 Xilofono',
@@ -5568,7 +5622,7 @@
 
     /* Nachspiel-Spiel: Tonfolge anhoeren und nachtippen (Simon-Prinzip) */
     const musicGameState = {
-      phase: 'idle', // idle | listening | input | feedback | over
+      phase: 'idle', // idle | listening | input | feedback | restarting | over
       sequence: [],
       inputPos: 0,
       lives: 3,
@@ -5625,16 +5679,85 @@
       if (musicGameState.messageKind) msg.classList.add(musicGameState.messageKind);
       if (message) msg.textContent = message;
       else if (musicGameState.phase === 'idle') msg.textContent = t.musicGameIdle;
-      const playing = ['listening', 'input', 'feedback'].includes(musicGameState.phase);
+      const playing = ['listening', 'input', 'feedback', 'restarting'].includes(musicGameState.phase);
       if (listen) listen.classList.toggle('hidden', musicGameState.phase !== 'input');
       if (stop) stop.classList.toggle('hidden', !playing);
       if (startLabel) startLabel.textContent =
         musicGameState.phase === 'over' ? t.musicGameRestart : t.musicGameStart;
     }
 
+    function hideMusicGameRestartOverlay() {
+      const overlay = document.getElementById('music-game-restart-overlay');
+      if (overlay) overlay.classList.remove('is-showing', 'is-leaving');
+      document.querySelectorAll('.sound-pad.is-rainbow')
+        .forEach((pad) => pad.classList.remove('is-rainbow'));
+    }
+
+    // Unuebersehbare Neustart-Animation: grosses Banner mit Pop, drehendem
+    // Symbol, Herzen, die sichtbar wieder auffuellen, Regenbogen-Welle ueber
+    // alle 8 Klangplatten und froehlichem Arpeggio. Dauer ca. 2 Sekunden,
+    // Eingabe ist waehrenddessen gesperrt (Phase 'restarting').
+    function showMusicGameRestart(reached) {
+      const t = TRANSLATIONS[currentLang];
+      musicGameState.phase = 'restarting';
+      musicGameState.sequence = [];
+      musicGameState.inputPos = 0;
+      musicGameState.lives = 0;
+      updateMusicGameUI(t.musicGameRestarting + ' ' + t.musicGameOver + ' ' +
+        reached + ' ' + t.musicGameTones + '.', 'is-wait-msg');
+      const overlay = document.getElementById('music-game-restart-overlay');
+      const title = document.getElementById('music-game-restart-title');
+      const sub = document.getElementById('music-game-restart-sub');
+      const heartEls = overlay
+        ? overlay.querySelectorAll('#music-game-restart-hearts .heart') : [];
+      if (title) title.textContent = t.musicGameRestartBanner;
+      if (sub) sub.textContent = t.musicGameRestarting + ' ' + t.musicGameOver +
+        ' ' + reached + ' ' + t.musicGameTones + '.';
+      heartEls.forEach((h) => h.classList.remove('is-filled'));
+      if (overlay) {
+        overlay.classList.remove('is-leaving');
+        overlay.classList.remove('is-showing');
+        void overlay.offsetWidth; // Pop-Animation neu starten
+        overlay.classList.add('is-showing');
+      }
+      // Froehliches Arpeggio C-E-G-C, deutlich hoerbar.
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        musicGameState.timers.push(setTimeout(() => {
+          if (musicGameState.phase === 'restarting') {
+            playTone(freq, 0.32, 'triangle', 0.15, null, true);
+          }
+        }, i * 140));
+      });
+      // Regenbogen-Welle ueber alle 8 Klangplatten.
+      for (let i = 0; i < 8; i++) {
+        musicGameState.timers.push(setTimeout(() => {
+          if (musicGameState.phase === 'restarting') flashMusicPad(i, 'is-rainbow', 560);
+        }, 120 + i * 95));
+      }
+      // Herzen sichtbar eines nach dem anderen wieder auffuellen.
+      [1, 2, 3].forEach((n, i) => {
+        musicGameState.timers.push(setTimeout(() => {
+          if (musicGameState.phase !== 'restarting') return;
+          musicGameState.lives = n;
+          if (heartEls[n - 1]) heartEls[n - 1].classList.add('is-filled');
+          updateMusicGameUI();
+        }, 420 + i * 360));
+      });
+      musicGameState.timers.push(setTimeout(() => {
+        if (overlay) overlay.classList.add('is-leaving');
+      }, 1720));
+      musicGameState.timers.push(setTimeout(() => {
+        if (activeAppId !== 'music' || musicGameState.phase !== 'restarting') return;
+        hideMusicGameRestartOverlay();
+        musicGameState.lives = 3;
+        nextMusicGameRound();
+      }, 2050));
+    }
+
     function startMusicGame() {
       stopMusicMelody();
       clearMusicGameTimers();
+      hideMusicGameRestartOverlay();
       musicGameState.sequence = [];
       musicGameState.inputPos = 0;
       musicGameState.lives = 3;
@@ -5675,7 +5798,8 @@
 
     function handleMusicPadTap(idx) {
       const t = TRANSLATIONS[currentLang];
-      if (musicGameState.phase === 'listening' || musicGameState.phase === 'feedback') {
+      if (musicGameState.phase === 'listening' || musicGameState.phase === 'feedback' ||
+          musicGameState.phase === 'restarting') {
         // Kleine Rueckmeldung statt stumm ignorieren, keine Strafe.
         flashMusicPad(idx, 'is-wait', 400);
         updateMusicGameUI(t.musicGameListenFirst, 'is-wait-msg');
@@ -5729,19 +5853,9 @@
                 musicGameState.inputPos = 0;
                 updateMusicGameUI(tt.musicGameYourTurn, '');
               } else {
-                // Keine Herzen mehr: erreichte Laenge zeigen, dann
-                // automatisch von vorne beginnen.
-                musicGameState.phase = 'feedback';
-                updateMusicGameUI(tt.musicGameRestarting + ' ' +
-                  tt.musicGameOver + ' ' + reached + ' ' + tt.musicGameTones + '.',
-                  'is-wait-msg');
-                musicGameState.timers.push(setTimeout(() => {
-                  if (activeAppId !== 'music' || musicGameState.phase !== 'feedback') return;
-                  musicGameState.sequence = [];
-                  musicGameState.inputPos = 0;
-                  musicGameState.lives = 3;
-                  nextMusicGameRound();
-                }, 2400));
+                // Keine Herzen mehr: deutliche Neustart-Animation,
+                // danach beginnt das Spiel automatisch von vorne.
+                showMusicGameRestart(reached);
               }
             }
           });
@@ -5751,6 +5865,7 @@
 
     function stopMusicGame(silent) {
       clearMusicGameTimers();
+      hideMusicGameRestartOverlay();
       if (musicGameState.phase !== 'idle') {
         musicGameState.phase = 'idle';
         musicGameState.sequence = [];
