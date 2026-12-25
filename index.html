@@ -1552,21 +1552,6 @@
               <p id="music-subtitle" class="text-xs sm:text-sm text-slate-600">Tippe auf die 8 Klangplatten von C5 bis C6 oder spiele eine Melodie ab.</p>
             </div>
           </div>
-
-          <div class="flex items-center gap-2 flex-wrap">
-            <button onclick="playMusicMelody('scale')" id="music-melody-scale" class="px-3.5 py-2 rounded-2xl bg-cyan-600 hover:bg-cyan-700 text-white font-bold text-sm shadow transition flex items-center gap-1.5">
-              <span>🎼</span>
-              <span id="music-scale-label">Tonleiter</span>
-            </button>
-            <button onclick="playMusicMelody('twinkle')" id="music-melody-twinkle" class="px-3.5 py-2 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow transition flex items-center gap-1.5">
-              <span>⭐</span>
-              <span id="music-twinkle-label">Sternenlied</span>
-            </button>
-            <button onclick="toggleFullscreen()" class="px-3.5 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-sm border border-emerald-300 transition flex items-center gap-1.5">
-              <span>⛶</span>
-              <span class="app-fs-label">Vollbild</span>
-            </button>
-          </div>
         </div>
 
         <!-- Klangfarben-Auswahl -->
@@ -2354,8 +2339,6 @@
         titleMusic: 'Klang- & Musik-Spielbrett',
         descMusic: 'Spiele 8 bunte Klangplatten von C5 bis C6 mit Xylophon, Glocke oder Sanft mit Liedern zum Vorspielen und einem Nachspiel-Spiel!',
         musicSubtitle: 'Tippe auf die 8 Klangplatten von C5 bis C6 oder spiele eine Melodie ab.',
-        musicScale: 'Tonleiter',
-        musicTwinkle: 'Sternenlied',
         musicSongsTitle: '🎶 Lieder vorspielen',
         musicStop: 'Stopp',
         musicGameTitle: '🎧 Nachspiel-Spiel',
@@ -2520,8 +2503,6 @@
         titleMusic: 'Tavola Sonora & Musica',
         descMusic: 'Suona 8 piastre colorate da Do (C5) a Do² (C6) con xilofono, campana o morbido, con canzoni da ascoltare e un gioco del ripeti!',
         musicSubtitle: 'Tocca le 8 piastre sonore da C5 a C6 oppure ascolta una melodia.',
-        musicScale: 'Scala',
-        musicTwinkle: 'Stella lucente',
         musicSongsTitle: '🎶 Ascolta le canzoni',
         musicStop: 'Stop',
         musicGameTitle: '🎧 Gioco del ripeti',
@@ -2713,8 +2694,6 @@
       document.getElementById('desc-music').textContent = t.descMusic;
       document.getElementById('music-title').textContent = t.titleMusic;
       document.getElementById('music-subtitle').textContent = t.musicSubtitle;
-      document.getElementById('music-scale-label').textContent = t.musicScale;
-      document.getElementById('music-twinkle-label').textContent = t.musicTwinkle;
       document.getElementById('music-timbre-label').textContent = t.musicTimbre;
       document.getElementById('timbre-xylophone').textContent = t.timbreXylophone;
       document.getElementById('timbre-bell').textContent = t.timbreBell;
