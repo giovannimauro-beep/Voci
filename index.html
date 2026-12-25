@@ -1862,6 +1862,60 @@
     }
 
 
+
+    // Lob-/Feedback-Varianten: zufaellig rotierend, nie zweimal hintereinander
+    // derselbe Satz. Anzeige-Text und KI-Clip gehoeren immer zusammen.
+    const PRAISE_VARIANTS = {
+      mathCorrect: [
+        { clip: 'mathCorrect', de: '🌟 Richtig! Toll gerechnet!', it: '🌟 Esatto! Ottimo calcolo!' },
+        { clip: 'mathCorrect1', de: '🌟 Fantastisch! Die Rechnung stimmt!', it: '🌟 Fantastico! Il calcolo è giusto!' },
+        { clip: 'mathCorrect2', de: '🌟 Super gemacht!', it: '🌟 Benissimo! Ottimo lavoro!' },
+        { clip: 'mathCorrect3', de: '🌟 Perfekt! Weiter so!', it: '🌟 Perfetto! Continua così!' },
+        { clip: 'mathCorrect4', de: '🌟 Klasse! Richtige Antwort!', it: '🌟 Grande! Risposta giusta!' },
+        { clip: 'mathCorrect5', de: '🌟 Juhu! Alles richtig!', it: '🌟 Evviva! Tutto giusto!' }
+      ],
+      mathTryAgain: [
+        { clip: 'mathTryAgain', de: '💪 Fast! Zähle die Punkte noch einmal.', it: '💪 Quasi! Conta di nuovo i puntini.' },
+        { clip: 'mathTryAgain1', de: '💪 Fast! Versuch es noch einmal in Ruhe.', it: '💪 Quasi! Prova ancora con calma.' },
+        { clip: 'mathTryAgain2', de: '💪 Noch nicht. Zähle langsam mit.', it: '💪 Non ancora. Conta piano piano.' },
+        { clip: 'mathTryAgain3', de: '💪 Gleich geschafft! Schau dir die Punkte gut an.', it: '💪 Ci sei quasi! Guarda bene i puntini.' }
+      ],
+      ttCorrect: [
+        { clip: 'ttCorrect', de: '🌟 Super! Die Uhrzeit stimmt genau!', it: "🌟 Fantastico! L'ora è proprio quella!" },
+        { clip: 'ttCorrect1', de: '🌟 Genau! Die Uhrzeit stimmt!', it: '🌟 Esatto! Ora giusta!' },
+        { clip: 'ttCorrect2', de: '🌟 Super! Du hast die Uhr richtig gelesen!', it: "🌟 Benissimo! Hai letto bene l'orologio!" },
+        { clip: 'ttCorrect3', de: '🌟 Perfekt! Genau hingeschaut!', it: '🌟 Perfetto! Che occhio preciso!' }
+      ],
+      ttWrongRead: [
+        { clip: 'ttWrongRead', de: '💪 Nicht ganz! Schau auf den kurzen Stunden- und langen Minutenzeiger.', it: '💪 Quasi! Guarda la lancetta corta delle ore e quella lunga dei minuti.' },
+        { clip: 'ttWrongRead1', de: '💪 Fast! Prüfe den kurzen Zeiger.', it: '💪 Quasi! Controlla la lancetta corta.' },
+        { clip: 'ttWrongRead2', de: '💪 Noch nicht. Schau zuerst auf die Stunden, dann auf die Minuten.', it: '💪 Non ancora. Guarda prima le ore, poi i minuti.' },
+        { clip: 'ttWrongRead3', de: '💪 Gleich geschafft! Versuch es noch einmal in Ruhe.', it: '💪 Ci sei quasi! Riprova con calma.' }
+      ],
+      pairPrefix: [
+        { clip: 'pairPrefix', de: 'Paar gefunden:', it: 'Coppia trovata:' },
+        { clip: 'pairPrefix1', de: 'Da ist das Paar:', it: 'Ecco la coppia:' },
+        { clip: 'pairPrefix2', de: 'Super, ein Paar:', it: 'Benissimo, coppia:' },
+        { clip: 'pairPrefix3', de: 'Fantastisch, Paar:', it: 'Fantastico, coppia:' }
+      ],
+      winSingle: [
+        { clip: 'winSingle', de: '🎉 Toll gemacht! Alle Paare gefunden!', it: '🎉 Fantastico! Hai trovato tutte le coppie!' },
+        { clip: 'winSingle1', de: '🎉 Juhu! Alle Paare gefunden!', it: '🎉 Evviva! Tutte le coppie trovate!' },
+        { clip: 'winSingle2', de: '🎉 Super! Memory geschafft!', it: '🎉 Benissimo! Memory completato!' },
+        { clip: 'winSingle3', de: '🎉 Perfekt! Was für ein tolles Gedächtnis!', it: '🎉 Perfetto! Che memoria fantastica!' }
+      ]
+    };
+    const lastPraiseIdx = {};
+    function pickPraise(category) {
+      const list = PRAISE_VARIANTS[category];
+      const key = category + ':' + currentLang;
+      let idx = Math.floor(Math.random() * list.length);
+      if (list.length > 1 && idx === lastPraiseIdx[key]) idx = (idx + 1) % list.length;
+      lastPraiseIdx[key] = idx;
+      const v = list[idx];
+      return { text: v[currentLang], clip: v.clip };
+    }
+
     function toggleSpeechEnabled() {
       speechEnabled = !speechEnabled;
       if (!speechEnabled) stopSpeechPlayback();
@@ -3305,7 +3359,8 @@
           playTone(784, 0.14, 'triangle', 0.12, 1046);
 
           const spokenWord = currentLang === 'de' ? firstCard.item.de : firstCard.item.it;
-          speakText(TRANSLATIONS[currentLang].pairFound(spokenWord), null, { queue: true, clips: ['pairPrefix', 'mem-' + firstCard.item.id] });
+          const pairPraise = pickPraise('pairPrefix');
+          speakText(pairPraise.text + ' ' + spokenWord + '!', null, { queue: true, clips: [pairPraise.clip, 'mem-' + firstCard.item.id] });
 
           flippedIndices = [];
           memoryLock = false;
@@ -3331,8 +3386,10 @@
         playSuccessFanfare();
         const t = TRANSLATIONS[currentLang];
         const winText = document.getElementById('memory-win-text');
+        let winSinglePraise = null;
         if (memoryPlayers === 1) {
-          winText.textContent = t.winSingle;
+          winSinglePraise = pickPraise('winSingle');
+          winText.textContent = winSinglePraise.text;
         } else if (scores[1] > scores[2]) {
           winText.textContent = t.winP1;
         } else if (scores[2] > scores[1]) {
@@ -3340,7 +3397,7 @@
         } else {
           winText.textContent = t.winTie;
         }
-        const winClip = memoryPlayers === 1 ? 'winSingle' : (scores[1] > scores[2] ? 'winP1' : (scores[2] > scores[1] ? 'winP2' : 'winTie'));
+        const winClip = memoryPlayers === 1 ? winSinglePraise.clip : (scores[1] > scores[2] ? 'winP1' : (scores[2] > scores[1] ? 'winP2' : 'winTie'));
         speakText(winText.textContent, null, { queue: true, clip: winClip });
         document.getElementById('memory-win-banner').classList.remove('hidden');
       }
@@ -3953,6 +4010,7 @@
     let mathB = 3;
     let mathOp = '+';
     let mathSpokenText = '';
+    let mathSpokenClips = null;
 
     function syncMathControlsUI() {
       document.querySelectorAll('.math-type-btn').forEach((b) => {
@@ -3998,7 +4056,7 @@
     }
 
     function speakCurrentMathQuestion() {
-      if (mathSpokenText) speakText(mathSpokenText);
+      if (mathSpokenText) speakText(mathSpokenText, null, mathSpokenClips ? { clips: mathSpokenClips } : {});
     }
 
     function generateMathQuestion() {
@@ -4016,6 +4074,7 @@
         mathB = 0;
         document.getElementById('math-question-text').textContent = `${t.mathCountPrompt}  ?`;
         mathSpokenText = t.mathCountPrompt;
+        mathSpokenClips = ['mathCountPrompt'];
       } else if (mode === 'add') {
         mathOp = '+';
         currentMathAns = Math.max(2, Math.floor(Math.random() * (mathMaxRange - 1)) + 2);
@@ -4025,6 +4084,7 @@
         mathSpokenText = currentLang === 'de'
           ? `${mathA} plus ${mathB}, wie viel ist das?`
           : `${mathA} più ${mathB}, quanto fa?`;
+        mathSpokenClips = ['num' + mathA, 'mathPlus', 'num' + mathB, 'mathHowMuch'];
       } else {
         mathOp = '-';
         mathA = Math.max(2, Math.floor(Math.random() * mathMaxRange) + 1);
@@ -4034,6 +4094,7 @@
         mathSpokenText = currentLang === 'de'
           ? `${mathA} minus ${mathB}, wie viel ist das?`
           : `${mathA} meno ${mathB}, quanto fa?`;
+        mathSpokenClips = ['num' + mathA, 'mathMinus', 'num' + mathB, 'mathHowMuch'];
       }
 
       document.getElementById('math-feedback').textContent = '';
@@ -4111,10 +4172,11 @@
         mathStreak++; addRecord('mathCorrect'); saveRecord('mathStreakBest', mathStreak);
         updateMathStreakLabel();
         fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-600';
-        fb.textContent = t.mathCorrect;
+        const praise = pickPraise('mathCorrect');
+        fb.textContent = praise.text;
         playSuccessFanfare();
-        speakText(String(chosen));
-        speakText(t.mathCorrect, null, { queue: true, clip: 'mathCorrect' });
+        speakText(String(chosen), null, { clip: 'num' + chosen });
+        speakText(praise.text, null, { queue: true, clip: praise.clip });
         launchMathConfetti();
         setTimeout(() => {
           if (activeAppId === 'math') generateMathQuestion();
@@ -4123,9 +4185,11 @@
         mathStreak = 0;
         updateMathStreakLabel();
         fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-rose-500';
-        fb.textContent = t.mathTryAgain;
+        const encouragement = pickPraise('mathTryAgain');
+        fb.textContent = encouragement.text;
         playTone(240, 0.14, 'sawtooth', 0.08);
-        speakText(t.mathTryAgain, null, { queue: true, clip: 'mathTryAgain' });
+        speakText(String(chosen), null, { clip: 'num' + chosen });
+        speakText(encouragement.text, null, { queue: true, clip: encouragement.clip });
       }
     }
 
@@ -5401,17 +5465,19 @@
             ttScore++; addRecord('ttSolved');
             updateTimeTrainerLabels();
             fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-600';
-            fb.textContent = t.ttCorrect;
+            const praise = pickPraise('ttCorrect');
+            fb.textContent = praise.text;
             playSuccessFanfare();
-            speakText(t.ttCorrect, null, { clip: 'ttCorrect' });
+            speakText(praise.text, null, { clip: praise.clip });
             setTimeout(() => {
               if (activeAppId === 'time-trainer' && ttMode === 'read') newTimeTrainerRound();
             }, 1250);
           } else {
             fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-rose-500';
-            fb.textContent = t.ttWrongRead;
+            const encouragement = pickPraise('ttWrongRead');
+            fb.textContent = encouragement.text;
             playTone(230, 0.14, 'sawtooth', 0.08);
-            speakText(t.ttWrongRead, null, { queue: true, clip: 'ttWrongRead' });
+            speakText(encouragement.text, null, { queue: true, clip: encouragement.clip });
           }
         });
         container.appendChild(btn);
@@ -5427,9 +5493,10 @@
         ttScore++; addRecord('ttSolved');
         updateTimeTrainerLabels();
         fb.className = 'min-h-[32px] font-display text-lg sm:text-xl font-bold text-emerald-600';
-        fb.textContent = t.ttCorrect;
+        const praise = pickPraise('ttCorrect');
+        fb.textContent = praise.text;
         playSuccessFanfare();
-        speakText(t.ttCorrect, null, { clip: 'ttCorrect' });
+        speakText(praise.text, null, { clip: praise.clip });
         setTimeout(() => {
           if (activeAppId === 'time-trainer' && ttMode === 'set') newTimeTrainerRound();
         }, 1250);
