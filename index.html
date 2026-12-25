@@ -1681,12 +1681,19 @@
     function refreshSpeechVoices() {
       if (speechVoicesRefreshing) return;
       speechVoicesRefreshing = true;
-      try { speechVoices = window.speechSynthesis.getVoices() || []; } catch (e) { speechVoices = []; }
-      speechVoicesRefreshing = false;
-      populateVoiceSelect();
+      try {
+        try { speechVoices = window.speechSynthesis.getVoices() || []; } catch (e) { speechVoices = []; }
+        // populateVoiceSelect -> speechVoicePool darf hier NICHT erneut
+        // refreshSpeechVoices aufrufen (Endlosrekursion bei leerer Liste,
+        // z. B. iOS vor dem Laden der Stimmen): Schutzflag bleibt gesetzt.
+        populateVoiceSelect();
+      } finally {
+        speechVoicesRefreshing = false;
+      }
     }
     if ('speechSynthesis' in window) {
-      refreshSpeechVoices();
+      // Niemals das ganze Skript blockieren, falls Stimmen-Laden fehlschlaegt
+      try { refreshSpeechVoices(); } catch (e) {}
       try { window.speechSynthesis.addEventListener('voiceschanged', refreshSpeechVoices); } catch (e) {}
     }
     let speechInterruptToken = 0;
@@ -1723,7 +1730,7 @@
     }
 
     function speechVoicePool(langCode) {
-      if (!speechVoices.length) refreshSpeechVoices();
+      if (!speechVoices.length && !speechVoicesRefreshing) refreshSpeechVoices();
       const prefix = langCode.slice(0, 2).toLowerCase();
       const exact = speechVoices.filter((v) => (v.lang || '').toLowerCase() === langCode.toLowerCase());
       const sameLang = speechVoices.filter((v) => (v.lang || '').toLowerCase().startsWith(prefix));
