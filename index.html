@@ -513,7 +513,7 @@
               Kinder Spielesammlung
             </div>
             <div id="global-site-subtitle" class="text-xs text-slate-500 font-semibold hidden sm:block">
-              8 Lern- & Spielwelten für neugierige Kinder
+              9 Lern- & Spielwelten für neugierige Kinder
             </div>
           </div>
         </div>
@@ -568,7 +568,7 @@
             Was möchtest du heute spielen?
           </h1>
           <p id="home-description" class="text-slate-600 text-sm sm:text-base max-w-2xl">
-            Wähle eines der 8 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.
+            Wähle eines der 9 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.
           </p>
         </div>
 
@@ -589,7 +589,7 @@
         </div>
       </div>
 
-      <!-- Raster mit 8 großen App-Kacheln -->
+      <!-- Raster mit 9 großen App-Kacheln -->
       <div id="apps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <!-- App 1 -->
         <button onclick="openApp('pony')" class="app-card text-left rounded-3xl bg-gradient-to-br from-amber-50 to-orange-100 border-2 border-amber-200/80 p-5 flex flex-col justify-between gap-4 shadow-md">
@@ -764,6 +764,22 @@
           <div class="flex items-center justify-between pt-2 border-t border-rose-200/70 text-rose-950 font-bold text-xs sm:text-sm">
             <span id="start-time-trainer">Spielen starten →</span>
             <span>⏰ 🎯 🗣️</span>
+          </div>
+        </button>
+
+        <!-- App 9: Rally 3D -->
+        <button onclick="openApp('rally')" class="app-card text-left rounded-3xl bg-gradient-to-br from-red-50 to-amber-100 border-2 border-red-200/80 p-5 flex flex-col justify-between gap-4 shadow-md">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-red-400/30 border border-red-300 flex items-center justify-center text-3xl shadow-inner">🏎️</div>
+            <span id="age-rally" class="px-3 py-1 rounded-full bg-red-600 text-white text-xs font-extrabold">ab 5 Jahren</span>
+          </div>
+          <div>
+            <h2 id="title-rally" class="font-display text-xl font-bold text-slate-800 mb-1">Rally 3D</h2>
+            <p id="desc-rally" class="text-slate-600 text-xs sm:text-sm leading-relaxed">Fahre über Hügel und Kurven, sammle Sterne und weiche Kegeln und Steinen aus – mit Pfeiltasten oder Touch-Steuerung!</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-red-200/70 text-red-950 font-bold text-xs sm:text-sm">
+            <span id="start-rally">Spielen starten →</span>
+            <span>🏁 ⭐ 🌲</span>
           </div>
         </button>
       </div>
@@ -1340,6 +1356,37 @@
       </div>
     </section>
 
+    <!-- ==================== APP 9: RALLY 3D ==================== -->
+    <section id="app-rally" class="hidden space-y-4">
+      <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border border-red-200 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-red-100 border border-red-200 flex items-center justify-center text-2xl">🏎️</div>
+          <div>
+            <h2 id="rally-title" class="font-display text-xl sm:text-2xl font-bold text-slate-800">Rally 3D</h2>
+            <p id="rally-subtitle" class="text-slate-600 text-xs sm:text-sm">Lenke mit ◀ ▶ oder den Pfeiltasten, sammle Sterne und weiche Hindernissen aus!</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <span id="rally-score" class="px-3 py-2 rounded-2xl bg-amber-100 text-amber-900 font-extrabold text-sm border border-amber-300">⭐ 0</span>
+          <span id="rally-distance" class="px-3 py-2 rounded-2xl bg-sky-100 text-sky-900 font-extrabold text-sm border border-sky-300">0 m</span>
+          <button onclick="toggleRally()" id="rally-toggle-btn" class="px-4 py-2 rounded-2xl bg-red-600 hover:bg-red-700 active:scale-95 text-white font-bold text-sm shadow transition">▶️ Start</button>
+          <button onclick="resetRally()" id="rally-reset-btn" class="px-3.5 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm border border-slate-200 transition">↺ Neu</button>
+          <button onclick="toggleFullscreen()" class="px-3.5 py-2 rounded-2xl bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-sm border border-emerald-300 transition">⛶ <span class="app-fs-label">Vollbild</span></button>
+        </div>
+      </div>
+      <div class="relative rounded-3xl overflow-hidden shadow-lg border-4 border-white bg-sky-300">
+        <canvas id="rally-canvas" width="960" height="540" class="w-full h-auto block touch-none select-none"></canvas>
+        <div id="rally-message" class="absolute inset-x-0 top-4 flex justify-center pointer-events-none">
+          <span id="rally-message-text" class="px-4 py-2 rounded-full bg-white/90 font-display font-bold text-slate-800 shadow">Bereit? Drücke Start! 🏁</span>
+        </div>
+      </div>
+      <div class="flex items-stretch justify-between gap-3">
+        <button id="rally-left-btn" class="flex-1 py-4 rounded-3xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-display text-3xl font-bold shadow transition select-none touch-none">◀</button>
+        <button id="rally-boost-btn" class="flex-1 py-4 rounded-3xl bg-amber-400 hover:bg-amber-300 active:scale-95 text-slate-900 font-display text-xl font-bold shadow transition select-none touch-none">🚀 Turbo</button>
+        <button id="rally-right-btn" class="flex-1 py-4 rounded-3xl bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-display text-3xl font-bold shadow transition select-none touch-none">▶</button>
+      </div>
+    </section>
+
   </main>
 
   <script>
@@ -1547,11 +1594,11 @@
     const TRANSLATIONS = {
       de: {
         siteTitle: 'Kinder Spielesammlung',
-        siteSubtitle: '8 Lern- & Spielwelten für neugierige Kinder',
+        siteSubtitle: '9 Lern- & Spielwelten für neugierige Kinder',
         homeBtn: 'Obermenü',
         homeBadge: '✨ Spielen, Entdecken & Lernen',
         homeHeading: 'Was möchtest du heute spielen?',
-        homeDesc: 'Wähle eines der 8 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.',
+        homeDesc: 'Wähle eines der 9 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.',
         homeLangLabel: 'Sprache / Lingua',
         startBtn: 'Spielen starten →',
 
@@ -1680,15 +1727,19 @@
         ttSetPrompt: (timeStr) => `Stelle die Zeiger auf ${timeStr} Uhr!`,
         ttCorrect: '🌟 Super! Die Uhrzeit stimmt genau!',
         ttWrongRead: '💪 Nicht ganz! Schau auf den kurzen Stunden- und langen Minutenzeiger.',
-        ttWrongSet: (curStr) => `💪 Aktuell steht die Uhr auf ${curStr}. Probiere es noch einmal!`
+        ttWrongSet: (curStr) => `💪 Aktuell steht die Uhr auf ${curStr}. Probiere es noch einmal!`,
+
+        ageRally: 'ab 5 Jahren',
+        titleRally: 'Rally 3D',
+        descRally: 'Fahre über Hügel und Kurven, sammle Sterne und weiche Kegeln und Steinen aus – mit Pfeiltasten oder Touch-Steuerung!'
       },
       it: {
         siteTitle: 'Raccolta Giochi Bambini',
-        siteSubtitle: '8 mondi di gioco e apprendimento per bambini curiosi',
+        siteSubtitle: '9 mondi di gioco e apprendimento per bambini curiosi',
         homeBtn: 'Menu principale',
         homeBadge: '✨ Giocare, Scoprire & Imparare',
         homeHeading: 'Cosa ti piacerebbe giocare oggi?',
-        homeDesc: 'Scegli una delle 8 avventure. Tutti i giochi funzionano in tedesco e italiano, con audio, lettura vocale e schermo intero.',
+        homeDesc: 'Scegli una delle 9 avventure. Tutti i giochi funzionano in tedesco e italiano, con audio, lettura vocale e schermo intero.',
         homeLangLabel: 'Lingua / Sprache',
         startBtn: 'Inizia a giocare →',
 
@@ -1817,7 +1868,11 @@
         ttSetPrompt: (timeStr) => `Sposta le lancette sulle ${timeStr}!`,
         ttCorrect: "🌟 Bravissimo! L'ora è proprio quella!",
         ttWrongRead: '💪 Quasi! Guarda la lancetta corta delle ore e quella lunga dei minuti.',
-        ttWrongSet: (curStr) => `💪 Ora segna le ${curStr}. Riprova!`
+        ttWrongSet: (curStr) => `💪 Ora segna le ${curStr}. Riprova!`,
+
+        ageRally: 'dai 5 anni',
+        titleRally: 'Rally 3D',
+        descRally: 'Guida tra colline e curve, raccogli le stelle ed evita coni e sassi – con le frecce o i comandi touch!'
       }
     };
 
@@ -1982,6 +2037,13 @@
       document.getElementById('tt-next-label').textContent = t.ttNext;
       if (typeof updateTimeTrainerLabels === 'function') updateTimeTrainerLabels();
 
+      // App 9
+      document.getElementById('age-rally').textContent = t.ageRally;
+      document.getElementById('title-rally').textContent = t.titleRally;
+      document.getElementById('desc-rally').textContent = t.descRally;
+      document.getElementById('rally-title').textContent = t.titleRally;
+      if (typeof updateRallyLabels === 'function') updateRallyLabels();
+
       syncSpeechUI();
       syncSoundUI();
       syncFullscreenUI();
@@ -1990,7 +2052,7 @@
     }
 
     /* =========================================================================
-       NAVIGATION ZWISCHEN OBERMENÜ UND DEN 8 APPS
+       NAVIGATION ZWISCHEN OBERMENÜ UND DEN 9 APPS
        ========================================================================= */
     const APP_SECTION_MAP = {
       pony: 'app-pony',
@@ -2000,7 +2062,8 @@
       clock: 'app-mouse-clock',
       typing: 'app-typing',
       music: 'app-music',
-      'time-trainer': 'app-time-trainer'
+      'time-trainer': 'app-time-trainer',
+      rally: 'app-rally'
     };
 
     function openApp(appKey) {
@@ -2036,6 +2099,8 @@
         renderSoundPads();
       } else if (appKey === 'time-trainer') {
         initTimeTrainer();
+      } else if (appKey === 'rally') {
+        initRally();
       }
 
       playTone(620, 0.08, 'sine', 0.1);
@@ -2072,6 +2137,7 @@
       const muPanel = document.getElementById('mu-panel');
       if (muPanel) muPanel.hidden = true;
       clearTypingFadeTimer();
+      if (typeof stopRallyLoop === 'function') stopRallyLoop();
     }
 
     /* =========================================================================
@@ -4692,6 +4758,319 @@
       document.getElementById('tt-score-label').textContent = `${t.ttScore}: ${ttScore} ⭐`;
       document.getElementById('tt-prompt-text').textContent = getTimeTrainerPromptText();
     }
+
+
+    /* =========================================================================
+       APP 9: RALLY 3D (Pseudo-3D Canvas-Rennspiel für Kinder)
+       ========================================================================= */
+    const RALLY_TEXT = {
+      de: { subtitle: 'Lenke mit ◀ ▶ oder den Pfeiltasten, sammle Sterne und weiche Hindernissen aus!',
+            start: '▶️ Start', pause: '⏸️ Pause', resume: '▶️ Weiter', reset: '↺ Neu', boost: '🚀 Turbo',
+            ready: 'Bereit? Drücke Start! 🏁', go: 'Los geht’s! 🏎️💨', star: '⭐ Stern gesammelt!',
+            crash: '💥 Ups! Langsamer weiterfahren …', paused: '⏸️ Pause' },
+      it: { subtitle: 'Guida con ◀ ▶ o le frecce, raccogli le stelle ed evita gli ostacoli!',
+            start: '▶️ Via', pause: '⏸️ Pausa', resume: '▶️ Continua', reset: '↺ Nuova', boost: '🚀 Turbo',
+            ready: 'Pronto? Premi Via! 🏁', go: 'Si parte! 🏎️💨', star: '⭐ Stella raccolta!',
+            crash: '💥 Ops! Rallenta e continua …', paused: '⏸️ Pausa' }
+    };
+    let rallyAnimId = null;
+    let rallyRunning = false;
+    let rallyStarted = false;
+    let rallyKeys = { left: false, right: false, boost: false };
+    let rallyState = null;
+
+    function newRallyState() {
+      return { x: 0, speed: 0, distance: 0, stars: 0, scroll: 0, curve: 0, curveTarget: 0,
+               curveTimer: 0, spawnTimer: 40, items: [], shake: 0, invuln: 0, msgTimer: 0, dust: [] };
+    }
+    function rallyText() { return RALLY_TEXT[currentLang] || RALLY_TEXT.de; }
+
+    function updateRallyLabels() {
+      const t = rallyText();
+      const sub = document.getElementById('rally-subtitle'); if (sub) sub.textContent = t.subtitle;
+      const btn = document.getElementById('rally-toggle-btn');
+      if (btn) btn.textContent = rallyRunning ? t.pause : (rallyStarted ? t.resume : t.start);
+      const rst = document.getElementById('rally-reset-btn'); if (rst) rst.textContent = t.reset;
+      const bst = document.getElementById('rally-boost-btn'); if (bst) bst.textContent = t.boost;
+      if (!rallyStarted) setRallyMessage(t.ready, true);
+      updateRallyHud();
+    }
+    function setRallyMessage(text, sticky) {
+      const el = document.getElementById('rally-message-text');
+      if (el) el.textContent = text;
+      if (rallyState) rallyState.msgTimer = sticky ? 99999 : 110;
+    }
+    function updateRallyHud() {
+      if (!rallyState) return;
+      const sc = document.getElementById('rally-score');
+      const di = document.getElementById('rally-distance');
+      if (sc) sc.textContent = '⭐ ' + rallyState.stars;
+      if (di) di.textContent = Math.floor(rallyState.distance) + ' m';
+    }
+    function initRally() {
+      if (!rallyState) rallyState = newRallyState();
+      updateRallyLabels();
+      drawRally();
+    }
+    function resetRally() {
+      rallyState = newRallyState();
+      rallyRunning = false; rallyStarted = false;
+      stopRallyLoop(); updateRallyLabels(); drawRally();
+      playTone(440, 0.08, 'sine', 0.1);
+    }
+    function toggleRally() {
+      if (rallyRunning) {
+        rallyRunning = false; stopRallyLoop();
+        setRallyMessage(rallyText().paused, true);
+      } else {
+        rallyRunning = true; rallyStarted = true;
+        setRallyMessage(rallyText().go, false);
+        playTone(660, 0.1, 'triangle', 0.12, 990);
+        startRallyLoop();
+      }
+      updateRallyLabels();
+    }
+    function startRallyLoop() {
+      if (rallyAnimId) return;
+      const step = () => {
+        if (!rallyRunning || activeAppId !== 'rally') { rallyAnimId = null; return; }
+        updateRally(); drawRally();
+        rallyAnimId = requestAnimationFrame(step);
+      };
+      rallyAnimId = requestAnimationFrame(step);
+    }
+    function stopRallyLoop() {
+      if (rallyAnimId) cancelAnimationFrame(rallyAnimId);
+      rallyAnimId = null;
+      if (rallyRunning) { rallyRunning = false; updateRallyLabels(); }
+    }
+    function updateRally() {
+      const st = rallyState;
+      const targetSpeed = rallyKeys.boost ? 2.1 : 1.25;
+      st.speed += (targetSpeed - st.speed) * 0.02;
+      const steer = (rallyKeys.right ? 1 : 0) - (rallyKeys.left ? 1 : 0);
+      st.x += steer * 0.028 * (0.6 + st.speed * 0.5);
+      st.x -= st.curve * 0.0016 * st.speed; // Kurve drückt das Auto nach außen
+      st.x = Math.max(-1.35, Math.min(1.35, st.x));
+      st.distance += st.speed * 0.55;
+      st.scroll += st.speed * 0.045;
+      if (--st.curveTimer <= 0) {
+        st.curveTarget = (Math.random() * 2 - 1) * 1.6;
+        st.curveTimer = 260 + Math.random() * 260;
+      }
+      st.curve += (st.curveTarget - st.curve) * 0.004;
+      if (st.shake > 0) st.shake--;
+      if (st.invuln > 0) st.invuln--;
+      if (st.msgTimer > 0 && st.msgTimer < 90000) st.msgTimer--;
+
+      if (--st.spawnTimer <= 0) {
+        st.spawnTimer = 55 + Math.random() * 70;
+        const lane = [-0.62, 0, 0.62][Math.floor(Math.random() * 3)];
+        const kind = Math.random() < 0.45 ? 'star' : (Math.random() < 0.5 ? 'cone' : 'rock');
+        st.items.push({ lane: lane, z: 1, kind: kind, done: false });
+      }
+      st.items.forEach((it) => {
+        it.z -= 0.0038 * st.speed;
+        if (!it.done && it.z < 0.055) {
+          it.done = true;
+          const hit = Math.abs(it.lane - st.x) < 0.34;
+          if (hit && it.kind === 'star') {
+            st.stars++; setRallyMessage(rallyText().star, false);
+            playTone(880, 0.12, 'sine', 0.14, 1320);
+          } else if (hit && st.invuln === 0) {
+            st.speed = 0.35; st.shake = 16; st.invuln = 90;
+            setRallyMessage(rallyText().crash, false);
+            playTone(160, 0.22, 'sawtooth', 0.1, 90);
+          }
+        }
+      });
+      st.items = st.items.filter((it) => it.z > -0.05);
+      // Staub hinter den Rädern
+      if (Math.random() < 0.7) st.dust.push({ x: st.x + (Math.random() - 0.5) * 0.3, life: 22, r: 4 + Math.random() * 8 });
+      st.dust.forEach((d) => { d.life--; d.r += 0.7; });
+      st.dust = st.dust.filter((d) => d.life > 0);
+      updateRallyHud();
+    }
+    function drawRally() {
+      const canvas = document.getElementById('rally-canvas');
+      if (!canvas || !rallyState) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height, horizon = H * 0.42;
+      const st = rallyState;
+      ctx.save();
+      if (st.shake > 0) ctx.translate((Math.random() - 0.5) * st.shake, (Math.random() - 0.5) * st.shake * 0.6);
+      // Himmel, Sonne, Wolken
+      const sky = ctx.createLinearGradient(0, 0, 0, horizon);
+      sky.addColorStop(0, '#38bdf8'); sky.addColorStop(1, '#bae6fd');
+      ctx.fillStyle = sky; ctx.fillRect(-20, -20, W + 40, horizon + 20);
+      ctx.fillStyle = '#fde047'; ctx.beginPath(); ctx.arc(W * 0.85, H * 0.13, 42, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,0.92)';
+      [[0.16, 0.12, 1], [0.45, 0.08, 0.7], [0.66, 0.18, 0.85]].forEach((c) => {
+        const cx = ((c[0] * W - st.scroll * 14 * c[2]) % (W + 220) + W + 220) % (W + 220) - 110;
+        const cy = c[1] * H, r = 26 * c[2];
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.arc(cx + r, cy + 4, r * 0.75, 0, Math.PI * 2); ctx.arc(cx - r, cy + 5, r * 0.7, 0, Math.PI * 2); ctx.fill();
+      });
+      // Berge und Wiese
+      ctx.fillStyle = '#7dd3a8';
+      ctx.beginPath(); ctx.moveTo(-20, horizon);
+      for (let i = 0; i <= 8; i++) ctx.lineTo((W / 8) * i, horizon - 46 - Math.abs(Math.sin(i * 1.7 + 1)) * 78);
+      ctx.lineTo(W + 20, horizon); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#4ade80'; ctx.fillRect(-20, horizon, W + 40, H - horizon + 20);
+      // Strasse in Segmenten (Kurve + Streifen)
+      const segs = 26;
+      for (let i = segs - 1; i >= 0; i--) {
+        const z1 = i / segs, z2 = (i + 1) / segs;
+        const y1 = horizon + Math.pow(1 - z1, 2.4) * (H - horizon);
+        const y2 = horizon + Math.pow(1 - z2, 2.4) * (H - horizon);
+        const cx1 = W / 2 + st.curve * Math.pow(z1, 2) * W * 0.34 - st.x * (1 - z1) * W * 0.16;
+        const cx2 = W / 2 + st.curve * Math.pow(z2, 2) * W * 0.34 - st.x * (1 - z2) * W * 0.16;
+        const w1 = 26 + Math.pow(1 - z1, 1.7) * W * 0.40;
+        const w2 = 26 + Math.pow(1 - z2, 1.7) * W * 0.40;
+        const band = Math.floor(i + st.scroll * 8) % 2 === 0;
+        // Randsteine rot/weiss
+        ctx.fillStyle = band ? '#ef4444' : '#f8fafc';
+        ctx.beginPath();
+        ctx.moveTo(cx1 - w1 * 1.09, y1); ctx.lineTo(cx1 + w1 * 1.09, y1);
+        ctx.lineTo(cx2 + w2 * 1.09, y2); ctx.lineTo(cx2 - w2 * 1.09, y2);
+        ctx.closePath(); ctx.fill();
+        // Fahrbahn
+        ctx.fillStyle = band ? '#b45309' : '#92400e'; // Rally-Schotter
+        ctx.beginPath();
+        ctx.moveTo(cx1 - w1, y1); ctx.lineTo(cx1 + w1, y1);
+        ctx.lineTo(cx2 + w2, y2); ctx.lineTo(cx2 - w2, y2);
+        ctx.closePath(); ctx.fill();
+        // Mittellinie
+        if (band) {
+          ctx.fillStyle = 'rgba(255,255,255,0.85)';
+          const mw1 = Math.max(1.5, w1 * 0.035), mw2 = Math.max(1, w2 * 0.035);
+          ctx.beginPath();
+          ctx.moveTo(cx1 - mw1, y1); ctx.lineTo(cx1 + mw1, y1);
+          ctx.lineTo(cx2 + mw2, y2); ctx.lineTo(cx2 - mw2, y2);
+          ctx.closePath(); ctx.fill();
+        }
+        // Bäume am Strassenrand
+        if (i % 3 === 0) {
+          [-1, 1].forEach((side) => {
+            const tx = cx1 + side * w1 * 1.45, th = 14 + Math.pow(1 - z1, 1.8) * 120;
+            ctx.fillStyle = '#92400e'; ctx.fillRect(tx - th * 0.05, y1 - th * 0.32, th * 0.1, th * 0.32);
+            ctx.fillStyle = '#15803d';
+            ctx.beginPath(); ctx.moveTo(tx, y1 - th); ctx.lineTo(tx - th * 0.34, y1 - th * 0.28); ctx.lineTo(tx + th * 0.34, y1 - th * 0.28); ctx.closePath(); ctx.fill();
+          });
+        }
+      }
+      // Sterne & Hindernisse (fern -> nah)
+      const proj = (lane, z) => {
+        const y = horizon + Math.pow(1 - z, 2.4) * (H - horizon);
+        const w = 26 + Math.pow(1 - z, 1.7) * W * 0.40;
+        const cx = W / 2 + st.curve * Math.pow(z, 2) * W * 0.34 - st.x * (1 - z) * W * 0.16;
+        return { x: cx + lane * w, y: y, s: 0.12 + Math.pow(1 - z, 1.8) * 1.5 };
+      };
+      [...st.items].sort((a, b) => b.z - a.z).forEach((it) => {
+        if (it.z < 0) return;
+        const p = proj(it.lane, it.z), s = p.s;
+        ctx.save(); ctx.translate(p.x, p.y);
+        if (it.kind === 'star') {
+          ctx.font = Math.round(54 * s) + 'px serif'; ctx.textAlign = 'center';
+          ctx.fillText('⭐', 0, -18 * s + Math.sin(Date.now() / 220 + it.lane * 9) * 5 * s);
+        } else if (it.kind === 'cone') {
+          ctx.fillStyle = '#f97316';
+          ctx.beginPath(); ctx.moveTo(0, -64 * s); ctx.lineTo(-24 * s, 0); ctx.lineTo(24 * s, 0); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.fillRect(-13 * s, -34 * s, 26 * s, 11 * s);
+          ctx.fillStyle = '#ea580c'; ctx.fillRect(-28 * s, -5 * s, 56 * s, 7 * s);
+        } else {
+          ctx.fillStyle = '#78716c';
+          ctx.beginPath(); ctx.ellipse(0, -16 * s, 34 * s, 22 * s, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#a8a29e';
+          ctx.beginPath(); ctx.ellipse(-10 * s, -26 * s, 18 * s, 12 * s, 0, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.restore();
+      });
+      // Staub
+      st.dust.forEach((d) => {
+        const p = proj(d.x, 0.02);
+        ctx.fillStyle = 'rgba(214,180,140,' + Math.min(0.5, d.life / 44) + ')';
+        ctx.beginPath(); ctx.arc(p.x, H - 26, d.r, 0, Math.PI * 2); ctx.fill();
+      });
+      drawRallyCar(ctx, W, H, st);
+      ctx.restore();
+    }
+    function drawRallyCar(ctx, W, H, st) {
+      const steer = (rallyKeys.right ? 1 : 0) - (rallyKeys.left ? 1 : 0);
+      const carX = W / 2 + st.x * W * 0.30;
+      const carY = H - 18 + Math.sin(Date.now() / 70) * (rallyRunning ? 2.2 : 0);
+      const cw = 210, ch = 118;
+      ctx.save(); ctx.translate(carX, carY); ctx.rotate(steer * 0.045);
+      if (st.invuln > 0 && Math.floor(Date.now() / 110) % 2 === 0) ctx.globalAlpha = 0.55;
+      // Schatten
+      ctx.fillStyle = 'rgba(0,0,0,0.28)';
+      ctx.beginPath(); ctx.ellipse(0, 4, cw * 0.56, 20, 0, 0, Math.PI * 2); ctx.fill();
+      // Räder
+      ctx.fillStyle = '#1e293b';
+      [[-cw * 0.46, -34], [cw * 0.46, -34]].forEach((wh) => {
+        ctx.beginPath(); ctx.ellipse(wh[0], wh[1], 26, 36, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e2e8f0'; ctx.beginPath(); ctx.arc(wh[0], wh[1], 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#1e293b';
+      });
+      // Karosserie
+      const body = ctx.createLinearGradient(0, -ch, 0, 0);
+      body.addColorStop(0, '#f87171'); body.addColorStop(1, '#dc2626');
+      ctx.fillStyle = body;
+      ctx.beginPath();
+      ctx.moveTo(-cw / 2, -8); ctx.lineTo(-cw / 2, -52);
+      ctx.quadraticCurveTo(-cw / 2, -78, -cw * 0.34, -82);
+      ctx.lineTo(cw * 0.34, -82);
+      ctx.quadraticCurveTo(cw / 2, -78, cw / 2, -52);
+      ctx.lineTo(cw / 2, -8); ctx.quadraticCurveTo(0, 8, -cw / 2, -8);
+      ctx.closePath(); ctx.fill();
+      // Kabine & Fenster
+      ctx.fillStyle = '#991b1b';
+      ctx.beginPath();
+      ctx.moveTo(-cw * 0.33, -80); ctx.lineTo(-cw * 0.24, -ch);
+      ctx.quadraticCurveTo(0, -ch - 12, cw * 0.24, -ch);
+      ctx.lineTo(cw * 0.33, -80); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#bae6fd';
+      ctx.beginPath();
+      ctx.moveTo(-cw * 0.27, -84); ctx.lineTo(-cw * 0.20, -ch + 4);
+      ctx.quadraticCurveTo(0, -ch - 5, cw * 0.20, -ch + 4);
+      ctx.lineTo(cw * 0.27, -84); ctx.closePath(); ctx.fill();
+      // Heckspoiler, Streifen, Lichter, Auspuff
+      ctx.fillStyle = '#1e293b'; ctx.fillRect(-cw * 0.52, -104, cw * 1.04, 13);
+      ctx.fillRect(-cw * 0.36, -92, 12, 16); ctx.fillRect(cw * 0.36 - 12, -92, 12, 16);
+      ctx.fillStyle = '#facc15'; ctx.fillRect(-16, -82, 32, 66);
+      ctx.fillStyle = '#fff7ed';
+      ctx.beginPath(); ctx.ellipse(-cw * 0.36, -44, 24, 13, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cw * 0.36, -44, 24, 13, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#450a0a';
+      ctx.beginPath(); ctx.ellipse(-cw * 0.36, -44, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cw * 0.36, -44, 11, 7, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#334155';
+      ctx.beginPath(); ctx.ellipse(-cw * 0.30, -6, 15, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(cw * 0.30, -6, 15, 8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.restore();
+    }
+    // Steuerung: Tastatur + Touch-Buttons
+    document.addEventListener('keydown', (e) => {
+      if (activeAppId !== 'rally') return;
+      if (e.key === 'ArrowLeft') { rallyKeys.left = true; e.preventDefault(); }
+      if (e.key === 'ArrowRight') { rallyKeys.right = true; e.preventDefault(); }
+      if (e.key === 'ArrowUp' || e.key === ' ') { rallyKeys.boost = true; e.preventDefault(); }
+    });
+    document.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft') rallyKeys.left = false;
+      if (e.key === 'ArrowRight') rallyKeys.right = false;
+      if (e.key === 'ArrowUp' || e.key === ' ') rallyKeys.boost = false;
+    });
+    [['rally-left-btn', 'left'], ['rally-right-btn', 'right'], ['rally-boost-btn', 'boost']].forEach((pair) => {
+      const el = document.getElementById(pair[0]);
+      if (!el) return;
+      const on = (e) => { e.preventDefault(); rallyKeys[pair[1]] = true; };
+      const off = (e) => { e.preventDefault(); rallyKeys[pair[1]] = false; };
+      el.addEventListener('pointerdown', on);
+      el.addEventListener('pointerup', off);
+      el.addEventListener('pointerleave', off);
+      el.addEventListener('pointercancel', off);
+      el.addEventListener('contextmenu', (e) => e.preventDefault());
+    });
 
     /* =========================================================================
        START-INITIALISIERUNG MIT GESPEICHERTEN EINSTELLUNGEN
