@@ -1190,6 +1190,7 @@
           <button onclick="loadColoringTemplate('butterfly')" data-tpl="butterfly" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tpl-butterfly">🦋 Schmetterling</button>
           <button onclick="loadColoringTemplate('castle')" data-tpl="castle" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tpl-castle">🏰 Schloss</button>
           <button onclick="loadColoringTemplate('rocket')" data-tpl="rocket" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tpl-rocket">🚀 Rakete</button>
+          <button onclick="loadColoringTemplate('christmas')" data-tpl="christmas" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tpl-christmas">🎄 Weihnachtsbaum</button>
           <button onclick="loadColoringTemplate('blank')" data-tpl="blank" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tpl-blank">📄 Leeres Blatt</button>
         </div>
 
@@ -1882,6 +1883,7 @@
         tplButterfly: '🦋 Schmetterling',
         tplCastle: '🏰 Schloss',
         tplRocket: '🚀 Rakete',
+        tplChristmas: '🎄 Weihnachtsbaum',
         tplBlank: '📄 Leeres Blatt',
         toolBrush: '🖌️ Pinsel',
         toolFill: '🪣 Eimer',
@@ -2023,6 +2025,7 @@
         tplButterfly: '🦋 Farfalla',
         tplCastle: '🏰 Castello',
         tplRocket: '🚀 Razzo',
+        tplChristmas: '🎄 Albero di Natale',
         tplBlank: '📄 Foglio bianco',
         toolBrush: '🖌️ Pennello',
         toolFill: '🪣 Secchiello',
@@ -2187,6 +2190,7 @@
       document.getElementById('tpl-butterfly').textContent = t.tplButterfly;
       document.getElementById('tpl-castle').textContent = t.tplCastle;
       document.getElementById('tpl-rocket').textContent = t.tplRocket;
+      document.getElementById('tpl-christmas').textContent = t.tplChristmas;
       document.getElementById('tpl-blank').textContent = t.tplBlank;
       document.getElementById('tool-brush').textContent = t.toolBrush;
       document.getElementById('tool-fill').textContent = t.toolFill;
@@ -3563,6 +3567,59 @@
         [[-52, 140], [54, 132], [-38, 176], [42, 182]].forEach((sp) => {
           drawStarShape(ctx, sp[0], sp[1], 4, 9, 3.5);
         });
+      } else if (tpl === 'christmas') {
+        // Mond mit Kratern, Sterne, Schneeflocken
+        circ(-128, -126, 34);
+        circ(-140, -138, 7); circ(-114, -112, 5); circ(-142, -106, 4);
+        [[128, -142, 15], [154, -62, 11], [-154, -28, 11], [112, -88, 9], [-96, -162, 9]].forEach((st) => {
+          drawStarShape(ctx, st[0], st[1], 4, st[2], st[2] * 0.4);
+        });
+        [[-62, -148], [66, -118], [-84, -64], [142, 6], [-146, 52], [88, -158], [-40, -104], [58, -70]].forEach((sn) => {
+          circ(sn[0], sn[1], 4);
+        });
+        // Schneehuegel
+        curve(-180, 122, -90, 90, 50, 98, 180, 126);
+        curve(-180, 150, -70, 122, 80, 128, 180, 154);
+        // Stamm + Topf mit Band und Punkt
+        path([[-14, 114], [14, 114], [18, 142], [-18, 142]], true);
+        path([[-36, 142], [36, 142], [27, 172], [-27, 172]], true);
+        path([[-32, 157], [32, 157]]);
+        circ(0, 164, 4.5);
+        // Baum mit vier Etagen
+        path([[0, -128], [34, -64], [18, -64], [52, -8], [32, -8], [72, 52], [48, 52], [92, 116],
+              [-92, 116], [-48, 52], [-72, 52], [-32, -8], [-52, -8], [-18, -64], [-34, -64]], true);
+        // Girlanden mit Perlen
+        [[-50, 22], [4, 38], [62, 56], [100, 76]].forEach((g) => {
+          curve(-g[1], g[0], -g[1] * 0.4, g[0] + 18, g[1] * 0.4, g[0] + 18, g[1], g[0]);
+          [-0.62, -0.3, 0, 0.3, 0.62].forEach((t) => {
+            circ(g[1] * t, g[0] + 13.5 * (1 - t * t), 3.5);
+          });
+        });
+        // Kugeln mit Aufhaenger und Glanzpunkt
+        [[0, -88, 10], [-16, -30, 10], [18, -28, 9], [-30, 28, 11], [2, 24, 10], [34, 30, 10],
+         [-44, 82, 11], [-12, 76, 10], [24, 80, 11], [54, 90, 9], [0, 104, 9]].forEach((o) => {
+          circ(o[0], o[1], o[2]);
+          path([[o[0], o[1] - o[2]], [o[0], o[1] - o[2] - 7]]);
+          circ(o[0] - 3, o[1] - 3, 2.5);
+        });
+        // Kleine Sterne am Baum
+        [[14, -52], [-24, 6], [40, 58], [-52, 62]].forEach((st) => {
+          drawStarShape(ctx, st[0], st[1], 5, 8, 3.6);
+        });
+        // Stern auf der Spitze mit Kreis
+        drawStarShape(ctx, 0, -150, 5, 26, 11);
+        circ(0, -150, 5);
+        // Geschenke mit Deckel, Band und Schleife
+        const gift = (x, y, gw, gh) => {
+          rect(x, y, gw, gh, 3);
+          rect(x - 4, y - 11, gw + 8, 12, 3);
+          path([[x + gw / 2, y - 11], [x + gw / 2, y + gh]]);
+          ell(x + gw / 2 - 11, y - 19, 10, 7, -0.5);
+          ell(x + gw / 2 + 11, y - 19, 10, 7, 0.5);
+        };
+        gift(-152, 132, 56, 38);
+        gift(98, 134, 58, 36);
+        gift(-94, 146, 42, 26);
       }
 
       ctx.restore();
