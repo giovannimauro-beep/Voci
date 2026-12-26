@@ -2178,7 +2178,7 @@
     let vociAudioPromise = null;
     // Bei jedem Audio-Update erhoehen: verhindert Versions-Mix aus neuem
     // index.html und altem gecachtem voci-audio.js (Fallback-Geraete-Stimme).
-    const VOCI_AUDIO_VERSION = '20261226-letters-1';
+    const VOCI_AUDIO_VERSION = '20261226-voicefix-1';
 
     function loadVociAudio(forceReload = false) {
       if (!forceReload && window.VOCI_AUDIO && window.VOCI_AUDIO_VERSION === VOCI_AUDIO_VERSION) {

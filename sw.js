@@ -1,6 +1,6 @@
 /* Offline-Cache fuer die Kinder Spielesammlung */
-const CACHE = 'spielesammlung-v20';
-const AUDIO_VERSION = '20261226-letters-1';
+const CACHE = 'spielesammlung-v21';
+const AUDIO_VERSION = '20261226-voicefix-1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg',
   './voci-audio.js?v=' + AUDIO_VERSION, './animal-sounds.js?v=' + AUDIO_VERSION];
 self.addEventListener('install', (e) => {
