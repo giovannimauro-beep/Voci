@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="10 Lern- und Spielwelten für Kinder auf Deutsch und Italienisch: Pony, Memory, Malbuch, Rechnen, Maus-Uhr, Tippen, Musik, Tierstimmen, Uhrzeit-Trainer und Rally 3D. / 10 giochi per bambini in tedesco e italiano." />
+  <meta name="description" content="11 Lern- und Spielwelten für Kinder auf Deutsch und Italienisch: Pony, Memory, Malbuch, Rechnen, Maus-Uhr, Tippen, Musik, Tierstimmen, Buchstaben, Uhrzeit-Trainer und Rally 3D. / 11 giochi per bambini in tedesco e italiano." />
   <meta name="theme-color" content="#f59e0b" />
   <meta property="og:title" content="Kinder Spielesammlung — Raccolta Giochi Bambini" />
   <meta property="og:description" content="Spielen, Entdecken & Lernen auf Deutsch und Italienisch. / Giocare, scoprire e imparare in tedesco e italiano." />
@@ -53,6 +53,60 @@
       outline: 4px solid #0284c7;
       outline-offset: 3px;
     }
+
+    /* App 11: Buchstaben lernen / Impara le lettere */
+    .letter-stage {
+      position: relative; overflow: hidden; text-align: center;
+      border-radius: 1.5rem; padding: 1rem 1rem 1.15rem;
+      background: linear-gradient(160deg, #fef9c3, #fbcfe8 55%, #bae6fd);
+      border: 3px solid #ffffff; box-shadow: 0 14px 30px -12px rgba(15,23,42,0.35);
+      transition: background 0.35s ease;
+    }
+    .letter-stage.is-quiz { padding: 0.7rem 1rem 0.85rem; }
+    .letter-stage-big {
+      display: inline-block; line-height: 1; font-weight: 900; color: #1e293b;
+      font-size: clamp(5rem, 22vw, 8.5rem);
+      text-shadow: 0 4px 0 rgba(255,255,255,0.8), 0 14px 22px rgba(15,23,42,0.22);
+    }
+    .letter-stage.is-quiz .letter-stage-big { font-size: clamp(3.4rem, 15vw, 5.2rem); }
+    .letter-stage-big.is-jumping { animation: animalJump 0.85s cubic-bezier(0.34,1.56,0.64,1) both; }
+    .letter-stage-word {
+      font-size: clamp(1.9rem, 7.5vw, 3.2rem); font-weight: 900; line-height: 1.15;
+      color: #1e293b; overflow-wrap: break-word;
+    }
+    .letter-stage-word .letter-first { color: #dc2626; text-decoration: underline; text-decoration-thickness: 0.12em; text-underline-offset: 0.12em; }
+    .letter-stage-emoji { font-size: clamp(2.6rem, 10vw, 4rem); line-height: 1.1; }
+    .letter-btn {
+      min-height: 92px; border-radius: 1.3rem; padding: 0.55rem 0.25rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.1rem;
+      border: 3px solid rgba(255,255,255,0.9);
+      box-shadow: 0 10px 22px -10px rgba(15,23,42,0.35);
+      transition: transform 0.12s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.15s ease, filter 0.15s ease;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    .letter-btn:hover { transform: translateY(-4px); filter: brightness(1.05); }
+    .letter-btn:active { transform: scale(0.94); }
+    .letter-btn.is-active { box-shadow: 0 0 0 5px rgba(250,204,21,0.95), 0 0 0 10px rgba(255,255,255,0.9), 0 14px 26px -10px rgba(15,23,42,0.45); filter: brightness(1.08) saturate(1.2); }
+    .letter-btn-letters { font-weight: 900; color: #1e293b; line-height: 1; pointer-events: none; font-size: clamp(2.1rem, 9vw, 3rem); }
+    .letter-btn-letters .lower { font-size: 0.72em; opacity: 0.75; }
+    .letter-btn-emoji { font-size: 1.35rem; line-height: 1.1; pointer-events: none; }
+    #letter-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+    @media (min-width: 640px) { #letter-grid { grid-template-columns: repeat(6, minmax(0,1fr)); } }
+    @media (min-width: 1024px) { #letter-grid { grid-template-columns: repeat(9, minmax(0,1fr)); } }
+    #letter-grid.is-quiz { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    #letter-grid.is-quiz .letter-btn { min-height: 150px; }
+    #letter-grid.is-quiz .letter-btn-letters { font-size: clamp(3.6rem, 17vw, 5.4rem); }
+    #letter-grid.is-quiz .letter-btn-emoji { display: none; }
+    @media (min-width: 640px) { #letter-grid.is-quiz { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+    .letter-btn.is-correct { background: linear-gradient(160deg,#bbf7d0,#4ade80) !important; box-shadow: 0 0 0 6px rgba(34,197,94,0.95), 0 0 0 12px rgba(255,255,255,0.95), 0 16px 30px -10px rgba(22,101,52,0.6); }
+    .letter-btn.is-wrong { background: linear-gradient(160deg,#fecaca,#f87171) !important; box-shadow: 0 0 0 6px rgba(239,68,68,0.95), 0 0 0 12px rgba(255,255,255,0.95); opacity: 0.75; }
+    .letter-btn.is-shaking { animation: animalShake 0.55s ease both; }
+    #letter-restart-overlay {
+      position: absolute; inset: 0; z-index: 30; display: none;
+      align-items: center; justify-content: center; text-align: center; padding: 1rem;
+      background: linear-gradient(135deg, rgba(219,39,119,0.95), rgba(245,158,11,0.95), rgba(14,165,233,0.95));
+    }
+    #letter-restart-overlay.is-showing { display: flex; }
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -921,8 +975,9 @@
       .music-restart-card, .music-restart-icon,
       .music-restart-hearts .heart.is-filled, .sound-pad.is-rainbow,
       .animal-stage-emoji.is-jumping, .animal-stage-sound.is-popping,
-      .animal-btn.is-shaking, .animal-hearts .heart.is-losing { animation: none !important; }
-      .animal-btn, .animal-stage, .animal-mode-btn { transition: none !important; }
+      .animal-btn.is-shaking, .animal-hearts .heart.is-losing,
+      .letter-stage-big.is-jumping, .letter-btn.is-shaking { animation: none !important; }
+      .animal-btn, .animal-stage, .animal-mode-btn, .letter-btn, .letter-stage { transition: none !important; }
     }
   </style>
 </head>
@@ -947,7 +1002,7 @@
               Kinder Spielesammlung
             </div>
             <div id="global-site-subtitle" class="text-xs text-slate-500 font-semibold hidden sm:block">
-              10 Lern- & Spielwelten für neugierige Kinder
+              11 Lern- & Spielwelten für neugierige Kinder
             </div>
           </div>
         </div>
@@ -1002,7 +1057,7 @@
             Was möchtest du heute spielen?
           </h1>
           <p id="home-description" class="text-slate-600 text-sm sm:text-base max-w-2xl">
-            Wähle eines der 10 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.
+            Wähle eines der 11 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.
           </p>
         </div>
 
@@ -1028,7 +1083,7 @@
         <button id="install-btn" onclick="installApp()" class="hidden px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-sm shadow transition">📲 <span id="install-label">App installieren</span></button>
       </div>
 
-      <!-- Raster mit 10 großen App-Kacheln -->
+      <!-- Raster mit 11 großen App-Kacheln -->
       <div id="apps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <!-- App 1 -->
         <button onclick="openApp('pony')" class="app-card text-left rounded-3xl bg-gradient-to-br from-amber-50 to-orange-100 border-2 border-amber-200/80 p-5 flex flex-col justify-between gap-4 shadow-md">
@@ -1203,6 +1258,28 @@
           <div class="flex items-center justify-between pt-2 border-t border-lime-200/70 text-lime-950 font-bold text-xs sm:text-sm">
             <span id="start-animals">Spielen starten →</span>
             <span>🐶 🐱 🐮</span>
+          </div>
+        </button>
+
+        <!-- App 11: Buchstaben lernen / Impara le lettere -->
+        <button onclick="openApp('letters')" class="app-card text-left rounded-3xl bg-gradient-to-br from-pink-50 to-violet-100 border-2 border-pink-200/80 p-5 flex flex-col justify-between gap-4 shadow-md">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-pink-400/30 border border-pink-300 flex items-center justify-center text-3xl shadow-inner">
+              🔤
+            </div>
+            <span id="age-letters" class="px-3 py-1 rounded-full bg-pink-600 text-white text-xs font-extrabold">
+              ab 4 Jahren
+            </span>
+          </div>
+          <div>
+            <h2 id="title-letters" class="font-display text-xl font-bold text-slate-800 mb-1">Buchstaben lernen</h2>
+            <p id="desc-letters" class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Tippe auf einen Buchstaben: Er wird riesig, ein Bild zeigt ein Beispielwort und die Stimme sagt ihn dir!
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-pink-200/70 text-pink-900 font-bold text-xs sm:text-sm">
+            <span id="start-letters">Spielen starten →</span>
+            <span>Aa Bb Cc</span>
           </div>
         </button>
 
@@ -1791,6 +1868,45 @@
       </details>
     </section>
 
+    <!-- ==================== APP 11: BUCHSTABEN LERNEN / IMPARA LE LETTERE ==================== -->
+    <section id="app-letters" class="hidden space-y-4">
+      <div class="bg-white/90 rounded-3xl px-4 py-3 shadow-md border border-pink-200/80 flex items-center gap-3">
+        <span class="text-3xl" aria-hidden="true">🔤</span>
+        <div>
+          <h2 id="letters-title" class="font-display text-xl sm:text-2xl font-bold text-slate-800 leading-tight">Buchstaben lernen</h2>
+          <p id="letters-subtitle" class="text-xs sm:text-sm text-slate-600">Tippe auf einen Buchstaben und höre, wie er heißt!</p>
+        </div>
+      </div>
+
+      <div class="flex gap-3" role="group" aria-label="Buchstaben Modus">
+        <button type="button" id="letter-mode-listen" class="animal-mode-btn is-active" onclick="setLetterMode('listen')">👂 <span id="letter-mode-listen-label">Hören</span></button>
+        <button type="button" id="letter-mode-quiz" class="animal-mode-btn" onclick="setLetterMode('quiz')">❓ <span id="letter-mode-quiz-label">Quiz</span></button>
+      </div>
+
+      <div id="letter-stage" class="letter-stage" aria-live="polite">
+        <div id="letter-stage-big" class="letter-stage-big font-display" aria-hidden="true">Aa</div>
+        <div id="letter-stage-emoji" class="letter-stage-emoji" aria-hidden="true">🍎</div>
+        <div id="letter-stage-word" class="letter-stage-word font-display">Tippe auf einen Buchstaben!</div>
+        <div><span id="letter-stage-sound" class="animal-stage-sound">👆 Aa Bb Cc</span></div>
+        <div id="letter-restart-overlay" aria-hidden="true">
+          <div class="music-restart-card">
+            <div class="music-restart-icon">🔄</div>
+            <div id="letter-restart-title" class="music-restart-title">Neustart!</div>
+            <div class="music-restart-hearts"><span class="heart is-filled">❤️</span><span class="heart is-filled">❤️</span><span class="heart is-filled">❤️</span></div>
+            <div id="letter-restart-sub" class="music-restart-sub">Neue Runde, du schaffst das!</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="letter-quiz-bar" class="animal-quiz-bar hidden">
+        <div id="letter-hearts" class="animal-hearts" aria-label="Herzen"></div>
+        <div id="letter-stars" class="animal-stars">⭐ 0</div>
+        <button type="button" id="letter-listen-again" class="animal-listen-again" onclick="letterQuizListenAgain()">🔊 <span id="letter-listen-again-label">Noch einmal hören</span></button>
+      </div>
+
+      <div id="letter-grid" class="grid gap-3 sm:gap-4"></div>
+    </section>
+
     <!-- ==================== APP 8: UHRZEIT-TRAINER ==================== -->
     <section id="app-time-trainer" class="hidden space-y-4">
       <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border border-rose-200 flex flex-wrap items-center justify-between gap-3">
@@ -2062,7 +2178,7 @@
     let vociAudioPromise = null;
     // Bei jedem Audio-Update erhoehen: verhindert Versions-Mix aus neuem
     // index.html und altem gecachtem voci-audio.js (Fallback-Geraete-Stimme).
-    const VOCI_AUDIO_VERSION = '20261226-animals-2';
+    const VOCI_AUDIO_VERSION = '20261226-letters-1';
 
     function loadVociAudio(forceReload = false) {
       if (!forceReload && window.VOCI_AUDIO && window.VOCI_AUDIO_VERSION === VOCI_AUDIO_VERSION) {
@@ -2288,6 +2404,18 @@
         { clip: 'quizWrong2', de: '🎵 Das ist es nicht. Probiere es noch einmal!', it: '🎵 Non è lui... riprova!' },
         { clip: 'quizWrong3', de: '💪 Hmm, hör gut zu und versuch es noch einmal!', it: '💪 Hmm, ascolta bene e riprova!' }
       ],
+      letterCorrect: [
+        { clip: 'letterCorrect', de: '🌟 Genau! Das ist der richtige Buchstabe!', it: '🌟 Esatto! Proprio quella!' },
+        { clip: 'letterCorrect1', de: '🎉 Fantastisch! Du hast den Buchstaben gefunden!', it: '🎉 Fantastico! Hai trovato la lettera giusta!' },
+        { clip: 'letterCorrect2', de: '✨ Perfekt! Gut hingeschaut!', it: '✨ Perfetto! Che occhio preciso!' },
+        { clip: 'letterCorrect3', de: '👏 Super! Richtige Antwort!', it: '👏 Benissimo! Risposta giusta!' }
+      ],
+      letterWrong: [
+        { clip: 'letterWrong', de: '💪 Ups, das war er nicht. Hör noch einmal zu!', it: '💪 Ops, non è quella. Ascolta ancora!' },
+        { clip: 'letterWrong1', de: '🌈 Fast! Versuch es noch einmal!', it: '🌈 Quasi! Prova ancora con calma!' },
+        { clip: 'letterWrong2', de: '🔤 Das ist er nicht. Probiere es noch einmal!', it: '🔤 Non è lei... riprova!' },
+        { clip: 'letterWrong3', de: '💪 Hmm, hör gut zu und versuch es noch einmal!', it: '💪 Hmm, ascolta bene e riprova!' }
+      ],
       winSingle: [
         { clip: 'winSingle', de: '🎉 Toll gemacht! Alle Paare gefunden!', it: '🎉 Fantastico! Hai trovato tutte le coppie!' },
         { clip: 'winSingle1', de: '🎉 Juhu! Alle Paare gefunden!', it: '🎉 Evviva! Tutte le coppie trovate!' },
@@ -2451,11 +2579,11 @@
     const TRANSLATIONS = {
       de: {
         siteTitle: 'Kinder Spielesammlung',
-        siteSubtitle: '10 Lern- & Spielwelten für neugierige Kinder',
+        siteSubtitle: '11 Lern- & Spielwelten für neugierige Kinder',
         homeBtn: 'Obermenü',
         homeBadge: '✨ Spielen, Entdecken & Lernen',
         homeHeading: 'Was möchtest du heute spielen?',
-        homeDesc: 'Wähle eines der 10 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.',
+        homeDesc: 'Wähle eines der 11 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.',
         homeLangLabel: 'Sprache / Lingua',
         startBtn: 'Spielen starten →',
 
@@ -2624,15 +2752,28 @@
         animalsRestart: 'Neustart!',
         animalsRestartSub: 'Neue Runde, du schaffst das!',
         animalsSoundOff: '🔇 Ton einschalten!',
-        animalsCredits: '🎙️ Echte Tieraufnahmen – Quellen & Lizenzen'
+        animalsCredits: '🎙️ Echte Tieraufnahmen – Quellen & Lizenzen',
+        ageLetters: 'ab 4 Jahren',
+        titleLetters: 'Buchstaben lernen',
+        descLetters: 'Tippe auf einen Buchstaben: Er wird riesig, ein Bild zeigt ein Beispielwort und die Stimme sagt ihn dir!',
+        lettersSubtitle: 'Tippe auf einen Buchstaben und höre, wie er heißt!',
+        lettersPrompt: 'Tippe auf einen Buchstaben!',
+        lettersModeListen: 'Hören',
+        lettersModeQuiz: 'Quiz',
+        lettersQuizQuestion: 'Finde den Buchstaben!',
+        lettersListenAgain: 'Noch einmal hören',
+        lettersHearts: 'Herzen',
+        lettersRestart: 'Neustart!',
+        lettersRestartSub: 'Neue Runde, du schaffst das!',
+        lettersSoundOff: '🔇 Ton einschalten!'
       },
       it: {
         siteTitle: 'Raccolta Giochi Bambini',
-        siteSubtitle: '10 mondi di gioco e apprendimento per bambini curiosi',
+        siteSubtitle: '11 mondi di gioco e apprendimento per bambini curiosi',
         homeBtn: 'Menu principale',
         homeBadge: '✨ Giocare, Scoprire & Imparare',
         homeHeading: 'Cosa ti piacerebbe giocare oggi?',
-        homeDesc: 'Scegli una delle 10 avventure. Tutti i giochi funzionano in tedesco e italiano, con audio, lettura vocale e schermo intero.',
+        homeDesc: 'Scegli una delle 11 avventure. Tutti i giochi funzionano in tedesco e italiano, con audio, lettura vocale e schermo intero.',
         homeLangLabel: 'Lingua / Sprache',
         startBtn: 'Inizia a giocare →',
 
@@ -2801,7 +2942,20 @@
         animalsRestart: 'Si ricomincia!',
         animalsRestartSub: 'Nuova partita, ce la fai!',
         animalsSoundOff: '🔇 Attiva il suono!',
-        animalsCredits: '🎙️ Versi veri registrati – fonti e licenze'
+        animalsCredits: '🎙️ Versi veri registrati – fonti e licenze',
+        ageLetters: 'dai 4 anni',
+        titleLetters: 'Impara le lettere',
+        descLetters: 'Tocca una lettera: diventa grandissima, un\'immagine mostra una parola-esempio e la voce te la dice!',
+        lettersSubtitle: 'Tocca una lettera e ascolta come si chiama!',
+        lettersPrompt: 'Tocca una lettera!',
+        lettersModeListen: 'Ascolta',
+        lettersModeQuiz: 'Quiz',
+        lettersQuizQuestion: 'Trova la lettera!',
+        lettersListenAgain: 'Ascolta ancora',
+        lettersHearts: 'Cuori',
+        lettersRestart: 'Si ricomincia!',
+        lettersRestartSub: 'Nuova partita, ce la fai!',
+        lettersSoundOff: '🔇 Attiva il suono!'
       }
     };
 
@@ -2835,7 +2989,7 @@
       document.getElementById('home-description').textContent = t.homeDesc;
       document.getElementById('home-lang-label').textContent = t.homeLangLabel;
 
-      ['pony', 'memory', 'coloring', 'math', 'clock', 'typing', 'music', 'animals', 'time-trainer', 'rally'].forEach((id) => {
+      ['pony', 'memory', 'coloring', 'math', 'clock', 'typing', 'music', 'animals', 'letters', 'time-trainer', 'rally'].forEach((id) => {
         document.getElementById(`start-${id}`).textContent = t.startBtn;
       });
 
@@ -2980,6 +3134,14 @@
       document.getElementById('animals-title').textContent = t.titleAnimals;
       document.getElementById('animals-subtitle').textContent = t.animalsSubtitle;
       if (typeof renderAnimals === 'function') renderAnimals();
+
+      // App 11
+      document.getElementById('age-letters').textContent = t.ageLetters;
+      document.getElementById('title-letters').textContent = t.titleLetters;
+      document.getElementById('desc-letters').textContent = t.descLetters;
+      document.getElementById('letters-title').textContent = t.titleLetters;
+      document.getElementById('letters-subtitle').textContent = t.lettersSubtitle;
+      if (typeof renderLetters === 'function') renderLetters();
       if (typeof updateRecordsBar === 'function') updateRecordsBar();
 
       syncSpeechUI();
@@ -2990,7 +3152,7 @@
     }
 
     /* =========================================================================
-       NAVIGATION ZWISCHEN OBERMENÜ UND DEN 10 APPS
+       NAVIGATION ZWISCHEN OBERMENÜ UND DEN 11 APPS
        ========================================================================= */
     const APP_SECTION_MAP = {
       pony: 'app-pony',
@@ -3001,6 +3163,7 @@
       typing: 'app-typing',
       music: 'app-music',
       animals: 'app-animals',
+      letters: 'app-letters',
       'time-trainer': 'app-time-trainer',
       rally: 'app-rally'
     };
@@ -3041,6 +3204,8 @@
         updateMusicLabels();
       } else if (appKey === 'animals') {
         enterAnimals();
+      } else if (appKey === 'letters') {
+        enterLetters();
       } else if (appKey === 'time-trainer') {
         initTimeTrainer();
       } else if (appKey === 'rally') {
@@ -3082,7 +3247,8 @@
       clearTypingFadeTimer();
       if (typeof stopRallyLoop === 'function') stopRallyLoop();
       if (typeof stopAnimalSounds === 'function') stopAnimalSounds();
-      if (activeAppId === 'animals') stopSpeechPlayback();
+      if (typeof stopLetterSounds === 'function') stopLetterSounds();
+      if (activeAppId === 'animals' || activeAppId === 'letters') stopSpeechPlayback();
     }
 
     /* =========================================================================
@@ -6172,9 +6338,9 @@
       { id: 'owl',      emoji: '🦉', de: 'Eule',    it: 'Gufo',     clip: 'mem-owl',        soundDe: 'Uhu uhu!',        soundIt: 'Uhu uhu!',        bg: 'linear-gradient(160deg,#ede9fe,#c4b5fd 55%,#818cf8)', tile: 'linear-gradient(160deg,#f5f3ff,#ddd6fe)' }
     ];
     const ANIMAL_CREDITS_HTML =
-      '🐶 Amada44 (CC BY-SA 3.0) · 🐱 freemaster2 (CC0) · 🐮 Secretlondon (CC BY-SA 3.0) · ' +
+      '🐶 Amada44 (CC BY-SA 3.0) · 🐱 Sadiquecat (CC0) · 🐮 Secretlondon (CC BY-SA 3.0) · ' +
       '🐷 JarredGibb (CC0) · 🦆 Jonathon Jongsma / xeno-canto (CC BY-SA 3.0) · 🐸 katzlbt (CC0) · ' +
-      '🦁 த*உழவன் (Public domain) · 🐘 D.jones (CC0) · 🐴 3bagbrew (CC0) · ' +
+      '🦁 Bidone (CC0) · 🐘 D.jones (CC0) · 🐴 3bagbrew (CC0) · ' +
       '🐑 earthcalling / PDSounds (Public domain) · 🐓 Filo gèn\' (CC BY-SA 4.0) · 🦉 Chris Taklis (CC BY-SA 4.0) · ' +
       '<a href="https://github.com/giovannimauro-beep/Voci/blob/main/CREDITS.md" target="_blank" rel="noopener">CREDITS.md</a>';
     let animalMode = 'listen';       // 'listen' | 'quiz'
@@ -6586,6 +6752,366 @@
       if (list.length > 1 && idx === lastPraiseIdx[key]) idx = (idx + 1) % list.length;
       lastPraiseIdx[key] = idx;
       return idx;
+    }
+
+    /* =========================================================================
+       APP 11: BUCHSTABEN LERNEN / IMPARA LE LETTERE
+       Zwei Modi wie bei den Tierstimmen: "Hoeren" (A-Z-Raster, Buchstabe
+       antippen -> riesig auf der Buehne, Beispielwort mit Bild und
+       hervorgehobenem Anfangsbuchstaben, weibliche KI-Stimme sagt
+       "Bi! Bi come Banana." / "Be! Be wie Banane.") und "Quiz"
+       ("Trova la lettera bi!" / "Finde den Buchstaben Be!", 4 grosse
+       Buchstaben, 3 Herzen, Sterne, Neustart-Animation). Alle Ansagen
+       sind vorproduzierte Clips der weiblichen Stimme (voci-audio.js),
+       keine Geraete-Stimme im Normalfall.
+       ========================================================================= */
+    const LETTERS = [
+      { l: 'A', it: 'Anatra',   itEmoji: '🦆', de: 'Apfel',    deEmoji: '🍎', bg: 'linear-gradient(160deg,#fef9c3,#fde68a 55%,#fca5a5)' },
+      { l: 'B', it: 'Banana',   itEmoji: '🍌', de: 'Banane',   deEmoji: '🍌', bg: 'linear-gradient(160deg,#fefce8,#fef08a 55%,#86efac)' },
+      { l: 'C', it: 'Cane',     itEmoji: '🐶', de: 'Clown',    deEmoji: '🤡', bg: 'linear-gradient(160deg,#ffedd5,#fdba74 55%,#f9a8d4)' },
+      { l: 'D', it: 'Delfino',  itEmoji: '🐬', de: 'Delfin',   deEmoji: '🐬', bg: 'linear-gradient(160deg,#e0f2fe,#7dd3fc 55%,#818cf8)' },
+      { l: 'E', it: 'Elefante', itEmoji: '🐘', de: 'Elefant',  deEmoji: '🐘', bg: 'linear-gradient(160deg,#e0e7ff,#c7d2fe 55%,#93c5fd)' },
+      { l: 'F', it: 'Farfalla', itEmoji: '🦋', de: 'Fisch',    deEmoji: '🐠', bg: 'linear-gradient(160deg,#fce7f3,#f9a8d4 55%,#c4b5fd)' },
+      { l: 'G', it: 'Gatto',    itEmoji: '🐱', de: 'Giraffe',  deEmoji: '🦒', bg: 'linear-gradient(160deg,#fef3c7,#fcd34d 55%,#fb923c)' },
+      { l: 'H', it: 'Hotel',    itEmoji: '🏨', de: 'Haus',     deEmoji: '🏠', bg: 'linear-gradient(160deg,#fee2e2,#fca5a5 55%,#fdba74)' },
+      { l: 'I', it: 'Isola',    itEmoji: '🏝️', de: 'Igel',     deEmoji: '🦔', bg: 'linear-gradient(160deg,#ccfbf1,#5eead4 55%,#7dd3fc)' },
+      { l: 'J', it: 'Jolly',    itEmoji: '🃏', de: 'Jacke',    deEmoji: '🧥', bg: 'linear-gradient(160deg,#ede9fe,#c4b5fd 55%,#f0abfc)' },
+      { l: 'K', it: 'Kiwi',     itEmoji: '🥝', de: 'Katze',    deEmoji: '🐱', bg: 'linear-gradient(160deg,#ecfccb,#bef264 55%,#4ade80)' },
+      { l: 'L', it: 'Leone',    itEmoji: '🦁', de: 'Löwe',     deEmoji: '🦁', bg: 'linear-gradient(160deg,#ffedd5,#fdba74 55%,#f87171)' },
+      { l: 'M', it: 'Mela',     itEmoji: '🍎', de: 'Maus',     deEmoji: '🐭', bg: 'linear-gradient(160deg,#fee2e2,#fda4af 55%,#86efac)' },
+      { l: 'N', it: 'Nave',     itEmoji: '🚢', de: 'Nase',     deEmoji: '👃', bg: 'linear-gradient(160deg,#dbeafe,#93c5fd 55%,#67e8f9)' },
+      { l: 'O', it: 'Orso',     itEmoji: '🐻', de: 'Orange',   deEmoji: '🍊', bg: 'linear-gradient(160deg,#ffedd5,#fed7aa 55%,#fbbf24)' },
+      { l: 'P', it: 'Pesce',    itEmoji: '🐠', de: 'Pferd',    deEmoji: '🐴', bg: 'linear-gradient(160deg,#cffafe,#67e8f9 55%,#a5b4fc)' },
+      { l: 'Q', it: 'Quadro',   itEmoji: '🖼️', de: 'Qualle',   deEmoji: '🪼', bg: 'linear-gradient(160deg,#fae8ff,#f0abfc 55%,#c4b5fd)' },
+      { l: 'R', it: 'Rana',     itEmoji: '🐸', de: 'Rakete',   deEmoji: '🚀', bg: 'linear-gradient(160deg,#dcfce7,#86efac 55%,#5eead4)' },
+      { l: 'S', it: 'Sole',     itEmoji: '☀️', de: 'Sonne',    deEmoji: '☀️', bg: 'linear-gradient(160deg,#fef9c3,#fde047 55%,#fb923c)' },
+      { l: 'T', it: 'Treno',    itEmoji: '🚂', de: 'Tiger',    deEmoji: '🐯', bg: 'linear-gradient(160deg,#e2e8f0,#cbd5e1 55%,#fca5a5)' },
+      { l: 'U', it: 'Uva',      itEmoji: '🍇', de: 'Uhr',      deEmoji: '🕰️', bg: 'linear-gradient(160deg,#ede9fe,#a78bfa 55%,#f0abfc)' },
+      { l: 'V', it: 'Volpe',    itEmoji: '🦊', de: 'Vogel',    deEmoji: '🐦', bg: 'linear-gradient(160deg,#ffedd5,#fb923c 55%,#facc15)' },
+      { l: 'W', it: 'Waffel',   itEmoji: '🧇', de: 'Wasser',   deEmoji: '💧', bg: 'linear-gradient(160deg,#fef3c7,#fde68a 55%,#7dd3fc)' },
+      { l: 'X', it: 'Xilofono', itEmoji: '🎵', de: 'Xylophon', deEmoji: '🎵', bg: 'linear-gradient(160deg,#fce7f3,#f9a8d4 55%,#93c5fd)' },
+      { l: 'Y', it: 'Yogurt',   itEmoji: '🥣', de: 'Yacht',    deEmoji: '⛵', bg: 'linear-gradient(160deg,#f0fdf4,#bbf7d0 55%,#fde68a)' },
+      { l: 'Z', it: 'Zebra',    itEmoji: '🦓', de: 'Zebra',    deEmoji: '🦓', bg: 'linear-gradient(160deg,#f8fafc,#e2e8f0 55%,#fda4af)' }
+    ];
+    // Verwechselbare Paare nie zusammen als Quiz-Auswahl (Anfaenger).
+    const LETTER_CONFUSABLE = { B: 'D', D: 'B', P: 'Q', Q: 'P', M: 'W', W: 'M', I: 'L', L: 'I', U: 'V', V: 'U', O: 'Q', E: 'F', F: 'E' };
+    const LETTER_TILES = [
+      'linear-gradient(160deg,#fffbeb,#fde68a)', 'linear-gradient(160deg,#fdf2f8,#fbcfe8)',
+      'linear-gradient(160deg,#eff6ff,#bfdbfe)', 'linear-gradient(160deg,#f0fdf4,#bbf7d0)',
+      'linear-gradient(160deg,#fff7ed,#fed7aa)', 'linear-gradient(160deg,#faf5ff,#e9d5ff)'
+    ];
+    let letterMode = 'listen';
+    let letterCurrent = null;
+    let letterPlayToken = 0;
+    let letterTimers = [];
+    const letterQuiz = {
+      answer: null, choices: [], hearts: 3, stars: 0,
+      lastAnswer: null, locked: false, wrong: [],
+      message: null, revealed: false, started: false
+    };
+
+    function letterByL(l) { return LETTERS.find((x) => x.l === l); }
+    function letterWord(x) { return currentLang === 'de' ? x.de : x.it; }
+    function letterEmoji(x) { return currentLang === 'de' ? x.deEmoji : x.itEmoji; }
+    function letterText() { return TRANSLATIONS[currentLang]; }
+
+    function letterLater(fn, ms, token) {
+      const id = setTimeout(() => { if (token === letterPlayToken) fn(); }, ms);
+      letterTimers.push(id);
+      return id;
+    }
+    function stopLetterSounds() {
+      letterPlayToken++;
+      letterTimers.forEach((id) => clearTimeout(id));
+      letterTimers = [];
+      const overlay = document.getElementById('letter-restart-overlay');
+      if (overlay) overlay.classList.remove('is-showing');
+    }
+    // Weibliche KI-Stimme (Clip) mit Abschluss-Callback; ohne Vorlesen
+    // laeuft der Ablauf trotzdem weiter.
+    function letterSpeak(text, clip, token, onDone) {
+      let finished = false;
+      const done = () => { if (!finished) { finished = true; if (token === letterPlayToken && onDone) onDone(); } };
+      if (!speechEnabled) { letterLater(done, 500, token); return; }
+      const started = speakText(text, null, { clip: clip, onDone: done });
+      if (!started) letterLater(done, 300, token);
+      letterLater(done, 9000, token);
+    }
+
+    function showLetterOnStage(x, animate) {
+      const stage = document.getElementById('letter-stage');
+      const bigEl = document.getElementById('letter-stage-big');
+      const emojiEl = document.getElementById('letter-stage-emoji');
+      const wordEl = document.getElementById('letter-stage-word');
+      const soundEl = document.getElementById('letter-stage-sound');
+      stage.style.background = x.bg;
+      bigEl.textContent = x.l + x.l.toLowerCase();
+      emojiEl.textContent = letterEmoji(x);
+      const word = letterWord(x);
+      wordEl.innerHTML = '<span class="letter-first">' + word.charAt(0) + '</span>' + word.slice(1);
+      soundEl.textContent = x.l + ' · ' + word;
+      if (animate) {
+        bigEl.classList.remove('is-jumping');
+        void bigEl.offsetWidth;
+        bigEl.classList.add('is-jumping');
+      }
+    }
+
+    function renderLetters() {
+      const t = letterText();
+      const listenBtn = document.getElementById('letter-mode-listen');
+      const quizBtn = document.getElementById('letter-mode-quiz');
+      if (!listenBtn) return;
+      document.getElementById('letter-mode-listen-label').textContent = t.lettersModeListen;
+      document.getElementById('letter-mode-quiz-label').textContent = t.lettersModeQuiz;
+      listenBtn.classList.toggle('is-active', letterMode === 'listen');
+      quizBtn.classList.toggle('is-active', letterMode === 'quiz');
+      listenBtn.setAttribute('aria-pressed', letterMode === 'listen' ? 'true' : 'false');
+      quizBtn.setAttribute('aria-pressed', letterMode === 'quiz' ? 'true' : 'false');
+      document.getElementById('letter-quiz-bar').classList.toggle('hidden', letterMode !== 'quiz');
+      document.getElementById('letter-stage').classList.toggle('is-quiz', letterMode === 'quiz');
+      document.getElementById('letter-listen-again-label').textContent = t.lettersListenAgain;
+      document.getElementById('letter-restart-title').textContent = t.lettersRestart;
+      document.getElementById('letter-restart-sub').textContent = t.lettersRestartSub;
+
+      const grid = document.getElementById('letter-grid');
+      grid.innerHTML = '';
+      grid.classList.toggle('is-quiz', letterMode === 'quiz');
+      const list = letterMode === 'quiz'
+        ? letterQuiz.choices.map(letterByL).filter(Boolean)
+        : LETTERS;
+      list.forEach((x, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'letter-btn';
+        btn.style.background = LETTER_TILES[(x.l.charCodeAt(0) + idx) % LETTER_TILES.length];
+        btn.dataset.letter = x.l;
+        btn.setAttribute('aria-label', currentLang === 'de'
+          ? (letterMode === 'quiz' ? 'Buchstabe ' + x.l : 'Buchstabe ' + x.l + ' antippen')
+          : (letterMode === 'quiz' ? 'Lettera ' + x.l : 'Tocca la lettera ' + x.l));
+        btn.innerHTML = '<span class="letter-btn-letters" aria-hidden="true">' + x.l +
+          '<span class="lower">' + x.l.toLowerCase() + '</span></span>' +
+          '<span class="letter-btn-emoji" aria-hidden="true">' + letterEmoji(x) + '</span>';
+        if (letterMode === 'quiz') {
+          if (letterQuiz.wrong.includes(x.l)) { btn.classList.add('is-wrong'); btn.disabled = true; }
+          if (letterQuiz.revealed && x.l === letterQuiz.answer) btn.classList.add('is-correct');
+          btn.addEventListener('click', () => letterQuizAnswer(x.l));
+        } else {
+          if (x.l === letterCurrent) btn.classList.add('is-active');
+          btn.addEventListener('click', () => playLetter(x.l));
+        }
+        grid.appendChild(btn);
+      });
+      renderLetterStageText();
+      renderLetterQuizBar();
+    }
+
+    function renderLetterStageText() {
+      const t = letterText();
+      const stage = document.getElementById('letter-stage');
+      const bigEl = document.getElementById('letter-stage-big');
+      const emojiEl = document.getElementById('letter-stage-emoji');
+      const wordEl = document.getElementById('letter-stage-word');
+      const soundEl = document.getElementById('letter-stage-sound');
+      if (!stage) return;
+      if (letterMode === 'quiz') {
+        const msg = letterQuiz.message;
+        if (letterQuiz.revealed && letterQuiz.answer) {
+          const x = letterByL(letterQuiz.answer);
+          showLetterOnStage(x, false);
+          if (msg && msg.kind === 'correct') {
+            wordEl.textContent = PRAISE_VARIANTS.letterCorrect[msg.variant][currentLang];
+          }
+          return;
+        }
+        stage.style.background = 'linear-gradient(160deg,#fef9c3,#fbcfe8 55%,#bae6fd)';
+        bigEl.textContent = '❓';
+        emojiEl.textContent = '👂';
+        if (msg && msg.kind === 'wrong') {
+          wordEl.textContent = PRAISE_VARIANTS.letterWrong[msg.variant][currentLang];
+        } else {
+          wordEl.textContent = t.lettersQuizQuestion;
+        }
+        soundEl.textContent = globalMuted ? t.lettersSoundOff : '👂 🔊';
+        return;
+      }
+      const cur = letterByL(letterCurrent);
+      if (cur) showLetterOnStage(cur, false);
+      else {
+        bigEl.textContent = 'Aa';
+        emojiEl.textContent = '🍎';
+        wordEl.textContent = t.lettersPrompt;
+        soundEl.textContent = '👆 Aa Bb Cc';
+      }
+    }
+
+    function renderLetterQuizBar(losingIndex) {
+      const heartsEl = document.getElementById('letter-hearts');
+      if (!heartsEl) return;
+      heartsEl.setAttribute('aria-label', letterText().lettersHearts + ': ' + letterQuiz.hearts);
+      heartsEl.innerHTML = [0, 1, 2].map((i) => {
+        const lost = i >= letterQuiz.hearts;
+        const losing = losingIndex === i;
+        return '<span class="heart' + (lost ? ' is-lost' : '') + (losing ? ' is-losing' : '') + '" aria-hidden="true">❤️</span>';
+      }).join('');
+      document.getElementById('letter-stars').textContent = '⭐ ' + letterQuiz.stars;
+    }
+
+    function enterLetters() {
+      loadVociAudio().catch(() => {});
+      if (letterMode === 'quiz' && (!letterQuiz.started || letterQuiz.locked || !letterQuiz.answer)) {
+        startLetterQuizGame();
+      } else {
+        renderLetters();
+      }
+    }
+
+    function setLetterMode(mode) {
+      if (mode === letterMode) { renderLetters(); return; }
+      stopLetterSounds();
+      stopSpeechPlayback();
+      letterMode = mode;
+      if (mode === 'quiz') startLetterQuizGame();
+      else renderLetters();
+    }
+
+    // ---- Modus "Hoeren": Buchstabe gross, Beispielwort, Ansage ----
+    function playLetter(l) {
+      const x = letterByL(l);
+      if (!x) return;
+      stopLetterSounds();
+      stopSpeechPlayback();
+      const token = letterPlayToken;
+      letterCurrent = l;
+      showLetterOnStage(x, true);
+      document.querySelectorAll('.letter-btn').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.letter === l);
+      });
+      if (!globalMuted) playTone(523 + (l.charCodeAt(0) - 65) * 18, 0.12, 'sine', 0.07);
+      letterSpeak(x.l + ' ' + letterWord(x), 'letter-' + l, token, null);
+    }
+
+    // ---- Quiz "Trova la lettera ...!" / "Finde den Buchstaben ...!" ----
+    function startLetterQuizGame() {
+      letterQuiz.hearts = 3;
+      letterQuiz.stars = 0;
+      letterQuiz.started = true;
+      nextLetterQuizRound();
+    }
+
+    function nextLetterQuizRound() {
+      stopLetterSounds();
+      stopSpeechPlayback();
+      const token = letterPlayToken;
+      const pool = LETTERS.filter((x) => x.l !== letterQuiz.lastAnswer);
+      const answer = pool[Math.floor(Math.random() * pool.length)];
+      letterQuiz.answer = answer.l;
+      letterQuiz.lastAnswer = answer.l;
+      const confusable = LETTER_CONFUSABLE[answer.l];
+      const distractors = LETTERS
+        .filter((x) => x.l !== answer.l && x.l !== confusable)
+        .sort(() => Math.random() - 0.5).slice(0, 3);
+      letterQuiz.choices = [answer.l].concat(distractors.map((x) => x.l))
+        .sort(() => Math.random() - 0.5);
+      letterQuiz.wrong = [];
+      letterQuiz.revealed = false;
+      letterQuiz.locked = false;
+      letterQuiz.message = { kind: 'question', variant: null };
+      renderLetters();
+      letterSpeak(letterText().lettersQuizQuestion, 'letterquiz-' + answer.l, token, null);
+    }
+
+    function letterQuizListenAgain() {
+      if (letterMode !== 'quiz' || !letterQuiz.answer || letterQuiz.locked) return;
+      stopLetterSounds();
+      stopSpeechPlayback();
+      const token = letterPlayToken;
+      renderLetterStageText();
+      letterSpeak(letterText().lettersQuizQuestion, 'letterquiz-' + letterQuiz.answer, token, null);
+    }
+
+    function letterQuizAnswer(l) {
+      if (letterMode !== 'quiz' || letterQuiz.locked || !letterQuiz.answer) return;
+      if (letterQuiz.wrong.includes(l)) return;
+      const answer = letterByL(letterQuiz.answer);
+      if (l === letterQuiz.answer) {
+        letterQuiz.locked = true;
+        letterQuiz.revealed = true;
+        letterQuiz.stars++;
+        addRecord('letterQuizCorrect');
+        saveRecord('letterQuizBest', letterQuiz.stars);
+        const variant = pickPraiseIndex('letterCorrect');
+        letterQuiz.message = { kind: 'correct', variant: variant };
+        stopLetterSounds();
+        stopSpeechPlayback();
+        const token = letterPlayToken;
+        renderLetters();
+        showLetterOnStage(answer, true);
+        document.getElementById('letter-stage-word').textContent =
+          PRAISE_VARIANTS.letterCorrect[variant][currentLang];
+        playSuccessFanfare();
+        letterSpeak(answer.l + ' ' + letterWord(answer), 'letter-' + answer.l, token, () => {
+          letterLater(() => {
+            letterSpeak(PRAISE_VARIANTS.letterCorrect[variant][currentLang],
+              PRAISE_VARIANTS.letterCorrect[variant].clip, token, () => {
+                letterLater(() => nextLetterQuizRound(), 650, token);
+              });
+          }, 180, token);
+        });
+        return;
+      }
+      // Falsch: rote Karte, Schuetteln, Fehlerton, Herz verlieren.
+      letterQuiz.locked = true;
+      letterQuiz.wrong.push(l);
+      letterQuiz.hearts = Math.max(0, letterQuiz.hearts - 1);
+      const variant = pickPraiseIndex('letterWrong');
+      letterQuiz.message = { kind: 'wrong', variant: variant };
+      stopLetterSounds();
+      stopSpeechPlayback();
+      const token = letterPlayToken;
+      renderLetters();
+      renderLetterQuizBar(letterQuiz.hearts);
+      const wrongBtn = document.querySelector('.letter-btn[data-letter="' + l + '"]');
+      if (wrongBtn) wrongBtn.classList.add('is-shaking');
+      if (!globalMuted) {
+        playTone(233, 0.22, 'triangle', 0.16, 175, true);
+        setTimeout(() => playTone(175, 0.3, 'triangle', 0.16, 131, true), 190);
+      }
+      if (letterQuiz.hearts > 0) {
+        letterSpeak(PRAISE_VARIANTS.letterWrong[variant][currentLang],
+          PRAISE_VARIANTS.letterWrong[variant].clip, token, () => {
+            letterQuiz.locked = false;
+            letterQuiz.message = { kind: 'question', variant: null };
+            renderLetterStageText();
+          });
+        return;
+      }
+      // Keine Herzen mehr: richtigen Buchstaben zeigen, Ansage, Neustart.
+      letterLater(() => {
+        letterQuiz.revealed = true;
+        letterQuiz.message = { kind: 'reveal', variant: null };
+        renderLetters();
+        showLetterOnStage(answer, true);
+        letterSpeak(answer.l + ' ' + letterWord(answer), 'letter-' + answer.l, token, () => {
+          letterLater(() => {
+            const overlay = document.getElementById('letter-restart-overlay');
+            if (overlay) overlay.classList.add('is-showing');
+            const restart = pickPraise('musicRestart');
+            letterSpeak(restart.text, restart.clip, token, () => {
+              letterLater(() => {
+                if (overlay) overlay.classList.remove('is-showing');
+                startLetterQuizGame();
+              }, 1400, token);
+            });
+            letterLater(() => {
+              if (overlay && overlay.classList.contains('is-showing')) {
+                overlay.classList.remove('is-showing');
+                startLetterQuizGame();
+              }
+            }, 4200, token);
+          }, 350, token);
+        });
+      }, 1100, token);
     }
 
     /* =========================================================================
@@ -7420,6 +7946,7 @@
       if (r.ttSolved) parts.push('🕰️ ' + r.ttSolved);
       if (r.musicGameBest) parts.push('🎵 ' + r.musicGameBest);
       if (r.animalQuizBest) parts.push('🐾 ⭐ ' + r.animalQuizBest);
+      if (r.letterQuizBest) parts.push('🔤 ⭐ ' + r.letterQuizBest);
       if (parts.length === 1) parts.push(de ? 'Spiele los und sammle Sterne!' : 'Gioca e raccogli stelle!');
       el.textContent = parts.join('  ·  ');
       const il = document.getElementById('install-label');
