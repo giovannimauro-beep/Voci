@@ -1511,6 +1511,7 @@
           <button onclick="loadColoringTemplate('castle')" data-tpl="castle" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tpl-castle">🏰 Schloss</button>
           <button onclick="loadColoringTemplate('rocket')" data-tpl="rocket" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tpl-rocket">🚀 Rakete</button>
           <button onclick="loadColoringTemplate('christmas')" data-tpl="christmas" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tpl-christmas">🎄 Weihnachtsbaum</button>
+          <button onclick="loadColoringTemplate('newyear')" data-tpl="newyear" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tpl-newyear">⭐ Neujahrsstern</button>
           <button onclick="loadColoringTemplate('blank')" data-tpl="blank" class="tpl-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-100 text-slate-700" id="tpl-blank">📄 Leeres Blatt</button>
         </div>
 
@@ -2178,7 +2179,7 @@
     let vociAudioPromise = null;
     // Bei jedem Audio-Update erhoehen: verhindert Versions-Mix aus neuem
     // index.html und altem gecachtem voci-audio.js (Fallback-Geraete-Stimme).
-    const VOCI_AUDIO_VERSION = '20261226-voicefix-1';
+    const VOCI_AUDIO_VERSION = '20261226-newyear-1';
 
     function loadVociAudio(forceReload = false) {
       if (!forceReload && window.VOCI_AUDIO && window.VOCI_AUDIO_VERSION === VOCI_AUDIO_VERSION) {
@@ -2649,6 +2650,7 @@
         tplCastle: '🏰 Schloss',
         tplRocket: '🚀 Rakete',
         tplChristmas: '🎄 Weihnachtsbaum',
+        tplNewYear: '⭐ Neujahrsstern',
         tplBlank: '📄 Leeres Blatt',
         toolBrush: '🖌️ Pinsel',
         toolFill: '🪣 Eimer',
@@ -2839,6 +2841,7 @@
         tplCastle: '🏰 Castello',
         tplRocket: '🚀 Razzo',
         tplChristmas: '🎄 Albero di Natale',
+        tplNewYear: '⭐ Stella di Capodanno',
         tplBlank: '📄 Foglio bianco',
         toolBrush: '🖌️ Pennello',
         toolFill: '🪣 Secchiello',
@@ -3051,6 +3054,7 @@
       document.getElementById('tpl-castle').textContent = t.tplCastle;
       document.getElementById('tpl-rocket').textContent = t.tplRocket;
       document.getElementById('tpl-christmas').textContent = t.tplChristmas;
+      document.getElementById('tpl-newyear').textContent = t.tplNewYear;
       document.getElementById('tpl-blank').textContent = t.tplBlank;
       document.getElementById('tool-brush').textContent = t.toolBrush;
       document.getElementById('tool-fill').textContent = t.toolFill;
@@ -4508,8 +4512,103 @@
         gift(-152, 132, 56, 38);
         gift(98, 134, 58, 36);
         gift(-94, 146, 42, 26);
+      } else if (tpl === 'newyear') {
+        // Feuerwerk: Bluetenblaetter, Mitte und Punkte
+        const firework = (cx, cy, r) => {
+          circ(cx, cy, r * 0.16);
+          for (let i = 0; i < 10; i++) {
+            const a = i * Math.PI / 5 + 0.3;
+            ell(cx + Math.cos(a) * r * 0.58, cy + Math.sin(a) * r * 0.58, r * 0.34, r * 0.11, a);
+            circ(cx + Math.cos(a + 0.31) * r * 0.95, cy + Math.sin(a + 0.31) * r * 0.95, r * 0.09);
+          }
+        };
+        firework(-116, -118, 46);
+        firework(128, -92, 38);
+        firework(140, 0, 30);
+        // Mondsichel
+        ctx.beginPath();
+        ctx.moveTo(100, -164);
+        ctx.bezierCurveTo(76, -150, 76, -118, 100, -104);
+        ctx.bezierCurveTo(86, -122, 86, -146, 100, -164);
+        ctx.closePath(); ctx.stroke();
+        // Kleine Sterne
+        [[-48, -150, 12], [70, -72, 10], [-140, -30, 18], [162, -42, 8], [102, 30, 8]].forEach((st) => {
+          drawStarShape(ctx, st[0], st[1], 5, st[2], st[2] * 0.45);
+        });
+        // Grosser laechelnder Stern (weiss gefuellt)
+        ctx.beginPath();
+        for (let i = 0; i < 10; i++) {
+          const a = -Math.PI / 2 + i * Math.PI / 5;
+          const r = i % 2 === 0 ? 100 : 52;
+          const x = Math.cos(a) * r, y = -30 + Math.sin(a) * r;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.closePath();
+        ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.stroke();
+        // Gesicht: Augen, Wangen, Mund, Brauen
+        ctx.fillStyle = '#1e293b';
+        ell(-28, -44, 8, 12); ctx.fill();
+        ell(28, -44, 8, 12); ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        circ(-40, -14, 11); circ(40, -14, 11);
+        ctx.beginPath(); ctx.arc(0, -20, 23, 0.15 * Math.PI, 0.85 * Math.PI); ctx.closePath(); ctx.stroke();
+        curve(-44, -68, -36, -74, -26, -74, -18, -68);
+        curve(18, -68, 26, -74, 36, -74, 44, -68);
+        // Partyhut mit Bommel, Punkten und Zickzack-Band
+        ctx.beginPath();
+        ctx.moveTo(-32, -88);
+        ctx.quadraticCurveTo(0, -128, 26, -150);
+        ctx.quadraticCurveTo(40, -118, 50, -90);
+        ctx.quadraticCurveTo(8, -76, -32, -88);
+        ctx.closePath(); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.stroke();
+        [[-4, -104, 8], [22, -108, 9], [8, -128, 7]].forEach((d) => circ(d[0], d[1], d[2]));
+        path([[-22, -94], [-9, -101], [4, -94], [17, -101], [30, -94], [42, -99]]);
+        [[26, -158, 10], [15, -151, 8], [37, -151, 8], [20, -144, 7], [33, -144, 7]].forEach((d) => circ(d[0], d[1], d[2]));
+        // Banner mit Schleifenenden und Jahreszahl 2027
+        const ribbonTail = (dir) => {
+          ctx.beginPath();
+          ctx.moveTo(dir * 112, 50);
+          ctx.lineTo(dir * 162, 40); ctx.lineTo(dir * 146, 66); ctx.lineTo(dir * 164, 92);
+          ctx.lineTo(dir * 112, 86);
+          ctx.closePath(); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.stroke();
+        };
+        ribbonTail(-1); ribbonTail(1);
+        ctx.beginPath();
+        ctx.moveTo(-122, 44);
+        ctx.quadraticCurveTo(0, 32, 122, 44);
+        ctx.lineTo(122, 88);
+        ctx.quadraticCurveTo(0, 100, -122, 88);
+        ctx.closePath(); ctx.fillStyle = '#ffffff'; ctx.fill(); ctx.stroke();
+        ctx.save();
+        ctx.font = '900 50px Arial, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.lineWidth = 2.2;
+        ctx.strokeText('2027', 0, 67);
+        ctx.restore();
+        ctx.lineWidth = 3.4;
+        // Haeuserreihe mit Daechern, Schornsteinen, Fenstern und Tueren
+        const house = (x, hw, top) => {
+          rect(x, top + 26, hw, 176 - (top + 26), 2);
+          path([[x - 7, top + 30], [x + hw / 2, top], [x + hw + 7, top + 30], [x + hw - 3, top + 37], [x + hw / 2, top + 12], [x + 3, top + 37]], true);
+          rect(x + hw - 20, top - 4, 13, 22, 2);
+          rect(x + hw - 23, top - 10, 19, 8, 2);
+          circ(x + hw / 2, top + 40, 10);
+          ctx.beginPath();
+          ctx.moveTo(x + hw / 2 - 12, 176);
+          ctx.lineTo(x + hw / 2 - 12, 162);
+          ctx.arc(x + hw / 2, 162, 12, Math.PI, 0);
+          ctx.lineTo(x + hw / 2 + 12, 176);
+          ctx.stroke();
+          circ(x + hw / 2 + 6, 167, 2.5);
+        };
+        house(-168, 76, 106);
+        house(-86, 76, 112);
+        house(-4, 80, 118);
+        house(84, 76, 106);
+        drawStarShape(ctx, -92, 100, 5, 8, 3.6);
+        drawStarShape(ctx, 88, 100, 5, 8, 3.6);
+        curve(-180, 176, -60, 164, 60, 164, 180, 176);
       }
-
       ctx.restore();
     }
 
