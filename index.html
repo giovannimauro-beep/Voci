@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="9 Lern- und Spielwelten für Kinder auf Deutsch und Italienisch: Pony, Memory, Malbuch, Rechnen, Maus-Uhr, Tippen, Musik, Uhrzeit-Trainer und Rally 3D. / 9 giochi per bambini in tedesco e italiano." />
+  <meta name="description" content="10 Lern- und Spielwelten für Kinder auf Deutsch und Italienisch: Pony, Memory, Malbuch, Rechnen, Maus-Uhr, Tippen, Musik, Tierstimmen, Uhrzeit-Trainer und Rally 3D. / 10 giochi per bambini in tedesco e italiano." />
   <meta name="theme-color" content="#f59e0b" />
   <meta property="og:title" content="Kinder Spielesammlung — Raccolta Giochi Bambini" />
   <meta property="og:description" content="Spielen, Entdecken & Lernen auf Deutsch und Italienisch. / Giocare, scoprire e imparare in tedesco e italiano." />
@@ -799,9 +799,75 @@
     .music-restart-hearts .heart { display: inline-block; opacity: 0.25; filter: grayscale(1); }
     .music-restart-hearts .heart.is-filled { opacity: 1; filter: none; animation: musicHeartPop 0.5s cubic-bezier(0.34,1.56,0.64,1) both; }
     .music-restart-sub { font-size: 1.05rem; font-weight: 800; }
+
+    /* App 10: Tierstimmen / Versi degli animali */
+    .animal-stage {
+      position: relative; overflow: hidden; text-align: center;
+      border-radius: 1.5rem; padding: 1.1rem 1rem 1.25rem;
+      background: linear-gradient(160deg, #fef9c3, #bbf7d0 55%, #bae6fd);
+      border: 3px solid #ffffff;
+      box-shadow: 0 14px 30px -12px rgba(15, 23, 42, 0.35);
+      transition: background 0.35s ease;
+    }
+    .animal-stage-emoji {
+      display: inline-block; line-height: 1.05;
+      font-size: clamp(6rem, 26vw, 10rem);
+      filter: drop-shadow(0 14px 14px rgba(15, 23, 42, 0.25));
+    }
+    @keyframes animalJump {
+      0% { transform: scale(0.55) translateY(26px) rotate(-5deg); }
+      45% { transform: scale(1.14) translateY(-20px) rotate(3deg); }
+      65% { transform: scale(0.96) translateY(4px) rotate(-1.5deg); }
+      82% { transform: scale(1.05) translateY(-8px) rotate(1deg); }
+      100% { transform: scale(1) translateY(0) rotate(0deg); }
+    }
+    .animal-stage-emoji.is-jumping { animation: animalJump 0.85s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    .animal-stage-name {
+      font-size: clamp(2rem, 8vw, 3.4rem); font-weight: 900; line-height: 1.1;
+      color: #1e293b; text-shadow: 0 2px 0 rgba(255,255,255,0.75);
+      overflow-wrap: break-word;
+    }
+    .animal-stage-sound {
+      display: inline-block; margin-top: 0.45rem; max-width: 100%;
+      background: rgba(255,255,255,0.92); color: #9a3412;
+      font-weight: 900; font-size: clamp(1.15rem, 5vw, 1.7rem);
+      padding: 0.3rem 1.1rem; border-radius: 999px;
+      box-shadow: 0 6px 16px -6px rgba(15, 23, 42, 0.4);
+      overflow-wrap: break-word;
+    }
+    @keyframes animalBubblePop {
+      0% { transform: scale(0.4) rotate(-4deg); opacity: 0; }
+      60% { transform: scale(1.15) rotate(2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(0deg); opacity: 1; }
+    }
+    .animal-stage-sound.is-popping { animation: animalBubblePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) both; }
+    .animal-btn {
+      min-height: 118px; border-radius: 1.4rem; padding: 0.7rem 0.35rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem;
+      border: 3px solid rgba(255,255,255,0.9);
+      box-shadow: 0 10px 22px -10px rgba(15, 23, 42, 0.35);
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.15s ease, filter 0.15s ease;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    .animal-btn:hover { transform: translateY(-4px); filter: brightness(1.05); }
+    .animal-btn:active { transform: scale(0.94); }
+    .animal-btn.is-active {
+      box-shadow: 0 0 0 5px rgba(250, 204, 21, 0.95), 0 0 0 10px rgba(255,255,255,0.9), 0 14px 26px -10px rgba(15, 23, 42, 0.45);
+      filter: brightness(1.08) saturate(1.2);
+    }
+    .animal-btn-emoji { font-size: clamp(3rem, 13vw, 4.2rem); line-height: 1.05; pointer-events: none; }
+    @media (min-width: 1024px) {
+      #animal-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    }
+    .animal-btn-name {
+      font-weight: 900; color: #1e293b; line-height: 1.15; pointer-events: none;
+      font-size: clamp(0.95rem, 4vw, 1.2rem); overflow-wrap: break-word; max-width: 100%;
+    }
     @media (prefers-reduced-motion: reduce) {
       .music-restart-card, .music-restart-icon,
-      .music-restart-hearts .heart.is-filled, .sound-pad.is-rainbow { animation: none !important; }
+      .music-restart-hearts .heart.is-filled, .sound-pad.is-rainbow,
+      .animal-stage-emoji.is-jumping, .animal-stage-sound.is-popping { animation: none !important; }
+      .animal-btn, .animal-stage { transition: none !important; }
     }
   </style>
 </head>
@@ -826,7 +892,7 @@
               Kinder Spielesammlung
             </div>
             <div id="global-site-subtitle" class="text-xs text-slate-500 font-semibold hidden sm:block">
-              9 Lern- & Spielwelten für neugierige Kinder
+              10 Lern- & Spielwelten für neugierige Kinder
             </div>
           </div>
         </div>
@@ -881,7 +947,7 @@
             Was möchtest du heute spielen?
           </h1>
           <p id="home-description" class="text-slate-600 text-sm sm:text-base max-w-2xl">
-            Wähle eines der 9 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.
+            Wähle eines der 10 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.
           </p>
         </div>
 
@@ -907,7 +973,7 @@
         <button id="install-btn" onclick="installApp()" class="hidden px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-sm shadow transition">📲 <span id="install-label">App installieren</span></button>
       </div>
 
-      <!-- Raster mit 9 großen App-Kacheln -->
+      <!-- Raster mit 10 großen App-Kacheln -->
       <div id="apps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <!-- App 1 -->
         <button onclick="openApp('pony')" class="app-card text-left rounded-3xl bg-gradient-to-br from-amber-50 to-orange-100 border-2 border-amber-200/80 p-5 flex flex-col justify-between gap-4 shadow-md">
@@ -1060,6 +1126,28 @@
           <div class="flex items-center justify-between pt-2 border-t border-cyan-200/70 text-cyan-950 font-bold text-xs sm:text-sm">
             <span id="start-music">Spielen starten →</span>
             <span>🎼 🔔 ⭐</span>
+          </div>
+        </button>
+
+        <!-- App 10: Tierstimmen / Versi degli animali -->
+        <button onclick="openApp('animals')" class="app-card text-left rounded-3xl bg-gradient-to-br from-emerald-50 to-lime-100 border-2 border-lime-200/80 p-5 flex flex-col justify-between gap-4 shadow-md">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-lime-400/30 border border-lime-300 flex items-center justify-center text-3xl shadow-inner">
+              🦁
+            </div>
+            <span id="age-animals" class="px-3 py-1 rounded-full bg-lime-600 text-white text-xs font-extrabold">
+              ab 2 Jahren
+            </span>
+          </div>
+          <div>
+            <h2 id="title-animals" class="font-display text-xl font-bold text-slate-800 mb-1">Tierstimmen</h2>
+            <p id="desc-animals" class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Tippe auf ein Tier: Es springt groß auf den Bildschirm, macht seinen Laut und sagt seinen Namen!
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-lime-200/70 text-lime-950 font-bold text-xs sm:text-sm">
+            <span id="start-animals">Spielen starten →</span>
+            <span>🐶 🐱 🐮</span>
           </div>
         </button>
 
@@ -1601,6 +1689,27 @@
       </div>
     </section>
 
+    <!-- ==================== APP 10: TIERSTIMMEN / VERSI DEGLI ANIMALI ==================== -->
+    <section id="app-animals" class="hidden space-y-4">
+      <div class="bg-white/90 rounded-3xl px-4 py-3 shadow-md border border-lime-200/80 flex items-center gap-3">
+        <span class="text-3xl" aria-hidden="true">🦁</span>
+        <div>
+          <h2 id="animals-title" class="font-display text-xl sm:text-2xl font-bold text-slate-800 leading-tight">Tierstimmen</h2>
+          <p id="animals-subtitle" class="text-xs sm:text-sm text-slate-600">Tippe auf ein Tier und höre, wie es klingt!</p>
+        </div>
+      </div>
+
+      <!-- Bühne: Tier ganz groß mit Name und Laut -->
+      <div id="animal-stage" class="animal-stage" aria-live="polite">
+        <div id="animal-stage-emoji" class="animal-stage-emoji" aria-hidden="true">🐾</div>
+        <div id="animal-stage-name" class="animal-stage-name font-display">Tippe auf ein Tier!</div>
+        <div><span id="animal-stage-sound" class="animal-stage-sound">👆 🐶 🐱 🐮</span></div>
+      </div>
+
+      <!-- Tier-Raster (wird per JS gefüllt) -->
+      <div id="animal-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4"></div>
+    </section>
+
     <!-- ==================== APP 8: UHRZEIT-TRAINER ==================== -->
     <section id="app-time-trainer" class="hidden space-y-4">
       <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border border-rose-200 flex flex-wrap items-center justify-between gap-3">
@@ -1872,7 +1981,7 @@
     let vociAudioPromise = null;
     // Bei jedem Audio-Update erhoehen: verhindert Versions-Mix aus neuem
     // index.html und altem gecachtem voci-audio.js (Fallback-Geraete-Stimme).
-    const VOCI_AUDIO_VERSION = '20261225-music-voice-1';
+    const VOCI_AUDIO_VERSION = '20261226-animals-1';
 
     function loadVociAudio(forceReload = false) {
       if (!forceReload && window.VOCI_AUDIO && window.VOCI_AUDIO_VERSION === VOCI_AUDIO_VERSION) {
@@ -2242,11 +2351,11 @@
     const TRANSLATIONS = {
       de: {
         siteTitle: 'Kinder Spielesammlung',
-        siteSubtitle: '9 Lern- & Spielwelten für neugierige Kinder',
+        siteSubtitle: '10 Lern- & Spielwelten für neugierige Kinder',
         homeBtn: 'Obermenü',
         homeBadge: '✨ Spielen, Entdecken & Lernen',
         homeHeading: 'Was möchtest du heute spielen?',
-        homeDesc: 'Wähle eines der 9 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.',
+        homeDesc: 'Wähle eines der 10 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.',
         homeLangLabel: 'Sprache / Lingua',
         startBtn: 'Spielen starten →',
 
@@ -2400,15 +2509,21 @@
 
         ageRally: 'ab 5 Jahren',
         titleRally: 'Rally 3D',
-        descRally: 'Fahre über Hügel und Kurven, sammle Sterne und weiche Kegeln und Steinen aus – mit Pfeiltasten oder Touch-Steuerung!'
+        descRally: 'Fahre über Hügel und Kurven, sammle Sterne und weiche Kegeln und Steinen aus – mit Pfeiltasten oder Touch-Steuerung!',
+
+        ageAnimals: 'ab 2 Jahren',
+        titleAnimals: 'Tierstimmen',
+        descAnimals: 'Tippe auf ein Tier: Es springt groß auf den Bildschirm, macht seinen Laut und sagt seinen Namen!',
+        animalsSubtitle: 'Tippe auf ein Tier und höre, wie es klingt!',
+        animalsPrompt: 'Tippe auf ein Tier!'
       },
       it: {
         siteTitle: 'Raccolta Giochi Bambini',
-        siteSubtitle: '9 mondi di gioco e apprendimento per bambini curiosi',
+        siteSubtitle: '10 mondi di gioco e apprendimento per bambini curiosi',
         homeBtn: 'Menu principale',
         homeBadge: '✨ Giocare, Scoprire & Imparare',
         homeHeading: 'Cosa ti piacerebbe giocare oggi?',
-        homeDesc: 'Scegli una delle 9 avventure. Tutti i giochi funzionano in tedesco e italiano, con audio, lettura vocale e schermo intero.',
+        homeDesc: 'Scegli una delle 10 avventure. Tutti i giochi funzionano in tedesco e italiano, con audio, lettura vocale e schermo intero.',
         homeLangLabel: 'Lingua / Sprache',
         startBtn: 'Inizia a giocare →',
 
@@ -2562,7 +2677,13 @@
 
         ageRally: 'dai 5 anni',
         titleRally: 'Rally 3D',
-        descRally: 'Guida tra colline e curve, raccogli le stelle ed evita coni e sassi – con le frecce o i comandi touch!'
+        descRally: 'Guida tra colline e curve, raccogli le stelle ed evita coni e sassi – con le frecce o i comandi touch!',
+
+        ageAnimals: 'dai 2 anni',
+        titleAnimals: 'Versi degli animali',
+        descAnimals: 'Tocca un animale: salta grande sullo schermo, fa il suo verso e dice il suo nome!',
+        animalsSubtitle: 'Tocca un animale e ascolta il suo verso!',
+        animalsPrompt: 'Tocca un animale!'
       }
     };
 
@@ -2596,7 +2717,7 @@
       document.getElementById('home-description').textContent = t.homeDesc;
       document.getElementById('home-lang-label').textContent = t.homeLangLabel;
 
-      ['pony', 'memory', 'coloring', 'math', 'clock', 'typing', 'music', 'time-trainer'].forEach((id) => {
+      ['pony', 'memory', 'coloring', 'math', 'clock', 'typing', 'music', 'animals', 'time-trainer', 'rally'].forEach((id) => {
         document.getElementById(`start-${id}`).textContent = t.startBtn;
       });
 
@@ -2733,6 +2854,14 @@
       document.getElementById('desc-rally').textContent = t.descRally;
       document.getElementById('rally-title').textContent = t.titleRally;
       if (typeof updateRallyLabels === 'function') updateRallyLabels();
+
+      // App 10
+      document.getElementById('age-animals').textContent = t.ageAnimals;
+      document.getElementById('title-animals').textContent = t.titleAnimals;
+      document.getElementById('desc-animals').textContent = t.descAnimals;
+      document.getElementById('animals-title').textContent = t.titleAnimals;
+      document.getElementById('animals-subtitle').textContent = t.animalsSubtitle;
+      if (typeof renderAnimals === 'function') renderAnimals();
       if (typeof updateRecordsBar === 'function') updateRecordsBar();
 
       syncSpeechUI();
@@ -2743,7 +2872,7 @@
     }
 
     /* =========================================================================
-       NAVIGATION ZWISCHEN OBERMENÜ UND DEN 9 APPS
+       NAVIGATION ZWISCHEN OBERMENÜ UND DEN 10 APPS
        ========================================================================= */
     const APP_SECTION_MAP = {
       pony: 'app-pony',
@@ -2753,6 +2882,7 @@
       clock: 'app-mouse-clock',
       typing: 'app-typing',
       music: 'app-music',
+      animals: 'app-animals',
       'time-trainer': 'app-time-trainer',
       rally: 'app-rally'
     };
@@ -2791,6 +2921,8 @@
       } else if (appKey === 'music') {
         renderSoundPads();
         updateMusicLabels();
+      } else if (appKey === 'animals') {
+        renderAnimals();
       } else if (appKey === 'time-trainer') {
         initTimeTrainer();
       } else if (appKey === 'rally') {
@@ -2831,6 +2963,8 @@
       if (muPanel) muPanel.hidden = true;
       clearTypingFadeTimer();
       if (typeof stopRallyLoop === 'function') stopRallyLoop();
+      if (typeof stopAnimalSounds === 'function') stopAnimalSounds();
+      if (activeAppId === 'animals') stopSpeechPlayback();
     }
 
     /* =========================================================================
@@ -5893,6 +6027,276 @@
         if (!silent) updateMusicGameUI(null, '');
         else updateMusicGameUI(TRANSLATIONS[currentLang].musicGameIdle);
       }
+    }
+
+    /* =========================================================================
+       APP 10: TIERSTIMMEN / VERSI DEGLI ANIMALI
+       Tier antippen -> Laut (WebAudio, synthetisiert, offline), Tier ganz
+       gross mit Sprung-Animation, Name gross geschrieben und danach von der
+       weiblichen KI-Stimme gesprochen (Clips in voci-audio.js; Hund, Katze,
+       Frosch und Eule nutzen die Memory-Clips, die anderen eigene Clips).
+       Schnelle/repetierte Tipps stoppen den vorherigen Laut sauber.
+       ========================================================================= */
+    const ANIMALS = [
+      { id: 'dog',      emoji: '🐶', de: 'Hund',    it: 'Cane',     clip: 'mem-dog',        soundDe: 'Wau wau!',        soundIt: 'Bau bau!',        bg: 'linear-gradient(160deg,#fef3c7,#fde68a 55%,#fca5a5)', tile: 'linear-gradient(160deg,#fffbeb,#fde68a)' },
+      { id: 'cat',      emoji: '🐱', de: 'Katze',   it: 'Gatto',    clip: 'mem-cat',        soundDe: 'Miau!',           soundIt: 'Miao!',           bg: 'linear-gradient(160deg,#fce7f3,#fbcfe8 55%,#c4b5fd)', tile: 'linear-gradient(160deg,#fdf2f8,#fbcfe8)' },
+      { id: 'cow',      emoji: '🐮', de: 'Kuh',     it: 'Mucca',    clip: 'animal-cow',     soundDe: 'Muh!',            soundIt: 'Muuu!',           bg: 'linear-gradient(160deg,#ecfccb,#bbf7d0 55%,#7dd3fc)', tile: 'linear-gradient(160deg,#f7fee7,#d9f99d)' },
+      { id: 'pig',      emoji: '🐷', de: 'Schwein', it: 'Maiale',   clip: 'animal-pig',     soundDe: 'Oink oink!',      soundIt: 'Oink oink!',      bg: 'linear-gradient(160deg,#ffe4e6,#fecdd3 55%,#f9a8d4)', tile: 'linear-gradient(160deg,#fff1f2,#fecdd3)' },
+      { id: 'duck',     emoji: '🦆', de: 'Ente',    it: 'Anatra',   clip: 'animal-duck',    soundDe: 'Quak quak!',      soundIt: 'Qua qua!',        bg: 'linear-gradient(160deg,#fef9c3,#bae6fd 55%,#67e8f9)', tile: 'linear-gradient(160deg,#fefce8,#bae6fd)' },
+      { id: 'frog',     emoji: '🐸', de: 'Frosch',  it: 'Rana',     clip: 'mem-frog',       soundDe: 'Quak!',           soundIt: 'Cra cra!',        bg: 'linear-gradient(160deg,#dcfce7,#86efac 55%,#5eead4)', tile: 'linear-gradient(160deg,#f0fdf4,#bbf7d0)' },
+      { id: 'lion',     emoji: '🦁', de: 'Löwe',    it: 'Leone',    clip: 'animal-lion',    soundDe: 'Rooaaar!',        soundIt: 'Rooaaar!',        bg: 'linear-gradient(160deg,#ffedd5,#fdba74 55%,#f87171)', tile: 'linear-gradient(160deg,#fff7ed,#fed7aa)' },
+      { id: 'elephant', emoji: '🐘', de: 'Elefant', it: 'Elefante', clip: 'animal-elephant', soundDe: 'Törööö!',        soundIt: 'Barrito!',        bg: 'linear-gradient(160deg,#e0e7ff,#c7d2fe 55%,#93c5fd)', tile: 'linear-gradient(160deg,#eef2ff,#c7d2fe)' },
+      { id: 'horse',    emoji: '🐴', de: 'Pferd',   it: 'Cavallo',  clip: 'animal-horse',   soundDe: 'Wieher!',         soundIt: 'Nitrito!',        bg: 'linear-gradient(160deg,#fef3c7,#fcd34d 55%,#fb923c)', tile: 'linear-gradient(160deg,#fffbeb,#fde68a)' },
+      { id: 'sheep',    emoji: '🐑', de: 'Schaf',   it: 'Pecora',   clip: 'animal-sheep',   soundDe: 'Mäh!',            soundIt: 'Beeeh!',          bg: 'linear-gradient(160deg,#f0fdf4,#fef9c3 55%,#a7f3d0)', tile: 'linear-gradient(160deg,#ffffff,#fef9c3)' },
+      { id: 'rooster',  emoji: '🐓', de: 'Hahn',    it: 'Gallo',    clip: 'animal-rooster', soundDe: 'Kikeriki!',       soundIt: 'Chicchirichì!',   bg: 'linear-gradient(160deg,#fee2e2,#fecaca 55%,#fbbf24)', tile: 'linear-gradient(160deg,#fef2f2,#fecaca)' },
+      { id: 'owl',      emoji: '🦉', de: 'Eule',    it: 'Gufo',     clip: 'mem-owl',        soundDe: 'Uhu uhu!',        soundIt: 'Uhu uhu!',        bg: 'linear-gradient(160deg,#ede9fe,#c4b5fd 55%,#818cf8)', tile: 'linear-gradient(160deg,#f5f3ff,#ddd6fe)' }
+    ];
+    let animalCurrentId = null;
+    let animalPlayToken = 0;
+    let animalNameTimer = null;
+    let animalMaster = null;   // Gain+Kompressor fuer den laufenden Laut
+    let animalNodes = [];      // laufende Oszillatoren/Rauschquellen
+    let animalNoiseBuffer = null;
+
+    function animalName(a) { return currentLang === 'de' ? a.de : a.it; }
+    function animalSoundWord(a) { return currentLang === 'de' ? a.soundDe : a.soundIt; }
+
+    function renderAnimals() {
+      const grid = document.getElementById('animal-grid');
+      if (!grid) return;
+      grid.innerHTML = '';
+      ANIMALS.forEach((a) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'animal-btn' + (a.id === animalCurrentId ? ' is-active' : '');
+        btn.style.background = a.tile;
+        btn.dataset.animalId = a.id;
+        const label = currentLang === 'de'
+          ? a.de + ' antippen und Laut hören'
+          : 'Tocca ' + a.it.toLowerCase() + ' e ascolta il verso';
+        btn.setAttribute('aria-label', label);
+        btn.innerHTML = '<span class="animal-btn-emoji" aria-hidden="true">' + a.emoji + '</span>' +
+          '<span class="animal-btn-name">' + animalName(a) + '</span>';
+        btn.addEventListener('click', () => playAnimal(a.id));
+        grid.appendChild(btn);
+      });
+      // Buehne in der aktuellen Sprache halten (auch beim Sprachwechsel)
+      const cur = ANIMALS.find((a) => a.id === animalCurrentId);
+      const nameEl = document.getElementById('animal-stage-name');
+      const soundEl = document.getElementById('animal-stage-sound');
+      if (cur) {
+        nameEl.textContent = animalName(cur);
+        soundEl.textContent = animalSoundWord(cur);
+      } else {
+        nameEl.textContent = TRANSLATIONS[currentLang].animalsPrompt;
+        soundEl.textContent = '👆 🐶 🐱 🐮';
+      }
+    }
+
+    function stopAnimalSounds() {
+      animalPlayToken++;
+      if (animalNameTimer) { clearTimeout(animalNameTimer); animalNameTimer = null; }
+      animalNodes.forEach((n) => { try { n.stop(); } catch (e) {} try { n.disconnect(); } catch (e) {} });
+      animalNodes = [];
+      if (animalMaster) { try { animalMaster.disconnect(); } catch (e) {} animalMaster = null; }
+    }
+
+    // Ein Stimm-Baustein: Oszillator mit Tonhoehen-Verlauf, Huellkurve,
+    // optionalem Filter, Vibrato (Frequenz-LFO) und Tremolo (Lautstaerke-LFO).
+    function animalVoice(ctx, dest, o) {
+      const t0 = ctx.currentTime + (o.delay || 0);
+      const dur = o.dur || 0.4;
+      const osc = ctx.createOscillator();
+      osc.type = o.type || 'sawtooth';
+      osc.frequency.setValueAtTime(o.freq, t0);
+      (o.bends || []).forEach((b) => {
+        osc.frequency.exponentialRampToValueAtTime(Math.max(30, b[1]), t0 + b[0] * dur);
+      });
+      const gain = ctx.createGain();
+      const peak = o.gain || 0.35;
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(peak, t0 + Math.min(0.05, dur * 0.25));
+      gain.gain.setValueAtTime(peak, t0 + dur * 0.7);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      let head = osc;
+      if (o.filter) {
+        const f = ctx.createBiquadFilter();
+        f.type = o.filterType || 'lowpass';
+        f.frequency.value = o.filter;
+        f.Q.value = o.q || 0.8;
+        osc.connect(f); head = f;
+      }
+      head.connect(gain); gain.connect(dest);
+      if (o.vibrato) {
+        const lfo = ctx.createOscillator(); lfo.frequency.value = o.vibrato;
+        const lg = ctx.createGain(); lg.gain.value = o.vibratoDepth || 18;
+        lfo.connect(lg); lg.connect(osc.frequency);
+        lfo.start(t0); lfo.stop(t0 + dur + 0.05); animalNodes.push(lfo);
+      }
+      if (o.tremolo) {
+        const lfo = ctx.createOscillator(); lfo.frequency.value = o.tremolo;
+        const lg = ctx.createGain(); lg.gain.value = peak * 0.55;
+        lfo.connect(lg); lg.connect(gain.gain);
+        lfo.start(t0); lfo.stop(t0 + dur + 0.05); animalNodes.push(lfo);
+      }
+      osc.start(t0); osc.stop(t0 + dur + 0.05);
+      animalNodes.push(osc);
+      return dur;
+    }
+
+    function animalNoise(ctx, dest, o) {
+      if (!animalNoiseBuffer) {
+        const len = ctx.sampleRate;
+        animalNoiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+        const data = animalNoiseBuffer.getChannelData(0);
+        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+      }
+      const t0 = ctx.currentTime + (o.delay || 0);
+      const dur = o.dur || 0.3;
+      const src = ctx.createBufferSource();
+      src.buffer = animalNoiseBuffer; src.loop = true;
+      const f = ctx.createBiquadFilter();
+      f.type = o.filterType || 'lowpass';
+      f.frequency.setValueAtTime(o.filter || 600, t0);
+      if (o.filterEnd) f.frequency.exponentialRampToValueAtTime(o.filterEnd, t0 + dur);
+      f.Q.value = o.q || 0.7;
+      const gain = ctx.createGain();
+      const peak = o.gain || 0.3;
+      gain.gain.setValueAtTime(0.0001, t0);
+      gain.gain.exponentialRampToValueAtTime(peak, t0 + Math.min(0.08, dur * 0.3));
+      gain.gain.setValueAtTime(peak, t0 + dur * 0.65);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+      src.connect(f); f.connect(gain); gain.connect(dest);
+      if (o.tremolo) {
+        const lfo = ctx.createOscillator(); lfo.frequency.value = o.tremolo;
+        const lg = ctx.createGain(); lg.gain.value = peak * 0.5;
+        lfo.connect(lg); lg.connect(gain.gain);
+        lfo.start(t0); lfo.stop(t0 + dur + 0.05); animalNodes.push(lfo);
+      }
+      src.start(t0); src.stop(t0 + dur + 0.05);
+      animalNodes.push(src);
+      return dur;
+    }
+
+    // Jeder Laut klar unterscheidbar; Rueckgabe = Dauer in Sekunden.
+    function synthAnimalSound(id, ctx, dest) {
+      const V = (o) => animalVoice(ctx, dest, o);
+      const N = (o) => animalNoise(ctx, dest, o);
+      switch (id) {
+        case 'dog': // zwei kurze, helle Beller
+          [0, 0.24].forEach((d) => {
+            V({ type: 'sawtooth', freq: 460, bends: [[0.55, 300], [1, 170]], dur: 0.16, delay: d, gain: 0.5, filter: 1800 });
+            V({ type: 'square', freq: 230, bends: [[1, 120]], dur: 0.16, delay: d, gain: 0.28, filter: 1200 });
+            N({ dur: 0.1, delay: d, gain: 0.22, filter: 1400, filterType: 'bandpass', q: 0.6 });
+          });
+          return 0.55;
+        case 'cat': // Miau: rauf und wieder runter, mit Vibrato
+          V({ type: 'triangle', freq: 560, bends: [[0.35, 880], [0.7, 760], [1, 480]], dur: 0.75, gain: 0.55, vibrato: 9, vibratoDepth: 22 });
+          V({ type: 'sine', freq: 1120, bends: [[0.35, 1760], [1, 960]], dur: 0.75, gain: 0.12 });
+          return 0.85;
+        case 'cow': // tiefes, langes Muh
+          V({ type: 'sawtooth', freq: 150, bends: [[0.3, 128], [1, 92]], dur: 1.05, gain: 0.55, filter: 520, vibrato: 6, vibratoDepth: 7 });
+          V({ type: 'sine', freq: 75, bends: [[1, 52]], dur: 1.05, gain: 0.4 });
+          return 1.15;
+        case 'pig': // drei kurze Grunzer
+          [0, 0.26, 0.52].forEach((d) => {
+            V({ type: 'square', freq: 320, bends: [[1, 150]], dur: 0.17, delay: d, gain: 0.42, filter: 900, tremolo: 42 });
+            N({ dur: 0.14, delay: d, gain: 0.18, filter: 700 });
+          });
+          return 0.8;
+        case 'duck': // drei nasale Quaker
+          [0, 0.27, 0.54].forEach((d) => {
+            V({ type: 'sawtooth', freq: 420, bends: [[0.6, 330], [1, 230]], dur: 0.19, delay: d, gain: 0.5, filter: 1300, filterType: 'bandpass', q: 1.6 });
+          });
+          return 0.85;
+        case 'frog': // zwei tiefe, gepulste Quaker
+          [0, 0.42].forEach((d) => {
+            V({ type: 'square', freq: 190, bends: [[1, 95]], dur: 0.3, delay: d, gain: 0.5, filter: 650, tremolo: 26 });
+          });
+          return 0.85;
+        case 'lion': // tiefes Brüllen mit Rauschen
+          N({ dur: 1.2, gain: 0.55, filter: 520, filterEnd: 300, tremolo: 17 });
+          V({ type: 'sawtooth', freq: 105, bends: [[0.35, 88], [1, 58]], dur: 1.2, gain: 0.55, filter: 420, tremolo: 17 });
+          V({ type: 'sine', freq: 54, bends: [[1, 38]], dur: 1.2, gain: 0.45 });
+          return 1.3;
+        case 'elephant': // Trompeten: rauf, halten, runter
+          V({ type: 'sawtooth', freq: 470, bends: [[0.3, 920], [0.7, 860], [1, 620]], dur: 0.95, gain: 0.42, filter: 2400, filterType: 'bandpass', q: 0.9, vibrato: 11, vibratoDepth: 26 });
+          V({ type: 'square', freq: 235, bends: [[0.3, 460], [1, 310]], dur: 0.95, gain: 0.2, filter: 1200 });
+          return 1.05;
+        case 'horse': // Wiehern: fallend mit schnellem Triller
+          V({ type: 'sawtooth', freq: 950, bends: [[0.25, 820], [1, 430]], dur: 1.0, gain: 0.4, filter: 2600, vibrato: 27, vibratoDepth: 85, tremolo: 27 });
+          V({ type: 'triangle', freq: 1900, bends: [[1, 860]], dur: 1.0, gain: 0.1, vibrato: 27, vibratoDepth: 120 });
+          return 1.1;
+        case 'sheep': // Mäh mit starkem Tremolo
+          V({ type: 'sawtooth', freq: 360, bends: [[0.4, 400], [1, 300]], dur: 0.9, gain: 0.45, filter: 1100, filterType: 'bandpass', q: 1.1, tremolo: 21 });
+          return 1.0;
+        case 'rooster': // Kikeriki: vier helle Silben
+          [[0, 660, 0.16], [0.19, 940, 0.16], [0.38, 760, 0.14], [0.55, 1120, 0.34]].forEach((n) => {
+            V({ type: 'sawtooth', freq: n[1], bends: [[1, n[1] * 1.18]], dur: n[2], delay: n[0], gain: 0.42, filter: 3200, vibrato: 14, vibratoDepth: 20 });
+          });
+          return 1.0;
+        case 'owl': // zwei weiche Uhu-Rufe
+          [0, 0.48].forEach((d) => {
+            V({ type: 'sine', freq: 392, bends: [[0.5, 370], [1, 330]], dur: 0.38, delay: d, gain: 0.6 });
+            V({ type: 'sine', freq: 784, bends: [[1, 660]], dur: 0.38, delay: d, gain: 0.08 });
+          });
+          return 0.95;
+        default:
+          return 0.4;
+      }
+    }
+
+    function playAnimal(id) {
+      const a = ANIMALS.find((x) => x.id === id);
+      if (!a) return;
+      // Vorherigen Laut und laufende Namens-Ansage sauber stoppen,
+      // damit schnelle Tipps nie uebereinander klingen.
+      stopAnimalSounds();
+      stopSpeechPlayback();
+      const token = animalPlayToken;
+      animalCurrentId = id;
+
+      // Buehne: Tier gross, Sprung-Animation neu ausloesen, Name + Laut-Wort
+      const stage = document.getElementById('animal-stage');
+      const emojiEl = document.getElementById('animal-stage-emoji');
+      const nameEl = document.getElementById('animal-stage-name');
+      const soundEl = document.getElementById('animal-stage-sound');
+      stage.style.background = a.bg;
+      emojiEl.textContent = a.emoji;
+      nameEl.textContent = animalName(a);
+      soundEl.textContent = animalSoundWord(a);
+      [emojiEl, soundEl].forEach((el) => {
+        el.classList.remove(el === emojiEl ? 'is-jumping' : 'is-popping');
+        void el.offsetWidth; // Animation bei Wiederholung neu starten
+        el.classList.add(el === emojiEl ? 'is-jumping' : 'is-popping');
+      });
+      document.querySelectorAll('.animal-btn').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.animalId === id);
+      });
+
+      // Laut sofort (nicht vom Namens-Clip verdeckt), Name danach.
+      let soundDur = 0.4;
+      if (!globalMuted) {
+        try {
+          const ctx = getAudioContext();
+          if (ctx) {
+            const comp = ctx.createDynamicsCompressor();
+            comp.threshold.value = -18; comp.ratio.value = 8;
+            comp.connect(ctx.destination);
+            const master = ctx.createGain();
+            master.gain.value = 0.95;
+            master.connect(comp);
+            animalMaster = master;
+            soundDur = synthAnimalSound(id, ctx, master);
+          }
+        } catch (e) { /* Laut ist optional, Buehne + Name bleiben */ }
+      }
+      animalNameTimer = setTimeout(() => {
+        if (token !== animalPlayToken) return;
+        // Weibliche KI-Stimme (Clip); Geraete-Stimme nur als Notfall-Ersatz,
+        // wenn die Clip-Datei nicht geladen werden kann.
+        speakText(animalName(a), null, { clip: a.clip });
+      }, Math.round(soundDur * 1000) + 180);
     }
 
     /* =========================================================================
