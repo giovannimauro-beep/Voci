@@ -863,11 +863,66 @@
       font-weight: 900; color: #1e293b; line-height: 1.15; pointer-events: none;
       font-size: clamp(0.95rem, 4vw, 1.2rem); overflow-wrap: break-word; max-width: 100%;
     }
+    .animal-mode-btn {
+      flex: 1 1 0; min-height: 52px; border-radius: 1.1rem; padding: 0.65rem 0.5rem;
+      font-weight: 900; font-size: clamp(1rem, 4.5vw, 1.25rem); color: #334155;
+      background: rgba(255,255,255,0.85); border: 3px solid #d9f99d;
+      box-shadow: 0 8px 18px -10px rgba(15,23,42,0.35); touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.15s ease, color 0.15s ease;
+    }
+    .animal-mode-btn.is-active { background: #65a30d; color: #fff; border-color: #ecfccb; transform: scale(1.02); }
+    .animal-quiz-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; flex-wrap: wrap;
+      background: rgba(255,255,255,0.92); border: 2px solid #fde68a; border-radius: 1.2rem;
+      padding: 0.55rem 0.8rem; box-shadow: 0 10px 22px -12px rgba(15,23,42,0.35);
+    }
+    .animal-quiz-bar.hidden { display: none !important; }
+    .animal-stage.is-quiz { padding: 0.7rem 1rem 0.85rem; }
+    .animal-stage.is-quiz .animal-stage-emoji { font-size: clamp(3.2rem, 15vw, 5rem); }
+    .animal-hearts { font-size: 1.7rem; letter-spacing: 0.18rem; line-height: 1; min-height: 1.8rem; }
+    .animal-hearts .heart { display: inline-block; }
+    .animal-hearts .heart.is-lost { opacity: 0.22; filter: grayscale(1); }
+    @keyframes animalHeartLose { 0%{transform:scale(1.5) rotate(-14deg)} 60%{transform:scale(0.8) rotate(10deg)} 100%{transform:scale(1)} }
+    .animal-hearts .heart.is-losing { animation: animalHeartLose 0.6s ease both; }
+    .animal-stars { font-weight: 900; color: #92400e; font-size: 1.15rem; }
+    .animal-listen-again {
+      min-height: 48px; border-radius: 999px; padding: 0.55rem 1.1rem; font-weight: 900;
+      background: #f59e0b; color: #fff; border: 3px solid #fff7ed;
+      box-shadow: 0 10px 20px -10px rgba(146,64,14,0.7); touch-action: manipulation;
+    }
+    .animal-listen-again:active { transform: scale(0.95); }
+    #animal-grid.is-quiz { grid-template-columns: repeat(2, minmax(0,1fr)); }
+    #animal-grid.is-quiz .animal-btn { min-height: 148px; }
+    #animal-grid.is-quiz .animal-btn-emoji { font-size: clamp(4rem, 20vw, 6rem); }
+    @media (min-width: 640px) { #animal-grid.is-quiz { grid-template-columns: repeat(4, minmax(0,1fr)); } }
+    .animal-btn.is-correct {
+      background: linear-gradient(160deg,#bbf7d0,#4ade80) !important;
+      box-shadow: 0 0 0 6px rgba(34,197,94,0.95), 0 0 0 12px rgba(255,255,255,0.95), 0 16px 30px -10px rgba(22,101,52,0.6);
+      filter: saturate(1.25);
+    }
+    .animal-btn.is-wrong {
+      background: linear-gradient(160deg,#fecaca,#f87171) !important;
+      box-shadow: 0 0 0 6px rgba(239,68,68,0.95), 0 0 0 12px rgba(255,255,255,0.95);
+      opacity: 0.75;
+    }
+    @keyframes animalShake { 0%,100%{transform:translateX(0)} 20%{transform:translateX(-10px) rotate(-2deg)} 40%{transform:translateX(10px) rotate(2deg)} 60%{transform:translateX(-7px)} 80%{transform:translateX(7px)} }
+    .animal-btn.is-shaking { animation: animalShake 0.55s ease both; }
+    .animal-btn:disabled { cursor: default; }
+    #animal-restart-overlay {
+      position: absolute; inset: 0; z-index: 30; display: none;
+      align-items: center; justify-content: center; text-align: center; padding: 1rem;
+      background: linear-gradient(135deg, rgba(101,163,13,0.95), rgba(245,158,11,0.95), rgba(236,72,153,0.95));
+    }
+    #animal-restart-overlay.is-showing { display: flex; }
+    .animal-credits { font-size: 0.78rem; color: #64748b; background: rgba(255,255,255,0.75); border-radius: 1rem; padding: 0.6rem 0.9rem; }
+    .animal-credits summary { cursor: pointer; font-weight: 800; }
+    .animal-credits a { color: #0369a1; text-decoration: underline; }
     @media (prefers-reduced-motion: reduce) {
       .music-restart-card, .music-restart-icon,
       .music-restart-hearts .heart.is-filled, .sound-pad.is-rainbow,
-      .animal-stage-emoji.is-jumping, .animal-stage-sound.is-popping { animation: none !important; }
-      .animal-btn, .animal-stage { transition: none !important; }
+      .animal-stage-emoji.is-jumping, .animal-stage-sound.is-popping,
+      .animal-btn.is-shaking, .animal-hearts .heart.is-losing { animation: none !important; }
+      .animal-btn, .animal-stage, .animal-mode-btn { transition: none !important; }
     }
   </style>
 </head>
@@ -1699,15 +1754,41 @@
         </div>
       </div>
 
+      <!-- Modus: frei hören oder Quiz -->
+      <div class="flex gap-3" role="group" aria-label="Tierstimmen Modus">
+        <button type="button" id="animal-mode-listen" class="animal-mode-btn is-active" onclick="setAnimalMode('listen')">👂 <span id="animal-mode-listen-label">Hören</span></button>
+        <button type="button" id="animal-mode-quiz" class="animal-mode-btn" onclick="setAnimalMode('quiz')">❓ <span id="animal-mode-quiz-label">Quiz</span></button>
+      </div>
+
       <!-- Bühne: Tier ganz groß mit Name und Laut -->
       <div id="animal-stage" class="animal-stage" aria-live="polite">
         <div id="animal-stage-emoji" class="animal-stage-emoji" aria-hidden="true">🐾</div>
         <div id="animal-stage-name" class="animal-stage-name font-display">Tippe auf ein Tier!</div>
         <div><span id="animal-stage-sound" class="animal-stage-sound">👆 🐶 🐱 🐮</span></div>
+        <div id="animal-restart-overlay" aria-hidden="true">
+          <div class="music-restart-card">
+            <div class="music-restart-icon">🔄</div>
+            <div id="animal-restart-title" class="music-restart-title">Neustart!</div>
+            <div class="music-restart-hearts"><span class="heart is-filled">❤️</span><span class="heart is-filled">❤️</span><span class="heart is-filled">❤️</span></div>
+            <div id="animal-restart-sub" class="music-restart-sub">Neue Runde, du schaffst das!</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Quiz-Leiste: Herzen, Sterne, noch einmal hören -->
+      <div id="animal-quiz-bar" class="animal-quiz-bar hidden">
+        <div id="animal-hearts" class="animal-hearts" aria-label="Herzen"></div>
+        <div id="animal-stars" class="animal-stars">⭐ 0</div>
+        <button type="button" id="animal-listen-again" class="animal-listen-again" onclick="quizListenAgain()">🔊 <span id="animal-listen-again-label">Noch einmal hören</span></button>
       </div>
 
       <!-- Tier-Raster (wird per JS gefüllt) -->
       <div id="animal-grid" class="grid grid-cols-3 sm:grid-cols-4 gap-3 sm:gap-4"></div>
+
+      <details class="animal-credits">
+        <summary id="animal-credits-summary">🎙️ Echte Tieraufnahmen – Quellen &amp; Lizenzen</summary>
+        <p id="animal-credits-text"></p>
+      </details>
     </section>
 
     <!-- ==================== APP 8: UHRZEIT-TRAINER ==================== -->
@@ -1981,7 +2062,7 @@
     let vociAudioPromise = null;
     // Bei jedem Audio-Update erhoehen: verhindert Versions-Mix aus neuem
     // index.html und altem gecachtem voci-audio.js (Fallback-Geraete-Stimme).
-    const VOCI_AUDIO_VERSION = '20261226-animals-1';
+    const VOCI_AUDIO_VERSION = '20261226-animals-2';
 
     function loadVociAudio(forceReload = false) {
       if (!forceReload && window.VOCI_AUDIO && window.VOCI_AUDIO_VERSION === VOCI_AUDIO_VERSION) {
@@ -2195,6 +2276,18 @@
         { clip: 'musicRestart2', de: '🌈 Von vorne! Los geht es wieder!', it: '🌈 Nuovo inizio! Si riparte!' },
         { clip: 'musicRestart3', de: '🔄 Neuer Anfang! Neue Sequenz, weiter geht es!', it: '🔄 Ricominciamo! Nuova sequenza, avanti!' }
       ],
+      quizCorrect: [
+        { clip: 'quizCorrect', de: '🌟 Genau! Tolles Gehör!', it: '🌟 Esatto! Che orecchio fantastico!' },
+        { clip: 'quizCorrect1', de: '🎉 Perfekt! Du hast das Tier erkannt!', it: "🎉 Perfetto! Hai riconosciuto l'animale!" },
+        { clip: 'quizCorrect2', de: '✨ Fantastisch! Genau dieses Tier!', it: '✨ Fantastico! Proprio quello!' },
+        { clip: 'quizCorrect3', de: '👏 Super! Richtige Antwort!', it: '👏 Benissimo! Risposta giusta!' }
+      ],
+      quizWrong: [
+        { clip: 'quizWrong', de: '💪 Ups, das war es nicht. Hör noch einmal zu!', it: '💪 Ops, non è quello. Ascolta ancora!' },
+        { clip: 'quizWrong1', de: '🌈 Fast! Versuch es noch einmal!', it: '🌈 Quasi! Prova ancora!' },
+        { clip: 'quizWrong2', de: '🎵 Das ist es nicht. Probiere es noch einmal!', it: '🎵 Non è lui... riprova!' },
+        { clip: 'quizWrong3', de: '💪 Hmm, hör gut zu und versuch es noch einmal!', it: '💪 Hmm, ascolta bene e riprova!' }
+      ],
       winSingle: [
         { clip: 'winSingle', de: '🎉 Toll gemacht! Alle Paare gefunden!', it: '🎉 Fantastico! Hai trovato tutte le coppie!' },
         { clip: 'winSingle1', de: '🎉 Juhu! Alle Paare gefunden!', it: '🎉 Evviva! Tutte le coppie trovate!' },
@@ -2292,7 +2385,14 @@
 
     function toggleGlobalMute() {
       globalMuted = !globalMuted;
+      if (globalMuted && typeof animalAudioEl !== 'undefined' && animalAudioEl) {
+        // Laufende Tieraufnahme stoppen, Ablauf aber weiterlaufen lassen.
+        try { animalAudioEl.pause(); } catch (e) {}
+        const done = animalAudioDone; animalAudioDone = null;
+        if (done) done();
+      }
       syncSoundUI();
+      if (typeof renderAnimalStageText === 'function') renderAnimalStageText();
       saveGlobalSettings();
       if (!globalMuted) {
         playTone(580, 0.07, 'sine', 0.1);
@@ -2515,7 +2615,16 @@
         titleAnimals: 'Tierstimmen',
         descAnimals: 'Tippe auf ein Tier: Es springt groß auf den Bildschirm, macht seinen Laut und sagt seinen Namen!',
         animalsSubtitle: 'Tippe auf ein Tier und höre, wie es klingt!',
-        animalsPrompt: 'Tippe auf ein Tier!'
+        animalsPrompt: 'Tippe auf ein Tier!',
+        animalsModeListen: 'Hören',
+        animalsModeQuiz: 'Quiz',
+        animalsQuizQuestion: 'Wer macht dieses Geräusch?',
+        animalsListenAgain: 'Noch einmal hören',
+        animalsHearts: 'Herzen',
+        animalsRestart: 'Neustart!',
+        animalsRestartSub: 'Neue Runde, du schaffst das!',
+        animalsSoundOff: '🔇 Ton einschalten!',
+        animalsCredits: '🎙️ Echte Tieraufnahmen – Quellen & Lizenzen'
       },
       it: {
         siteTitle: 'Raccolta Giochi Bambini',
@@ -2683,7 +2792,16 @@
         titleAnimals: 'Versi degli animali',
         descAnimals: 'Tocca un animale: salta grande sullo schermo, fa il suo verso e dice il suo nome!',
         animalsSubtitle: 'Tocca un animale e ascolta il suo verso!',
-        animalsPrompt: 'Tocca un animale!'
+        animalsPrompt: 'Tocca un animale!',
+        animalsModeListen: 'Ascolta',
+        animalsModeQuiz: 'Quiz',
+        animalsQuizQuestion: 'Chi fa questo verso?',
+        animalsListenAgain: 'Ascolta ancora',
+        animalsHearts: 'Cuori',
+        animalsRestart: 'Si ricomincia!',
+        animalsRestartSub: 'Nuova partita, ce la fai!',
+        animalsSoundOff: '🔇 Attiva il suono!',
+        animalsCredits: '🎙️ Versi veri registrati – fonti e licenze'
       }
     };
 
@@ -2922,7 +3040,7 @@
         renderSoundPads();
         updateMusicLabels();
       } else if (appKey === 'animals') {
-        renderAnimals();
+        enterAnimals();
       } else if (appKey === 'time-trainer') {
         initTimeTrainer();
       } else if (appKey === 'rally') {
@@ -6031,11 +6149,13 @@
 
     /* =========================================================================
        APP 10: TIERSTIMMEN / VERSI DEGLI ANIMALI
-       Tier antippen -> Laut (WebAudio, synthetisiert, offline), Tier ganz
-       gross mit Sprung-Animation, Name gross geschrieben und danach von der
-       weiblichen KI-Stimme gesprochen (Clips in voci-audio.js; Hund, Katze,
-       Frosch und Eule nutzen die Memory-Clips, die anderen eigene Clips).
-       Schnelle/repetierte Tipps stoppen den vorherigen Laut sauber.
+       Echte Tieraufnahmen (animal-sounds.js, MP3; Quellen/Lizenzen in
+       CREDITS.md und in der Quellen-Zeile im Spiel), offline verfuegbar.
+       Zwei Modi: "Hoeren" (freies Raster, Tier antippen -> Aufnahme, Tier
+       ganz gross mit Sprung, Name geschrieben und von der weiblichen
+       KI-Stimme gesprochen) und "Quiz" (verstecktes Tier, Aufnahme hoeren,
+       aus 4 Bildern waehlen, 3 Herzen, Sterne, Neustart-Animation).
+       Schnelle/repetierte Tipps stoppen Aufnahme und Ansage sauber.
        ========================================================================= */
     const ANIMALS = [
       { id: 'dog',      emoji: '🐶', de: 'Hund',    it: 'Cane',     clip: 'mem-dog',        soundDe: 'Wau wau!',        soundIt: 'Bau bau!',        bg: 'linear-gradient(160deg,#fef3c7,#fde68a 55%,#fca5a5)', tile: 'linear-gradient(160deg,#fffbeb,#fde68a)' },
@@ -6051,212 +6171,123 @@
       { id: 'rooster',  emoji: '🐓', de: 'Hahn',    it: 'Gallo',    clip: 'animal-rooster', soundDe: 'Kikeriki!',       soundIt: 'Chicchirichì!',   bg: 'linear-gradient(160deg,#fee2e2,#fecaca 55%,#fbbf24)', tile: 'linear-gradient(160deg,#fef2f2,#fecaca)' },
       { id: 'owl',      emoji: '🦉', de: 'Eule',    it: 'Gufo',     clip: 'mem-owl',        soundDe: 'Uhu uhu!',        soundIt: 'Uhu uhu!',        bg: 'linear-gradient(160deg,#ede9fe,#c4b5fd 55%,#818cf8)', tile: 'linear-gradient(160deg,#f5f3ff,#ddd6fe)' }
     ];
+    const ANIMAL_CREDITS_HTML =
+      '🐶 Amada44 (CC BY-SA 3.0) · 🐱 freemaster2 (CC0) · 🐮 Secretlondon (CC BY-SA 3.0) · ' +
+      '🐷 JarredGibb (CC0) · 🦆 Jonathon Jongsma / xeno-canto (CC BY-SA 3.0) · 🐸 katzlbt (CC0) · ' +
+      '🦁 த*உழவன் (Public domain) · 🐘 D.jones (CC0) · 🐴 3bagbrew (CC0) · ' +
+      '🐑 earthcalling / PDSounds (Public domain) · 🐓 Filo gèn\' (CC BY-SA 4.0) · 🦉 Chris Taklis (CC BY-SA 4.0) · ' +
+      '<a href="https://github.com/giovannimauro-beep/Voci/blob/main/CREDITS.md" target="_blank" rel="noopener">CREDITS.md</a>';
+    let animalMode = 'listen';       // 'listen' | 'quiz'
     let animalCurrentId = null;
     let animalPlayToken = 0;
-    let animalNameTimer = null;
-    let animalMaster = null;   // Gain+Kompressor fuer den laufenden Laut
-    let animalNodes = [];      // laufende Oszillatoren/Rauschquellen
-    let animalNoiseBuffer = null;
+    let animalTimers = [];
+    let animalAudioEl = null;
+    let animalAudioDone = null;      // Callback der laufenden Aufnahme
+    let animalSoundsPromise = null;
+    const animalPreloaded = {};
+    const quiz = {
+      answerId: null, choices: [], hearts: 3, stars: 0,
+      lastAnswerId: null, locked: false, wrongIds: [],
+      message: null,          // {kind:'question'|'correct'|'wrong'|'reveal', variant:Index|null}
+      revealed: false, started: false
+    };
 
     function animalName(a) { return currentLang === 'de' ? a.de : a.it; }
     function animalSoundWord(a) { return currentLang === 'de' ? a.soundDe : a.soundIt; }
+    function animalById(id) { return ANIMALS.find((x) => x.id === id); }
+    function animalText() { return TRANSLATIONS[currentLang]; }
 
-    function renderAnimals() {
-      const grid = document.getElementById('animal-grid');
-      if (!grid) return;
-      grid.innerHTML = '';
-      ANIMALS.forEach((a) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'animal-btn' + (a.id === animalCurrentId ? ' is-active' : '');
-        btn.style.background = a.tile;
-        btn.dataset.animalId = a.id;
-        const label = currentLang === 'de'
-          ? a.de + ' antippen und Laut hören'
-          : 'Tocca ' + a.it.toLowerCase() + ' e ascolta il verso';
-        btn.setAttribute('aria-label', label);
-        btn.innerHTML = '<span class="animal-btn-emoji" aria-hidden="true">' + a.emoji + '</span>' +
-          '<span class="animal-btn-name">' + animalName(a) + '</span>';
-        btn.addEventListener('click', () => playAnimal(a.id));
-        grid.appendChild(btn);
-      });
-      // Buehne in der aktuellen Sprache halten (auch beim Sprachwechsel)
-      const cur = ANIMALS.find((a) => a.id === animalCurrentId);
-      const nameEl = document.getElementById('animal-stage-name');
-      const soundEl = document.getElementById('animal-stage-sound');
-      if (cur) {
-        nameEl.textContent = animalName(cur);
-        soundEl.textContent = animalSoundWord(cur);
-      } else {
-        nameEl.textContent = TRANSLATIONS[currentLang].animalsPrompt;
-        soundEl.textContent = '👆 🐶 🐱 🐮';
+    // Aufnahmen laden (eigene Datei, offline im Service-Worker-Cache) und
+    // vorladen, damit der erste Tipp ohne Verzoegerung klingt. Ein Fehler
+    // hier darf die App nie blockieren: Buehne und Name bleiben.
+    function loadAnimalSounds(forceReload = false) {
+      if (!forceReload && window.ANIMAL_SOUNDS && window.ANIMAL_SOUNDS_VERSION === VOCI_AUDIO_VERSION) {
+        return Promise.resolve(window.ANIMAL_SOUNDS);
       }
+      if (animalSoundsPromise && !forceReload) return animalSoundsPromise;
+      const promise = new Promise((resolve, reject) => {
+        const sc = document.createElement('script');
+        sc.src = 'animal-sounds.js?v=' + VOCI_AUDIO_VERSION + (forceReload ? '&r=' + Date.now() : '');
+        sc.onload = () => {
+          const bank = window.ANIMAL_SOUNDS || null;
+          if (bank) {
+            ANIMALS.forEach((a) => {
+              if (bank[a.id] && !animalPreloaded[a.id]) {
+                try {
+                  const pre = new Audio(bank[a.id]);
+                  pre.preload = 'auto';
+                  animalPreloaded[a.id] = pre;
+                } catch (e) {}
+              }
+            });
+          }
+          resolve(bank);
+        };
+        sc.onerror = () => { if (animalSoundsPromise === promise) animalSoundsPromise = null; reject(new Error('animal-sounds load failed')); };
+        document.head.appendChild(sc);
+      });
+      animalSoundsPromise = promise;
+      return promise;
+    }
+    if ('requestIdleCallback' in window) {
+      window.requestIdleCallback(() => { loadAnimalSounds().catch(() => {}); }, { timeout: 6000 });
+    }
+
+    function animalLater(fn, ms, token) {
+      const id = setTimeout(() => { if (token === animalPlayToken) fn(); }, ms);
+      animalTimers.push(id);
+      return id;
     }
 
     function stopAnimalSounds() {
       animalPlayToken++;
-      if (animalNameTimer) { clearTimeout(animalNameTimer); animalNameTimer = null; }
-      animalNodes.forEach((n) => { try { n.stop(); } catch (e) {} try { n.disconnect(); } catch (e) {} });
-      animalNodes = [];
-      if (animalMaster) { try { animalMaster.disconnect(); } catch (e) {} animalMaster = null; }
+      animalTimers.forEach((id) => clearTimeout(id));
+      animalTimers = [];
+      if (animalAudioEl) { try { animalAudioEl.pause(); } catch (e) {} animalAudioEl = null; }
+      animalAudioDone = null;
+      const overlay = document.getElementById('animal-restart-overlay');
+      if (overlay) overlay.classList.remove('is-showing');
     }
 
-    // Ein Stimm-Baustein: Oszillator mit Tonhoehen-Verlauf, Huellkurve,
-    // optionalem Filter, Vibrato (Frequenz-LFO) und Tremolo (Lautstaerke-LFO).
-    function animalVoice(ctx, dest, o) {
-      const t0 = ctx.currentTime + (o.delay || 0);
-      const dur = o.dur || 0.4;
-      const osc = ctx.createOscillator();
-      osc.type = o.type || 'sawtooth';
-      osc.frequency.setValueAtTime(o.freq, t0);
-      (o.bends || []).forEach((b) => {
-        osc.frequency.exponentialRampToValueAtTime(Math.max(30, b[1]), t0 + b[0] * dur);
-      });
-      const gain = ctx.createGain();
-      const peak = o.gain || 0.35;
-      gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.exponentialRampToValueAtTime(peak, t0 + Math.min(0.05, dur * 0.25));
-      gain.gain.setValueAtTime(peak, t0 + dur * 0.7);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      let head = osc;
-      if (o.filter) {
-        const f = ctx.createBiquadFilter();
-        f.type = o.filterType || 'lowpass';
-        f.frequency.value = o.filter;
-        f.Q.value = o.q || 0.8;
-        osc.connect(f); head = f;
-      }
-      head.connect(gain); gain.connect(dest);
-      if (o.vibrato) {
-        const lfo = ctx.createOscillator(); lfo.frequency.value = o.vibrato;
-        const lg = ctx.createGain(); lg.gain.value = o.vibratoDepth || 18;
-        lfo.connect(lg); lg.connect(osc.frequency);
-        lfo.start(t0); lfo.stop(t0 + dur + 0.05); animalNodes.push(lfo);
-      }
-      if (o.tremolo) {
-        const lfo = ctx.createOscillator(); lfo.frequency.value = o.tremolo;
-        const lg = ctx.createGain(); lg.gain.value = peak * 0.55;
-        lfo.connect(lg); lg.connect(gain.gain);
-        lfo.start(t0); lfo.stop(t0 + dur + 0.05); animalNodes.push(lfo);
-      }
-      osc.start(t0); osc.stop(t0 + dur + 0.05);
-      animalNodes.push(osc);
-      return dur;
+    // Echte Aufnahme abspielen; onDone genau einmal (Ende, Fehler, Mute
+    // oder Sicherheits-Timeout). Bei Mute: sofort weiter, kein Haengen.
+    function playAnimalRecording(id, token, onDone) {
+      let finished = false;
+      const done = () => { if (!finished) { finished = true; if (token === animalPlayToken && onDone) onDone(); } };
+      if (globalMuted) { animalLater(done, 250, token); return; }
+      loadAnimalSounds().then((bank) => {
+        if (token !== animalPlayToken) return;
+        const src = bank && bank[id];
+        if (!src) { done(); return; }
+        const audio = new Audio(src);
+        animalAudioEl = audio;
+        animalAudioDone = done;
+        audio.volume = 1;
+        audio.onended = done;
+        audio.onerror = done;
+        const guard = () => {
+          const dur = (audio.duration && isFinite(audio.duration)) ? audio.duration : 3;
+          animalLater(done, Math.round(dur * 1000) + 900, token);
+        };
+        if (audio.readyState >= 1) guard();
+        else { audio.onloadedmetadata = guard; animalLater(done, 6000, token); }
+        const p = audio.play();
+        if (p && p.catch) p.catch(() => done());
+      }).catch(() => done());
     }
 
-    function animalNoise(ctx, dest, o) {
-      if (!animalNoiseBuffer) {
-        const len = ctx.sampleRate;
-        animalNoiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
-        const data = animalNoiseBuffer.getChannelData(0);
-        for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
-      }
-      const t0 = ctx.currentTime + (o.delay || 0);
-      const dur = o.dur || 0.3;
-      const src = ctx.createBufferSource();
-      src.buffer = animalNoiseBuffer; src.loop = true;
-      const f = ctx.createBiquadFilter();
-      f.type = o.filterType || 'lowpass';
-      f.frequency.setValueAtTime(o.filter || 600, t0);
-      if (o.filterEnd) f.frequency.exponentialRampToValueAtTime(o.filterEnd, t0 + dur);
-      f.Q.value = o.q || 0.7;
-      const gain = ctx.createGain();
-      const peak = o.gain || 0.3;
-      gain.gain.setValueAtTime(0.0001, t0);
-      gain.gain.exponentialRampToValueAtTime(peak, t0 + Math.min(0.08, dur * 0.3));
-      gain.gain.setValueAtTime(peak, t0 + dur * 0.65);
-      gain.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
-      src.connect(f); f.connect(gain); gain.connect(dest);
-      if (o.tremolo) {
-        const lfo = ctx.createOscillator(); lfo.frequency.value = o.tremolo;
-        const lg = ctx.createGain(); lg.gain.value = peak * 0.5;
-        lfo.connect(lg); lg.connect(gain.gain);
-        lfo.start(t0); lfo.stop(t0 + dur + 0.05); animalNodes.push(lfo);
-      }
-      src.start(t0); src.stop(t0 + dur + 0.05);
-      animalNodes.push(src);
-      return dur;
+    // Weibliche KI-Stimme mit Abschluss-Callback; ohne Vorlesen oder bei
+    // Unterbrechung laeuft der Ablauf trotzdem weiter.
+    function animalSpeak(text, clip, token, onDone) {
+      let finished = false;
+      const done = () => { if (!finished) { finished = true; if (token === animalPlayToken && onDone) onDone(); } };
+      if (!speechEnabled) { animalLater(done, 500, token); return; }
+      const started = speakText(text, null, { clip: clip, onDone: done });
+      if (!started) animalLater(done, 300, token);
+      animalLater(done, 8000, token); // Sicherheitsnetz, falls onDone ausbleibt
     }
 
-    // Jeder Laut klar unterscheidbar; Rueckgabe = Dauer in Sekunden.
-    function synthAnimalSound(id, ctx, dest) {
-      const V = (o) => animalVoice(ctx, dest, o);
-      const N = (o) => animalNoise(ctx, dest, o);
-      switch (id) {
-        case 'dog': // zwei kurze, helle Beller
-          [0, 0.24].forEach((d) => {
-            V({ type: 'sawtooth', freq: 460, bends: [[0.55, 300], [1, 170]], dur: 0.16, delay: d, gain: 0.5, filter: 1800 });
-            V({ type: 'square', freq: 230, bends: [[1, 120]], dur: 0.16, delay: d, gain: 0.28, filter: 1200 });
-            N({ dur: 0.1, delay: d, gain: 0.22, filter: 1400, filterType: 'bandpass', q: 0.6 });
-          });
-          return 0.55;
-        case 'cat': // Miau: rauf und wieder runter, mit Vibrato
-          V({ type: 'triangle', freq: 560, bends: [[0.35, 880], [0.7, 760], [1, 480]], dur: 0.75, gain: 0.55, vibrato: 9, vibratoDepth: 22 });
-          V({ type: 'sine', freq: 1120, bends: [[0.35, 1760], [1, 960]], dur: 0.75, gain: 0.12 });
-          return 0.85;
-        case 'cow': // tiefes, langes Muh
-          V({ type: 'sawtooth', freq: 150, bends: [[0.3, 128], [1, 92]], dur: 1.05, gain: 0.55, filter: 520, vibrato: 6, vibratoDepth: 7 });
-          V({ type: 'sine', freq: 75, bends: [[1, 52]], dur: 1.05, gain: 0.4 });
-          return 1.15;
-        case 'pig': // drei kurze Grunzer
-          [0, 0.26, 0.52].forEach((d) => {
-            V({ type: 'square', freq: 320, bends: [[1, 150]], dur: 0.17, delay: d, gain: 0.42, filter: 900, tremolo: 42 });
-            N({ dur: 0.14, delay: d, gain: 0.18, filter: 700 });
-          });
-          return 0.8;
-        case 'duck': // drei nasale Quaker
-          [0, 0.27, 0.54].forEach((d) => {
-            V({ type: 'sawtooth', freq: 420, bends: [[0.6, 330], [1, 230]], dur: 0.19, delay: d, gain: 0.5, filter: 1300, filterType: 'bandpass', q: 1.6 });
-          });
-          return 0.85;
-        case 'frog': // zwei tiefe, gepulste Quaker
-          [0, 0.42].forEach((d) => {
-            V({ type: 'square', freq: 190, bends: [[1, 95]], dur: 0.3, delay: d, gain: 0.5, filter: 650, tremolo: 26 });
-          });
-          return 0.85;
-        case 'lion': // tiefes Brüllen mit Rauschen
-          N({ dur: 1.2, gain: 0.55, filter: 520, filterEnd: 300, tremolo: 17 });
-          V({ type: 'sawtooth', freq: 105, bends: [[0.35, 88], [1, 58]], dur: 1.2, gain: 0.55, filter: 420, tremolo: 17 });
-          V({ type: 'sine', freq: 54, bends: [[1, 38]], dur: 1.2, gain: 0.45 });
-          return 1.3;
-        case 'elephant': // Trompeten: rauf, halten, runter
-          V({ type: 'sawtooth', freq: 470, bends: [[0.3, 920], [0.7, 860], [1, 620]], dur: 0.95, gain: 0.42, filter: 2400, filterType: 'bandpass', q: 0.9, vibrato: 11, vibratoDepth: 26 });
-          V({ type: 'square', freq: 235, bends: [[0.3, 460], [1, 310]], dur: 0.95, gain: 0.2, filter: 1200 });
-          return 1.05;
-        case 'horse': // Wiehern: fallend mit schnellem Triller
-          V({ type: 'sawtooth', freq: 950, bends: [[0.25, 820], [1, 430]], dur: 1.0, gain: 0.4, filter: 2600, vibrato: 27, vibratoDepth: 85, tremolo: 27 });
-          V({ type: 'triangle', freq: 1900, bends: [[1, 860]], dur: 1.0, gain: 0.1, vibrato: 27, vibratoDepth: 120 });
-          return 1.1;
-        case 'sheep': // Mäh mit starkem Tremolo
-          V({ type: 'sawtooth', freq: 360, bends: [[0.4, 400], [1, 300]], dur: 0.9, gain: 0.45, filter: 1100, filterType: 'bandpass', q: 1.1, tremolo: 21 });
-          return 1.0;
-        case 'rooster': // Kikeriki: vier helle Silben
-          [[0, 660, 0.16], [0.19, 940, 0.16], [0.38, 760, 0.14], [0.55, 1120, 0.34]].forEach((n) => {
-            V({ type: 'sawtooth', freq: n[1], bends: [[1, n[1] * 1.18]], dur: n[2], delay: n[0], gain: 0.42, filter: 3200, vibrato: 14, vibratoDepth: 20 });
-          });
-          return 1.0;
-        case 'owl': // zwei weiche Uhu-Rufe
-          [0, 0.48].forEach((d) => {
-            V({ type: 'sine', freq: 392, bends: [[0.5, 370], [1, 330]], dur: 0.38, delay: d, gain: 0.6 });
-            V({ type: 'sine', freq: 784, bends: [[1, 660]], dur: 0.38, delay: d, gain: 0.08 });
-          });
-          return 0.95;
-        default:
-          return 0.4;
-      }
-    }
-
-    function playAnimal(id) {
-      const a = ANIMALS.find((x) => x.id === id);
-      if (!a) return;
-      // Vorherigen Laut und laufende Namens-Ansage sauber stoppen,
-      // damit schnelle Tipps nie uebereinander klingen.
-      stopAnimalSounds();
-      stopSpeechPlayback();
-      const token = animalPlayToken;
-      animalCurrentId = id;
-
-      // Buehne: Tier gross, Sprung-Animation neu ausloesen, Name + Laut-Wort
+    function showAnimalOnStage(a, animate) {
       const stage = document.getElementById('animal-stage');
       const emojiEl = document.getElementById('animal-stage-emoji');
       const nameEl = document.getElementById('animal-stage-name');
@@ -6265,38 +6296,296 @@
       emojiEl.textContent = a.emoji;
       nameEl.textContent = animalName(a);
       soundEl.textContent = animalSoundWord(a);
-      [emojiEl, soundEl].forEach((el) => {
-        el.classList.remove(el === emojiEl ? 'is-jumping' : 'is-popping');
-        void el.offsetWidth; // Animation bei Wiederholung neu starten
-        el.classList.add(el === emojiEl ? 'is-jumping' : 'is-popping');
+      if (animate) {
+        [emojiEl, soundEl].forEach((el) => {
+          el.classList.remove(el === emojiEl ? 'is-jumping' : 'is-popping');
+          void el.offsetWidth;
+          el.classList.add(el === emojiEl ? 'is-jumping' : 'is-popping');
+        });
+      }
+    }
+
+    function renderAnimals() {
+      const t = animalText();
+      const listenBtn = document.getElementById('animal-mode-listen');
+      const quizBtn = document.getElementById('animal-mode-quiz');
+      if (!listenBtn) return;
+      document.getElementById('animal-mode-listen-label').textContent = t.animalsModeListen;
+      document.getElementById('animal-mode-quiz-label').textContent = t.animalsModeQuiz;
+      listenBtn.classList.toggle('is-active', animalMode === 'listen');
+      quizBtn.classList.toggle('is-active', animalMode === 'quiz');
+      listenBtn.setAttribute('aria-pressed', animalMode === 'listen' ? 'true' : 'false');
+      quizBtn.setAttribute('aria-pressed', animalMode === 'quiz' ? 'true' : 'false');
+      document.getElementById('animal-quiz-bar').classList.toggle('hidden', animalMode !== 'quiz');
+      document.getElementById('animal-stage').classList.toggle('is-quiz', animalMode === 'quiz');
+      document.getElementById('animal-listen-again-label').textContent = t.animalsListenAgain;
+      document.getElementById('animal-restart-title').textContent = t.animalsRestart;
+      document.getElementById('animal-restart-sub').textContent = t.animalsRestartSub;
+      document.getElementById('animal-credits-summary').textContent = t.animalsCredits;
+      document.getElementById('animal-credits-text').innerHTML = ANIMAL_CREDITS_HTML;
+
+      const grid = document.getElementById('animal-grid');
+      grid.innerHTML = '';
+      grid.classList.toggle('is-quiz', animalMode === 'quiz');
+      const list = animalMode === 'quiz'
+        ? quiz.choices.map(animalById).filter(Boolean)
+        : ANIMALS;
+      list.forEach((a) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'animal-btn';
+        btn.style.background = a.tile;
+        btn.dataset.animalId = a.id;
+        const label = currentLang === 'de'
+          ? (animalMode === 'quiz' ? a.de : a.de + ' antippen und Laut hören')
+          : (animalMode === 'quiz' ? a.it : 'Tocca ' + a.it.toLowerCase() + ' e ascolta il verso');
+        btn.setAttribute('aria-label', label);
+        btn.innerHTML = '<span class="animal-btn-emoji" aria-hidden="true">' + a.emoji + '</span>' +
+          '<span class="animal-btn-name">' + animalName(a) + '</span>';
+        if (animalMode === 'quiz') {
+          if (quiz.wrongIds.includes(a.id)) { btn.classList.add('is-wrong'); btn.disabled = true; }
+          if (quiz.revealed && a.id === quiz.answerId) btn.classList.add('is-correct');
+          btn.addEventListener('click', () => quizAnswer(a.id, btn));
+        } else {
+          if (a.id === animalCurrentId) btn.classList.add('is-active');
+          btn.addEventListener('click', () => playAnimal(a.id));
+        }
+        grid.appendChild(btn);
       });
+      renderAnimalStageText();
+      renderQuizBar();
+    }
+
+    // Buehnen-Text aus dem Zustand (auch nach Sprachwechsel mitten im Quiz;
+    // die Frage verraet nie die Antwort).
+    function renderAnimalStageText() {
+      const t = animalText();
+      const stage = document.getElementById('animal-stage');
+      const emojiEl = document.getElementById('animal-stage-emoji');
+      const nameEl = document.getElementById('animal-stage-name');
+      const soundEl = document.getElementById('animal-stage-sound');
+      if (!stage) return;
+      if (animalMode === 'quiz') {
+        const msg = quiz.message;
+        if (quiz.revealed && quiz.answerId) {
+          showAnimalOnStage(animalById(quiz.answerId), false);
+          if (msg && msg.kind === 'correct') {
+            nameEl.textContent = PRAISE_VARIANTS.quizCorrect[msg.variant][currentLang];
+            soundEl.textContent = animalName(animalById(quiz.answerId)) + ' · ' + animalSoundWord(animalById(quiz.answerId));
+          }
+          return;
+        }
+        stage.style.background = 'linear-gradient(160deg,#fef9c3,#bbf7d0 55%,#bae6fd)';
+        emojiEl.textContent = '❓';
+        if (msg && msg.kind === 'wrong') {
+          nameEl.textContent = PRAISE_VARIANTS.quizWrong[msg.variant][currentLang];
+        } else {
+          nameEl.textContent = t.animalsQuizQuestion;
+        }
+        soundEl.textContent = globalMuted ? t.animalsSoundOff : '👂 🔊';
+        return;
+      }
+      const cur = animalById(animalCurrentId);
+      if (cur) showAnimalOnStage(cur, false);
+      else {
+        emojiEl.textContent = '🐾';
+        nameEl.textContent = t.animalsPrompt;
+        soundEl.textContent = '👆 🐶 🐱 🐮';
+      }
+    }
+
+    function renderQuizBar(losingIndex) {
+      const heartsEl = document.getElementById('animal-hearts');
+      if (!heartsEl) return;
+      heartsEl.setAttribute('aria-label', animalText().animalsHearts + ': ' + quiz.hearts);
+      heartsEl.innerHTML = [0, 1, 2].map((i) => {
+        const lost = i >= quiz.hearts;
+        const losing = losingIndex === i;
+        return '<span class="heart' + (lost ? ' is-lost' : '') + (losing ? ' is-losing' : '') + '" aria-hidden="true">❤️</span>';
+      }).join('');
+      document.getElementById('animal-stars').textContent = '⭐ ' + quiz.stars;
+    }
+
+    function enterAnimals() {
+      loadAnimalSounds().catch(() => {});
+      if (animalMode === 'quiz' && (!quiz.started || quiz.locked || !quiz.answerId)) {
+        startQuizGame();
+      } else {
+        renderAnimals();
+      }
+    }
+
+    function setAnimalMode(mode) {
+      if (mode === animalMode) { renderAnimals(); return; }
+      stopAnimalSounds();
+      stopSpeechPlayback();
+      animalMode = mode;
+      if (mode === 'quiz') startQuizGame();
+      else renderAnimals();
+    }
+
+    // ---- Modus "Hoeren": Aufnahme, grosses Tier, dann Name als KI-Stimme ----
+    function playAnimal(id) {
+      const a = animalById(id);
+      if (!a) return;
+      stopAnimalSounds();
+      stopSpeechPlayback();
+      const token = animalPlayToken;
+      animalCurrentId = id;
+      showAnimalOnStage(a, true);
       document.querySelectorAll('.animal-btn').forEach((b) => {
         b.classList.toggle('is-active', b.dataset.animalId === id);
       });
+      playAnimalRecording(id, token, () => {
+        animalLater(() => {
+          animalSpeak(animalName(a), a.clip, token, null);
+        }, 180, token);
+      });
+    }
 
-      // Laut sofort (nicht vom Namens-Clip verdeckt), Name danach.
-      let soundDur = 0.4;
-      if (!globalMuted) {
-        try {
-          const ctx = getAudioContext();
-          if (ctx) {
-            const comp = ctx.createDynamicsCompressor();
-            comp.threshold.value = -18; comp.ratio.value = 8;
-            comp.connect(ctx.destination);
-            const master = ctx.createGain();
-            master.gain.value = 0.95;
-            master.connect(comp);
-            animalMaster = master;
-            soundDur = synthAnimalSound(id, ctx, master);
-          }
-        } catch (e) { /* Laut ist optional, Buehne + Name bleiben */ }
+    // ---- Quiz "Chi fa questo verso?" / "Wer macht dieses Geraeusch?" ----
+    function startQuizGame() {
+      quiz.hearts = 3;
+      quiz.stars = 0;
+      quiz.started = true;
+      nextQuizRound();
+    }
+
+    function nextQuizRound() {
+      stopAnimalSounds();
+      stopSpeechPlayback();
+      const token = animalPlayToken;
+      const pool = ANIMALS.filter((a) => a.id !== quiz.lastAnswerId);
+      const answer = pool[Math.floor(Math.random() * pool.length)];
+      quiz.answerId = answer.id;
+      quiz.lastAnswerId = answer.id;
+      const distractors = ANIMALS.filter((a) => a.id !== answer.id)
+        .sort(() => Math.random() - 0.5).slice(0, 3);
+      quiz.choices = [answer.id].concat(distractors.map((a) => a.id))
+        .sort(() => Math.random() - 0.5);
+      quiz.wrongIds = [];
+      quiz.revealed = false;
+      quiz.locked = false;
+      quiz.message = { kind: 'question', variant: null };
+      renderAnimals();
+      // Erst die echte Aufnahme, danach die Frage der weiblichen Stimme.
+      playAnimalRecording(answer.id, token, () => {
+        animalLater(() => {
+          animalSpeak(animalText().animalsQuizQuestion, 'quizQuestion', token, null);
+        }, 200, token);
+      });
+    }
+
+    function quizListenAgain() {
+      if (animalMode !== 'quiz' || !quiz.answerId || quiz.locked) return;
+      stopAnimalSounds();
+      stopSpeechPlayback();
+      const token = animalPlayToken;
+      renderAnimalStageText();
+      playAnimalRecording(quiz.answerId, token, null);
+    }
+
+    function quizAnswer(id, btn) {
+      if (animalMode !== 'quiz' || quiz.locked || !quiz.answerId) return;
+      if (quiz.wrongIds.includes(id)) return;
+      const answer = animalById(quiz.answerId);
+      if (id === quiz.answerId) {
+        // Richtig: Tier gross zeigen, Karte gruen, Aufnahme, Lob, weiter.
+        quiz.locked = true;
+        quiz.revealed = true;
+        quiz.stars++;
+        addRecord('animalQuizCorrect');
+        saveRecord('animalQuizBest', quiz.stars);
+        const variant = pickPraiseIndex('quizCorrect');
+        quiz.message = { kind: 'correct', variant: variant };
+        stopAnimalSounds();
+        stopSpeechPlayback();
+        const token = animalPlayToken;
+        renderAnimals();
+        showAnimalOnStage(answer, true);
+        document.getElementById('animal-stage-name').textContent =
+          PRAISE_VARIANTS.quizCorrect[variant][currentLang];
+        document.getElementById('animal-stage-sound').textContent =
+          animalName(answer) + ' · ' + animalSoundWord(answer);
+        playSuccessFanfare();
+        playAnimalRecording(answer.id, token, () => {
+          animalLater(() => {
+            animalSpeak(PRAISE_VARIANTS.quizCorrect[variant][currentLang],
+              PRAISE_VARIANTS.quizCorrect[variant].clip, token, () => {
+                animalLater(() => nextQuizRound(), 650, token);
+              });
+          }, 180, token);
+        });
+        return;
       }
-      animalNameTimer = setTimeout(() => {
-        if (token !== animalPlayToken) return;
-        // Weibliche KI-Stimme (Clip); Geraete-Stimme nur als Notfall-Ersatz,
-        // wenn die Clip-Datei nicht geladen werden kann.
-        speakText(animalName(a), null, { clip: a.clip });
-      }, Math.round(soundDur * 1000) + 180);
+      // Falsch: rote Karte, Schuetteln, Fehlerton, Herz verlieren.
+      quiz.locked = true;
+      quiz.wrongIds.push(id);
+      quiz.hearts = Math.max(0, quiz.hearts - 1);
+      const variant = pickPraiseIndex('quizWrong');
+      quiz.message = { kind: 'wrong', variant: variant };
+      stopAnimalSounds();
+      stopSpeechPlayback();
+      const token = animalPlayToken;
+      renderAnimals();
+      renderQuizBar(quiz.hearts);
+      const wrongBtn = document.querySelector('.animal-btn[data-animal-id="' + id + '"]');
+      if (wrongBtn) wrongBtn.classList.add('is-shaking');
+      if (!globalMuted) {
+        playTone(233, 0.22, 'triangle', 0.16, 175, true);
+        setTimeout(() => playTone(175, 0.3, 'triangle', 0.16, 131, true), 190);
+      }
+      if (quiz.hearts > 0) {
+        animalSpeak(PRAISE_VARIANTS.quizWrong[variant][currentLang],
+          PRAISE_VARIANTS.quizWrong[variant].clip, token, () => {
+            quiz.locked = false;
+            quiz.message = { kind: 'question', variant: null };
+            renderAnimalStageText();
+          });
+        return;
+      }
+      // Keine Herzen mehr: richtiges Tier zeigen, Aufnahme + Name, dann
+      // gut sichtbarer Neustart mit 3 Herzen (wie im Musik-Spiel).
+      animalLater(() => {
+        quiz.revealed = true;
+        quiz.message = { kind: 'reveal', variant: null };
+        renderAnimals();
+        showAnimalOnStage(answer, true);
+        playAnimalRecording(answer.id, token, () => {
+          animalLater(() => {
+            animalSpeak(animalName(answer), answer.clip, token, () => {
+              animalLater(() => {
+                const overlay = document.getElementById('animal-restart-overlay');
+                if (overlay) overlay.classList.add('is-showing');
+                const restart = pickPraise('musicRestart');
+                animalSpeak(restart.text, restart.clip, token, () => {
+                  animalLater(() => {
+                    if (overlay) overlay.classList.remove('is-showing');
+                    startQuizGame();
+                  }, 1400, token);
+                });
+                // Auch ohne Stimme: Neustart nach fester Zeit.
+                animalLater(() => {
+                  if (overlay && overlay.classList.contains('is-showing')) {
+                    overlay.classList.remove('is-showing');
+                    startQuizGame();
+                  }
+                }, 4200, token);
+              }, 350, token);
+            });
+          }, 180, token);
+        });
+      }, 1100, token);
+    }
+
+    // Lob-Variante ohne sofortige Wiederholung (Index fuer Sprachwechsel).
+    function pickPraiseIndex(category) {
+      const list = PRAISE_VARIANTS[category];
+      const key = category + ':' + currentLang;
+      let idx = Math.floor(Math.random() * list.length);
+      if (list.length > 1 && idx === lastPraiseIdx[key]) idx = (idx + 1) % list.length;
+      lastPraiseIdx[key] = idx;
+      return idx;
     }
 
     /* =========================================================================
@@ -7130,6 +7419,7 @@
       if (r.mathCorrect) parts.push('🔢 ' + r.mathCorrect);
       if (r.ttSolved) parts.push('🕰️ ' + r.ttSolved);
       if (r.musicGameBest) parts.push('🎵 ' + r.musicGameBest);
+      if (r.animalQuizBest) parts.push('🐾 ⭐ ' + r.animalQuizBest);
       if (parts.length === 1) parts.push(de ? 'Spiele los und sammle Sterne!' : 'Gioca e raccogli stelle!');
       el.textContent = parts.join('  ·  ');
       const il = document.getElementById('install-label');
