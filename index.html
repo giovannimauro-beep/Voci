@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="11 Lern- und Spielwelten für Kinder auf Deutsch und Italienisch: Pony, Memory, Malbuch, Rechnen, Maus-Uhr, Tippen, Musik, Tierstimmen, Buchstaben, Uhrzeit-Trainer und Rally 3D. / 11 giochi per bambini in tedesco e italiano." />
+  <meta name="description" content="14 Lern- und Spielwelten für Kinder auf Deutsch und Italienisch: Pony, Memory, Malbuch, Rechnen, Maus-Uhr, Tippen, Musik, Tierstimmen, Buchstaben, Farben, Formen, Zahlen, Uhrzeit-Trainer und Rally 3D. / 14 giochi per bambini in tedesco e italiano." />
   <meta name="theme-color" content="#f59e0b" />
   <meta property="og:title" content="Kinder Spielesammlung — Raccolta Giochi Bambini" />
   <meta property="og:description" content="Spielen, Entdecken & Lernen auf Deutsch und Italienisch. / Giocare, scoprire e imparare in tedesco e italiano." />
@@ -971,13 +971,74 @@
     .animal-credits { font-size: 0.78rem; color: #64748b; background: rgba(255,255,255,0.75); border-radius: 1rem; padding: 0.6rem 0.9rem; }
     .animal-credits summary { cursor: pointer; font-weight: 800; }
     .animal-credits a { color: #0369a1; text-decoration: underline; }
+    /* App 12-14: Farben / Formen / Zahlen (gemeinsames Lern-Quiz) */
+    .learn-stage {
+      position: relative; overflow: hidden; text-align: center;
+      border-radius: 1.5rem; padding: 1rem 1rem 1.15rem;
+      background: linear-gradient(160deg, #fef9c3, #bae6fd 55%, #fbcfe8);
+      border: 3px solid #ffffff; box-shadow: 0 14px 30px -12px rgba(15,23,42,0.35);
+      transition: background 0.35s ease;
+    }
+    .learn-stage.is-quiz { padding: 0.7rem 1rem 0.85rem; }
+    .learn-stage-big { display: flex; align-items: center; justify-content: center; gap: 0.6rem; min-height: 7.5rem; line-height: 1; }
+    .learn-stage.is-quiz .learn-stage-big { min-height: 6rem; }
+    .learn-stage-big.is-jumping { animation: animalJump 0.85s cubic-bezier(0.34,1.56,0.64,1) both; }
+    .learn-stage-word { font-size: clamp(1.9rem, 7.5vw, 3.2rem); font-weight: 900; line-height: 1.15; color: #1e293b; overflow-wrap: break-word; }
+    .learn-blob { display: inline-block; border: 4px solid rgba(255,255,255,0.95); box-shadow: inset -10px -12px 0 rgba(15,23,42,0.14), 0 12px 24px -10px rgba(15,23,42,0.45); border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; pointer-events: none; }
+    .learn-blob-big { width: clamp(6.5rem, 26vw, 9.5rem); height: clamp(6.5rem, 26vw, 9.5rem); }
+    .learn-blob-tile { width: clamp(3.4rem, 14vw, 4.6rem); height: clamp(3.4rem, 14vw, 4.6rem); }
+    .learn-stage-emoji { font-size: clamp(2.8rem, 11vw, 4.2rem); line-height: 1.1; }
+    .learn-shape-svg { width: clamp(6.5rem, 26vw, 9.5rem); height: clamp(6.5rem, 26vw, 9.5rem); filter: drop-shadow(0 12px 16px rgba(15,23,42,0.28)); pointer-events: none; }
+    .learn-shape-tile { width: clamp(3.6rem, 15vw, 5rem); height: clamp(3.6rem, 15vw, 5rem); }
+    .learn-digit { font-weight: 900; color: #1e293b; line-height: 1; font-size: clamp(5rem, 22vw, 8.5rem); text-shadow: 0 4px 0 rgba(255,255,255,0.8), 0 14px 22px rgba(15,23,42,0.22); }
+    .learn-objects { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.15rem 0.35rem; max-width: 34rem; font-size: clamp(2.2rem, 9vw, 3.4rem); line-height: 1.15; }
+    .learn-btn {
+      min-height: 104px; border-radius: 1.3rem; padding: 0.55rem 0.25rem;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.25rem;
+      border: 3px solid rgba(255,255,255,0.9); background: linear-gradient(160deg,#ffffff,#fef3c7);
+      box-shadow: 0 10px 22px -10px rgba(15,23,42,0.35);
+      transition: transform 0.12s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.15s ease, filter 0.15s ease;
+      -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    .learn-btn:hover { transform: translateY(-4px); filter: brightness(1.05); }
+    .learn-btn:active { transform: scale(0.94); }
+    .learn-btn.is-active { box-shadow: 0 0 0 5px rgba(250,204,21,0.95), 0 0 0 10px rgba(255,255,255,0.9), 0 14px 26px -10px rgba(15,23,42,0.45); filter: brightness(1.08) saturate(1.15); }
+    .learn-btn-name { font-weight: 900; color: #1e293b; font-size: 1.05rem; line-height: 1.1; pointer-events: none; overflow-wrap: break-word; }
+    .learn-btn-digit { font-weight: 900; color: #1e293b; line-height: 1; font-size: clamp(2.8rem, 12vw, 4rem); pointer-events: none; }
+    #color-grid, #shape-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    #number-grid { grid-template-columns: repeat(3, minmax(0,1fr)); }
+    @media (min-width: 640px) {
+      #color-grid { grid-template-columns: repeat(4, minmax(0,1fr)); }
+      #shape-grid { grid-template-columns: repeat(5, minmax(0,1fr)); }
+      #number-grid { grid-template-columns: repeat(6, minmax(0,1fr)); }
+    }
+    @media (min-width: 1024px) { #color-grid { grid-template-columns: repeat(6, minmax(0,1fr)); } }
+    .learn-grid.is-quiz { grid-template-columns: repeat(2, minmax(0,1fr)) !important; }
+    .learn-grid.is-quiz .learn-btn { min-height: 150px; }
+    .learn-grid.is-quiz .learn-btn-name { display: none; }
+    .learn-grid.is-quiz .learn-blob-tile { width: clamp(4.6rem, 19vw, 6.2rem); height: clamp(4.6rem, 19vw, 6.2rem); }
+    .learn-grid.is-quiz .learn-shape-tile { width: clamp(4.8rem, 20vw, 6.4rem); height: clamp(4.8rem, 20vw, 6.4rem); }
+    .learn-grid.is-quiz .learn-btn-digit { font-size: clamp(4rem, 18vw, 5.6rem); }
+    @media (min-width: 640px) { .learn-grid.is-quiz { grid-template-columns: repeat(4, minmax(0,1fr)) !important; } }
+    .learn-btn.is-correct { background: linear-gradient(160deg,#bbf7d0,#4ade80) !important; box-shadow: 0 0 0 6px rgba(34,197,94,0.95), 0 0 0 12px rgba(255,255,255,0.95), 0 16px 30px -10px rgba(22,101,52,0.6); }
+    .learn-btn.is-wrong { background: linear-gradient(160deg,#fecaca,#f87171) !important; box-shadow: 0 0 0 6px rgba(239,68,68,0.95), 0 0 0 12px rgba(255,255,255,0.95); opacity: 0.75; }
+    .learn-btn.is-shaking { animation: animalShake 0.55s ease both; }
+    .learn-btn:disabled { cursor: default; }
+    .learn-restart-overlay {
+      position: absolute; inset: 0; z-index: 30; display: none;
+      align-items: center; justify-content: center; text-align: center; padding: 1rem;
+      background: linear-gradient(135deg, rgba(219,39,119,0.95), rgba(245,158,11,0.95), rgba(14,165,233,0.95));
+    }
+    .learn-restart-overlay.is-showing { display: flex; }
+
     @media (prefers-reduced-motion: reduce) {
       .music-restart-card, .music-restart-icon,
       .music-restart-hearts .heart.is-filled, .sound-pad.is-rainbow,
       .animal-stage-emoji.is-jumping, .animal-stage-sound.is-popping,
       .animal-btn.is-shaking, .animal-hearts .heart.is-losing,
-      .letter-stage-big.is-jumping, .letter-btn.is-shaking { animation: none !important; }
-      .animal-btn, .animal-stage, .animal-mode-btn, .letter-btn, .letter-stage { transition: none !important; }
+      .letter-stage-big.is-jumping, .letter-btn.is-shaking,
+      .learn-stage-big.is-jumping, .learn-btn.is-shaking { animation: none !important; }
+      .animal-btn, .animal-stage, .animal-mode-btn, .letter-btn, .letter-stage, .learn-btn, .learn-stage { transition: none !important; }
     }
   </style>
 </head>
@@ -1002,7 +1063,7 @@
               Kinder Spielesammlung
             </div>
             <div id="global-site-subtitle" class="text-xs text-slate-500 font-semibold hidden sm:block">
-              11 Lern- & Spielwelten für neugierige Kinder
+              14 Lern- & Spielwelten für neugierige Kinder
             </div>
           </div>
         </div>
@@ -1057,7 +1118,7 @@
             Was möchtest du heute spielen?
           </h1>
           <p id="home-description" class="text-slate-600 text-sm sm:text-base max-w-2xl">
-            Wähle eines der 11 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.
+            Wähle eines der 14 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.
           </p>
         </div>
 
@@ -1083,7 +1144,7 @@
         <button id="install-btn" onclick="installApp()" class="hidden px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-sm shadow transition">📲 <span id="install-label">App installieren</span></button>
       </div>
 
-      <!-- Raster mit 11 großen App-Kacheln -->
+      <!-- Raster mit 14 großen App-Kacheln -->
       <div id="apps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <!-- App 1 -->
         <button onclick="openApp('pony')" class="app-card text-left rounded-3xl bg-gradient-to-br from-amber-50 to-orange-100 border-2 border-amber-200/80 p-5 flex flex-col justify-between gap-4 shadow-md">
@@ -1280,6 +1341,72 @@
           <div class="flex items-center justify-between pt-2 border-t border-pink-200/70 text-pink-900 font-bold text-xs sm:text-sm">
             <span id="start-letters">Spielen starten →</span>
             <span>Aa Bb Cc</span>
+          </div>
+        </button>
+
+        <!-- App: Farben lernen -->
+        <button onclick="openApp('colors')" class="app-card text-left rounded-3xl bg-gradient-to-br from-red-50 to-sky-100 border-2 border-sky-200/80 p-5 flex flex-col justify-between gap-4 shadow-md">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-sky-400/30 border-sky-300 border flex items-center justify-center text-3xl shadow-inner">
+              🎨
+            </div>
+            <span id="age-colors" class="px-3 py-1 rounded-full bg-sky-600 text-white text-xs font-extrabold">
+              ab 2 Jahren
+            </span>
+          </div>
+          <div>
+            <h2 id="title-colors" class="font-display text-xl font-bold text-slate-800 mb-1">Farben lernen</h2>
+            <p id="desc-colors" class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Tippe auf eine Farbe: Sie wird riesig, ein Bild zeigt ein Beispiel und die Stimme sagt sie dir!
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-sky-200/70 text-sky-900 font-bold text-xs sm:text-sm">
+            <span id="start-colors">Spielen starten →</span>
+            <span>🔴 🔵 🟡</span>
+          </div>
+        </button>
+
+        <!-- App: Formen lernen -->
+        <button onclick="openApp('shapes')" class="app-card text-left rounded-3xl bg-gradient-to-br from-indigo-50 to-cyan-100 border-2 border-indigo-200/80 p-5 flex flex-col justify-between gap-4 shadow-md">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-indigo-400/30 border-indigo-300 border flex items-center justify-center text-3xl shadow-inner">
+              🔷
+            </div>
+            <span id="age-shapes" class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-extrabold">
+              ab 3 Jahren
+            </span>
+          </div>
+          <div>
+            <h2 id="title-shapes" class="font-display text-xl font-bold text-slate-800 mb-1">Formen lernen</h2>
+            <p id="desc-shapes" class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Tippe auf eine Form: Sie wird riesig, ein Bild zeigt ein Beispiel und die Stimme sagt sie dir!
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-indigo-200/70 text-indigo-900 font-bold text-xs sm:text-sm">
+            <span id="start-shapes">Spielen starten →</span>
+            <span>⭕ 🔺 ⭐</span>
+          </div>
+        </button>
+
+        <!-- App: Zahlen lernen -->
+        <button onclick="openApp('numbers')" class="app-card text-left rounded-3xl bg-gradient-to-br from-amber-50 to-emerald-100 border-2 border-emerald-200/80 p-5 flex flex-col justify-between gap-4 shadow-md">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-emerald-400/30 border-emerald-300 border flex items-center justify-center text-3xl shadow-inner">
+              🔢
+            </div>
+            <span id="age-numbers" class="px-3 py-1 rounded-full bg-emerald-600 text-white text-xs font-extrabold">
+              ab 3 Jahren
+            </span>
+          </div>
+          <div>
+            <h2 id="title-numbers" class="font-display text-xl font-bold text-slate-800 mb-1">Zahlen lernen</h2>
+            <p id="desc-numbers" class="text-slate-600 text-xs sm:text-sm leading-relaxed">
+              Tippe auf eine Zahl, zähle die Bilder und finde im Quiz die richtige Zahl!
+            </p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-emerald-200/70 text-emerald-900 font-bold text-xs sm:text-sm">
+            <span id="start-numbers">Spielen starten →</span>
+            <span>1 2 3</span>
           </div>
         </button>
 
@@ -1908,6 +2035,120 @@
       <div id="letter-grid" class="grid gap-3 sm:gap-4"></div>
     </section>
 
+    <!-- ==================== APP: FARBEN LERNEN ==================== -->
+    <section id="app-colors" class="hidden space-y-4">
+      <div class="bg-white/90 rounded-3xl px-4 py-3 shadow-md border border-sky-200/80 flex items-center gap-3">
+        <span class="text-3xl" aria-hidden="true">🎨</span>
+        <div>
+          <h2 id="color-title" class="font-display text-xl sm:text-2xl font-bold text-slate-800 leading-tight">Farben lernen</h2>
+          <p id="color-subtitle" class="text-xs sm:text-sm text-slate-600">Tippe auf eine Farbe und höre, wie sie heißt!</p>
+        </div>
+      </div>
+
+      <div class="flex gap-3" role="group" aria-label="Farben lernen Modus">
+        <button type="button" id="color-mode-listen" class="animal-mode-btn is-active" onclick="setLearnMode('colors','listen')">👂 <span id="color-mode-listen-label">Hören</span></button>
+        <button type="button" id="color-mode-quiz" class="animal-mode-btn" onclick="setLearnMode('colors','quiz')">❓ <span id="color-mode-quiz-label">Quiz</span></button>
+      </div>
+
+      <div id="color-stage" class="learn-stage" aria-live="polite">
+        <div id="color-stage-big" class="learn-stage-big" aria-hidden="true">🎨</div>
+        <div id="color-stage-word" class="learn-stage-word font-display">Tippe auf eine Farbe!</div>
+        <div><span id="color-stage-sound" class="animal-stage-sound">👆 🔴 🔵 🟡</span></div>
+        <div id="color-restart-overlay" class="learn-restart-overlay" aria-hidden="true">
+          <div class="music-restart-card">
+            <div class="music-restart-icon">🔄</div>
+            <div id="color-restart-title" class="music-restart-title">Neustart!</div>
+            <div class="music-restart-hearts"><span class="heart is-filled">❤️</span><span class="heart is-filled">❤️</span><span class="heart is-filled">❤️</span></div>
+            <div id="color-restart-sub" class="music-restart-sub">Neue Runde, du schaffst das!</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="color-quiz-bar" class="animal-quiz-bar hidden">
+        <div id="color-hearts" class="animal-hearts" aria-label="Herzen"></div>
+        <div id="color-stars" class="animal-stars">⭐ 0</div>
+        <button type="button" id="color-listen-again" class="animal-listen-again" onclick="learnQuizListenAgain('colors')">🔊 <span id="color-listen-again-label">Noch einmal hören</span></button>
+      </div>
+
+      <div id="color-grid" class="learn-grid grid gap-3 sm:gap-4"></div>
+    </section>
+
+    <!-- ==================== APP: FORMEN LERNEN ==================== -->
+    <section id="app-shapes" class="hidden space-y-4">
+      <div class="bg-white/90 rounded-3xl px-4 py-3 shadow-md border border-sky-200/80 flex items-center gap-3">
+        <span class="text-3xl" aria-hidden="true">🔷</span>
+        <div>
+          <h2 id="shape-title" class="font-display text-xl sm:text-2xl font-bold text-slate-800 leading-tight">Formen lernen</h2>
+          <p id="shape-subtitle" class="text-xs sm:text-sm text-slate-600">Tippe auf eine Form und höre, wie sie heißt!</p>
+        </div>
+      </div>
+
+      <div class="flex gap-3" role="group" aria-label="Formen lernen Modus">
+        <button type="button" id="shape-mode-listen" class="animal-mode-btn is-active" onclick="setLearnMode('shapes','listen')">👂 <span id="shape-mode-listen-label">Hören</span></button>
+        <button type="button" id="shape-mode-quiz" class="animal-mode-btn" onclick="setLearnMode('shapes','quiz')">❓ <span id="shape-mode-quiz-label">Quiz</span></button>
+      </div>
+
+      <div id="shape-stage" class="learn-stage" aria-live="polite">
+        <div id="shape-stage-big" class="learn-stage-big" aria-hidden="true">🔷</div>
+        <div id="shape-stage-word" class="learn-stage-word font-display">Tippe auf eine Form!</div>
+        <div><span id="shape-stage-sound" class="animal-stage-sound">👆 ⭕ 🔺 ⭐</span></div>
+        <div id="shape-restart-overlay" class="learn-restart-overlay" aria-hidden="true">
+          <div class="music-restart-card">
+            <div class="music-restart-icon">🔄</div>
+            <div id="shape-restart-title" class="music-restart-title">Neustart!</div>
+            <div class="music-restart-hearts"><span class="heart is-filled">❤️</span><span class="heart is-filled">❤️</span><span class="heart is-filled">❤️</span></div>
+            <div id="shape-restart-sub" class="music-restart-sub">Neue Runde, du schaffst das!</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="shape-quiz-bar" class="animal-quiz-bar hidden">
+        <div id="shape-hearts" class="animal-hearts" aria-label="Herzen"></div>
+        <div id="shape-stars" class="animal-stars">⭐ 0</div>
+        <button type="button" id="shape-listen-again" class="animal-listen-again" onclick="learnQuizListenAgain('shapes')">🔊 <span id="shape-listen-again-label">Noch einmal hören</span></button>
+      </div>
+
+      <div id="shape-grid" class="learn-grid grid gap-3 sm:gap-4"></div>
+    </section>
+
+    <!-- ==================== APP: ZAHLEN LERNEN ==================== -->
+    <section id="app-numbers" class="hidden space-y-4">
+      <div class="bg-white/90 rounded-3xl px-4 py-3 shadow-md border border-sky-200/80 flex items-center gap-3">
+        <span class="text-3xl" aria-hidden="true">🔢</span>
+        <div>
+          <h2 id="number-title" class="font-display text-xl sm:text-2xl font-bold text-slate-800 leading-tight">Zahlen lernen</h2>
+          <p id="number-subtitle" class="text-xs sm:text-sm text-slate-600">Tippe auf eine Zahl und zähle die Bilder!</p>
+        </div>
+      </div>
+
+      <div class="flex gap-3" role="group" aria-label="Zahlen lernen Modus">
+        <button type="button" id="number-mode-listen" class="animal-mode-btn is-active" onclick="setLearnMode('numbers','listen')">👂 <span id="number-mode-listen-label">Hören</span></button>
+        <button type="button" id="number-mode-quiz" class="animal-mode-btn" onclick="setLearnMode('numbers','quiz')">❓ <span id="number-mode-quiz-label">Quiz</span></button>
+      </div>
+
+      <div id="number-stage" class="learn-stage" aria-live="polite">
+        <div id="number-stage-big" class="learn-stage-big" aria-hidden="true">🔢</div>
+        <div id="number-stage-word" class="learn-stage-word font-display">Tippe auf eine Zahl!</div>
+        <div><span id="number-stage-sound" class="animal-stage-sound">👆 1 2 3</span></div>
+        <div id="number-restart-overlay" class="learn-restart-overlay" aria-hidden="true">
+          <div class="music-restart-card">
+            <div class="music-restart-icon">🔄</div>
+            <div id="number-restart-title" class="music-restart-title">Neustart!</div>
+            <div class="music-restart-hearts"><span class="heart is-filled">❤️</span><span class="heart is-filled">❤️</span><span class="heart is-filled">❤️</span></div>
+            <div id="number-restart-sub" class="music-restart-sub">Neue Runde, du schaffst das!</div>
+          </div>
+        </div>
+      </div>
+
+      <div id="number-quiz-bar" class="animal-quiz-bar hidden">
+        <div id="number-hearts" class="animal-hearts" aria-label="Herzen"></div>
+        <div id="number-stars" class="animal-stars">⭐ 0</div>
+        <button type="button" id="number-listen-again" class="animal-listen-again" onclick="learnQuizListenAgain('numbers')">🔊 <span id="number-listen-again-label">Noch einmal hören</span></button>
+      </div>
+
+      <div id="number-grid" class="learn-grid grid gap-3 sm:gap-4"></div>
+    </section>
+
     <!-- ==================== APP 8: UHRZEIT-TRAINER ==================== -->
     <section id="app-time-trainer" class="hidden space-y-4">
       <div class="bg-white/90 rounded-3xl p-4 sm:p-5 shadow-md border border-rose-200 flex flex-wrap items-center justify-between gap-3">
@@ -2179,20 +2420,25 @@
     let vociAudioPromise = null;
     // Bei jedem Audio-Update erhoehen: verhindert Versions-Mix aus neuem
     // index.html und altem gecachtem voci-audio.js (Fallback-Geraete-Stimme).
-    const VOCI_AUDIO_VERSION = '20261226-newyear-1';
+    const VOCI_AUDIO_VERSION = '20261227-learn-1';
 
     function loadVociAudio(forceReload = false) {
-      if (!forceReload && window.VOCI_AUDIO && window.VOCI_AUDIO_VERSION === VOCI_AUDIO_VERSION) {
+      if (!forceReload && window.VOCI_AUDIO && window.VOCI_AUDIO.it && window.VOCI_AUDIO.de &&
+          window.VOCI_AUDIO_VERSION === VOCI_AUDIO_VERSION && window.VOCI_AUDIO_DE_VERSION === VOCI_AUDIO_VERSION) {
         return Promise.resolve(window.VOCI_AUDIO);
       }
       if (vociAudioPromise && !forceReload) return vociAudioPromise;
-      const promise = new Promise((resolve, reject) => {
+      const loadOne = (file) => new Promise((resolve, reject) => {
         const sc = document.createElement('script');
-        sc.src = 'voci-audio.js?v=' + VOCI_AUDIO_VERSION + (forceReload ? '&r=' + Date.now() : '');
-        sc.onload = () => resolve(window.VOCI_AUDIO || null);
-        sc.onerror = () => { if (vociAudioPromise === promise) vociAudioPromise = null; reject(new Error('voci-audio load failed')); };
+        sc.src = file + '?v=' + VOCI_AUDIO_VERSION + (forceReload ? '&r=' + Date.now() : '');
+        sc.onload = () => resolve();
+        sc.onerror = () => reject(new Error(file + ' load failed'));
         document.head.appendChild(sc);
       });
+      const promise = loadOne('voci-audio.js')
+        .then(() => loadOne('voci-audio-de.js'))
+        .then(() => window.VOCI_AUDIO || null)
+        .catch((err) => { if (vociAudioPromise === promise) vociAudioPromise = null; throw err; });
       vociAudioPromise = promise;
       return promise;
     }
@@ -2417,6 +2663,18 @@
         { clip: 'letterWrong2', de: '🔤 Das ist er nicht. Probiere es noch einmal!', it: '🔤 Non è lei... riprova!' },
         { clip: 'letterWrong3', de: '💪 Hmm, hör gut zu und versuch es noch einmal!', it: '💪 Hmm, ascolta bene e riprova!' }
       ],
+      learnCorrect: [
+        { clip: 'learnCorrect', de: '🌟 Genau! Richtige Antwort!', it: '🌟 Esatto! Risposta giusta!' },
+        { clip: 'learnCorrect1', de: '🎉 Fantastisch! Du hast die richtige Antwort gefunden!', it: '🎉 Fantastico! Hai trovato la risposta giusta!' },
+        { clip: 'learnCorrect2', de: '✨ Perfekt! Gut hingeschaut!', it: '✨ Perfetto! Che occhio preciso!' },
+        { clip: 'learnCorrect3', de: '👏 Super! Weiter so!', it: '👏 Benissimo! Continua così!' }
+      ],
+      learnWrong: [
+        { clip: 'learnWrong', de: '💪 Ups, das war nicht die richtige Antwort. Hör noch einmal zu!', it: '💪 Ops, non è la risposta giusta. Ascolta ancora!' },
+        { clip: 'learnWrong1', de: '🌈 Fast! Versuch es noch einmal in Ruhe!', it: '🌈 Quasi! Prova ancora con calma!' },
+        { clip: 'learnWrong2', de: '🎵 Das ist nicht die richtige Antwort. Probiere es noch einmal!', it: '🎵 Non è la risposta giusta... riprova!' },
+        { clip: 'learnWrong3', de: '💪 Hmm, hör gut zu und versuch es noch einmal!', it: '💪 Hmm, ascolta bene e riprova!' }
+      ],
       winSingle: [
         { clip: 'winSingle', de: '🎉 Toll gemacht! Alle Paare gefunden!', it: '🎉 Fantastico! Hai trovato tutte le coppie!' },
         { clip: 'winSingle1', de: '🎉 Juhu! Alle Paare gefunden!', it: '🎉 Evviva! Tutte le coppie trovate!' },
@@ -2439,6 +2697,7 @@
       speechEnabled = !speechEnabled;
       if (!speechEnabled) stopSpeechPlayback();
       syncSpeechUI();
+      if (typeof renderLearnStageText === 'function') { renderLearnStageText('colors'); renderLearnStageText('shapes'); renderLearnStageText('numbers'); }
       saveGlobalSettings();
       if (speechEnabled) {
         speakText(currentLang === 'de' ? 'Vorlesen ist an.' : 'Lettura vocale attiva.', null, { clip: 'speechOn' });
@@ -2522,6 +2781,7 @@
       }
       syncSoundUI();
       if (typeof renderAnimalStageText === 'function') renderAnimalStageText();
+      if (typeof renderLearnStageText === 'function') { renderLearnStageText('colors'); renderLearnStageText('shapes'); renderLearnStageText('numbers'); }
       saveGlobalSettings();
       if (!globalMuted) {
         playTone(580, 0.07, 'sine', 0.1);
@@ -2580,11 +2840,11 @@
     const TRANSLATIONS = {
       de: {
         siteTitle: 'Kinder Spielesammlung',
-        siteSubtitle: '11 Lern- & Spielwelten für neugierige Kinder',
+        siteSubtitle: '14 Lern- & Spielwelten für neugierige Kinder',
         homeBtn: 'Obermenü',
         homeBadge: '✨ Spielen, Entdecken & Lernen',
         homeHeading: 'Was möchtest du heute spielen?',
-        homeDesc: 'Wähle eines der 11 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.',
+        homeDesc: 'Wähle eines der 14 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.',
         homeLangLabel: 'Sprache / Lingua',
         startBtn: 'Spielen starten →',
 
@@ -2767,15 +3027,41 @@
         lettersHearts: 'Herzen',
         lettersRestart: 'Neustart!',
         lettersRestartSub: 'Neue Runde, du schaffst das!',
-        lettersSoundOff: '🔇 Ton einschalten!'
+        lettersSoundOff: '🔇 Ton einschalten!',
+        learnModeListen: 'Hören',
+        learnModeQuiz: 'Quiz',
+        learnListenAgain: 'Noch einmal hören',
+        learnHearts: 'Herzen',
+        learnRestart: 'Neustart!',
+        learnRestartSub: 'Neue Runde, du schaffst das!',
+        learnSoundOff: '🔇 Ton einschalten!',
+        ageColors: 'ab 2 Jahren',
+        titleColors: 'Farben lernen',
+        descColors: 'Tippe auf eine Farbe: Sie wird riesig, ein Bild zeigt ein Beispiel und die Stimme sagt sie dir!',
+        colorsSubtitle: 'Tippe auf eine Farbe und höre, wie sie heißt!',
+        colorsPrompt: 'Tippe auf eine Farbe!',
+        colorsQuizQuestion: 'Finde die Farbe!',
+        ageShapes: 'ab 3 Jahren',
+        titleShapes: 'Formen lernen',
+        descShapes: 'Tippe auf eine Form: Sie wird riesig, ein Bild zeigt ein Beispiel und die Stimme sagt sie dir!',
+        shapesSubtitle: 'Tippe auf eine Form und höre, wie sie heißt!',
+        shapesPrompt: 'Tippe auf eine Form!',
+        shapesQuizQuestion: 'Finde die Form!',
+        ageNumbers: 'ab 3 Jahren',
+        titleNumbers: 'Zahlen lernen',
+        descNumbers: 'Tippe auf eine Zahl, zähle die Bilder und finde im Quiz die richtige Zahl!',
+        numbersSubtitle: 'Tippe auf eine Zahl und zähle die Bilder!',
+        numbersPrompt: 'Tippe auf eine Zahl!',
+        numbersQuizCount: 'Wie viele sind es?',
+        numbersQuizFind: 'Finde die Zahl!'
       },
       it: {
         siteTitle: 'Raccolta Giochi Bambini',
-        siteSubtitle: '11 mondi di gioco e apprendimento per bambini curiosi',
+        siteSubtitle: '14 mondi di gioco e apprendimento per bambini curiosi',
         homeBtn: 'Menu principale',
         homeBadge: '✨ Giocare, Scoprire & Imparare',
         homeHeading: 'Cosa ti piacerebbe giocare oggi?',
-        homeDesc: 'Scegli una delle 11 avventure. Tutti i giochi funzionano in tedesco e italiano, con audio, lettura vocale e schermo intero.',
+        homeDesc: 'Scegli una delle 14 avventure. Tutti i giochi funzionano in tedesco e italiano, con audio, lettura vocale e schermo intero.',
         homeLangLabel: 'Lingua / Sprache',
         startBtn: 'Inizia a giocare →',
 
@@ -2958,7 +3244,33 @@
         lettersHearts: 'Cuori',
         lettersRestart: 'Si ricomincia!',
         lettersRestartSub: 'Nuova partita, ce la fai!',
-        lettersSoundOff: '🔇 Attiva il suono!'
+        lettersSoundOff: '🔇 Attiva il suono!',
+        learnModeListen: 'Ascolta',
+        learnModeQuiz: 'Quiz',
+        learnListenAgain: 'Ascolta ancora',
+        learnHearts: 'Cuori',
+        learnRestart: 'Si ricomincia!',
+        learnRestartSub: 'Nuova partita, ce la fai!',
+        learnSoundOff: '🔇 Attiva il suono!',
+        ageColors: 'dai 2 anni',
+        titleColors: 'Impara i colori',
+        descColors: 'Tocca un colore: diventa grandissimo, un\'immagine mostra un esempio e la voce te lo dice!',
+        colorsSubtitle: 'Tocca un colore e ascolta come si chiama!',
+        colorsPrompt: 'Tocca un colore!',
+        colorsQuizQuestion: 'Trova il colore!',
+        ageShapes: 'dai 3 anni',
+        titleShapes: 'Impara le forme',
+        descShapes: 'Tocca una forma: diventa grandissima, un\'immagine mostra un esempio e la voce te la dice!',
+        shapesSubtitle: 'Tocca una forma e ascolta come si chiama!',
+        shapesPrompt: 'Tocca una forma!',
+        shapesQuizQuestion: 'Trova la forma!',
+        ageNumbers: 'dai 3 anni',
+        titleNumbers: 'Impara i numeri',
+        descNumbers: 'Tocca un numero, conta le immagini e nel quiz trova il numero giusto!',
+        numbersSubtitle: 'Tocca un numero e conta le immagini!',
+        numbersPrompt: 'Tocca un numero!',
+        numbersQuizCount: 'Quanti sono?',
+        numbersQuizFind: 'Trova il numero!'
       }
     };
 
@@ -2992,7 +3304,7 @@
       document.getElementById('home-description').textContent = t.homeDesc;
       document.getElementById('home-lang-label').textContent = t.homeLangLabel;
 
-      ['pony', 'memory', 'coloring', 'math', 'clock', 'typing', 'music', 'animals', 'letters', 'time-trainer', 'rally'].forEach((id) => {
+      ['pony', 'memory', 'coloring', 'math', 'clock', 'typing', 'music', 'animals', 'letters', 'colors', 'shapes', 'numbers', 'time-trainer', 'rally'].forEach((id) => {
         document.getElementById(`start-${id}`).textContent = t.startBtn;
       });
 
@@ -3146,6 +3458,26 @@
       document.getElementById('letters-title').textContent = t.titleLetters;
       document.getElementById('letters-subtitle').textContent = t.lettersSubtitle;
       if (typeof renderLetters === 'function') renderLetters();
+
+      // App 12-14: Farben / Formen / Zahlen
+      document.getElementById('age-colors').textContent = t.ageColors;
+      document.getElementById('title-colors').textContent = t.titleColors;
+      document.getElementById('desc-colors').textContent = t.descColors;
+      document.getElementById('color-title').textContent = t.titleColors;
+      document.getElementById('color-subtitle').textContent = t.colorsSubtitle;
+      document.getElementById('age-shapes').textContent = t.ageShapes;
+      document.getElementById('title-shapes').textContent = t.titleShapes;
+      document.getElementById('desc-shapes').textContent = t.descShapes;
+      document.getElementById('shape-title').textContent = t.titleShapes;
+      document.getElementById('shape-subtitle').textContent = t.shapesSubtitle;
+      document.getElementById('age-numbers').textContent = t.ageNumbers;
+      document.getElementById('title-numbers').textContent = t.titleNumbers;
+      document.getElementById('desc-numbers').textContent = t.descNumbers;
+      document.getElementById('number-title').textContent = t.titleNumbers;
+      document.getElementById('number-subtitle').textContent = t.numbersSubtitle;
+      if (typeof renderLearnGame === 'function') {
+        renderLearnGame('colors'); renderLearnGame('shapes'); renderLearnGame('numbers');
+      }
       if (typeof updateRecordsBar === 'function') updateRecordsBar();
 
       syncSpeechUI();
@@ -3156,7 +3488,7 @@
     }
 
     /* =========================================================================
-       NAVIGATION ZWISCHEN OBERMENÜ UND DEN 11 APPS
+       NAVIGATION ZWISCHEN OBERMENÜ UND DEN 14 APPS
        ========================================================================= */
     const APP_SECTION_MAP = {
       pony: 'app-pony',
@@ -3168,6 +3500,9 @@
       music: 'app-music',
       animals: 'app-animals',
       letters: 'app-letters',
+      colors: 'app-colors',
+      shapes: 'app-shapes',
+      numbers: 'app-numbers',
       'time-trainer': 'app-time-trainer',
       rally: 'app-rally'
     };
@@ -3210,6 +3545,8 @@
         enterAnimals();
       } else if (appKey === 'letters') {
         enterLetters();
+      } else if (appKey === 'colors' || appKey === 'shapes' || appKey === 'numbers') {
+        enterLearnGame(appKey);
       } else if (appKey === 'time-trainer') {
         initTimeTrainer();
       } else if (appKey === 'rally') {
@@ -3252,7 +3589,8 @@
       if (typeof stopRallyLoop === 'function') stopRallyLoop();
       if (typeof stopAnimalSounds === 'function') stopAnimalSounds();
       if (typeof stopLetterSounds === 'function') stopLetterSounds();
-      if (activeAppId === 'animals' || activeAppId === 'letters') stopSpeechPlayback();
+      if (typeof stopAllLearnSounds === 'function') stopAllLearnSounds();
+      if (['animals', 'letters', 'colors', 'shapes', 'numbers'].includes(activeAppId)) stopSpeechPlayback();
     }
 
     /* =========================================================================
@@ -7214,6 +7552,466 @@
     }
 
     /* =========================================================================
+       APP 12-14: FARBEN / FORMEN / ZAHLEN - COLORI / FORME / NUMERI
+       Gemeinsame Lern-Quiz-Maschine wie Tiere/Buchstaben: "Hoeren"
+       (Raster antippen -> gross auf der Buehne, Beispiel, weibliche
+       KI-Stimme) und "Quiz" (Ansage, 4 grosse Auswahlkarten, 3 Herzen,
+       Sterne, Neustart-Animation). Zahlen-Quiz wechselt zwischen
+       "Quanti sono? / Wie viele sind es?" (Objekte zaehlen, KEINE Zahl
+       in den Objekten) und "Trova il numero ...!".
+       ========================================================================= */
+    const COLORS = [
+      { id: 'red', hex: '#ef4444', emoji: '🍎', de: 'Rot', it: 'Rosso', phraseDe: 'Rot! Rot wie der Apfel.', phraseIt: 'Rosso! Rosso come la mela.', quizDe: 'Finde Rot!', quizIt: 'Trova il rosso!' },
+      { id: 'blue', hex: '#2563eb', emoji: '☁️', de: 'Blau', it: 'Blu', phraseDe: 'Blau! Blau wie der Himmel.', phraseIt: 'Blu! Blu come il cielo.', quizDe: 'Finde Blau!', quizIt: 'Trova il blu!' },
+      { id: 'yellow', hex: '#facc15', emoji: '☀️', de: 'Gelb', it: 'Giallo', phraseDe: 'Gelb! Gelb wie die Sonne.', phraseIt: 'Giallo! Giallo come il sole.', quizDe: 'Finde Gelb!', quizIt: 'Trova il giallo!' },
+      { id: 'green', hex: '#22c55e', emoji: '🌿', de: 'Grün', it: 'Verde', phraseDe: 'Grün! Grün wie das Gras.', phraseIt: "Verde! Verde come l'erba.", quizDe: 'Finde Grün!', quizIt: 'Trova il verde!' },
+      { id: 'orange', hex: '#f97316', emoji: '🥕', de: 'Orange', it: 'Arancione', phraseDe: 'Orange! Orange wie die Karotte.', phraseIt: 'Arancione! Arancione come la carota.', quizDe: 'Finde Orange!', quizIt: "Trova l'arancione!" },
+      { id: 'purple', hex: '#a855f7', emoji: '🍇', de: 'Lila', it: 'Viola', phraseDe: 'Lila! Lila wie die Trauben.', phraseIt: "Viola! Viola come l'uva.", quizDe: 'Finde Lila!', quizIt: 'Trova il viola!' },
+      { id: 'pink', hex: '#f9a8d4', emoji: '🌸', de: 'Rosa', it: 'Rosa', phraseDe: 'Rosa! Rosa wie die Blume.', phraseIt: 'Rosa! Rosa come il fiore.', quizDe: 'Finde Rosa!', quizIt: 'Trova il rosa!' },
+      { id: 'brown', hex: '#92400e', emoji: '🍫', de: 'Braun', it: 'Marrone', phraseDe: 'Braun! Braun wie die Schokolade.', phraseIt: 'Marrone! Marrone come il cioccolato.', quizDe: 'Finde Braun!', quizIt: 'Trova il marrone!' },
+      { id: 'black', hex: '#1e293b', emoji: '🌙', de: 'Schwarz', it: 'Nero', phraseDe: 'Schwarz! Schwarz wie die Nacht.', phraseIt: 'Nero! Nero come la notte.', quizDe: 'Finde Schwarz!', quizIt: 'Trova il nero!' },
+      { id: 'white', hex: '#ffffff', emoji: '❄️', de: 'Weiß', it: 'Bianco', phraseDe: 'Weiß! Weiß wie der Schnee.', phraseIt: 'Bianco! Bianco come la neve.', quizDe: 'Finde Weiß!', quizIt: 'Trova il bianco!' },
+      { id: 'gray', hex: '#94a3b8', emoji: '🐘', de: 'Grau', it: 'Grigio', phraseDe: 'Grau! Grau wie der Elefant.', phraseIt: "Grigio! Grigio come l'elefante.", quizDe: 'Finde Grau!', quizIt: 'Trova il grigio!' },
+      { id: 'lightblue', hex: '#7dd3fc', emoji: '🌊', de: 'Hellblau', it: 'Azzurro', phraseDe: 'Hellblau! Hellblau wie das Meer.', phraseIt: 'Azzurro! Azzurro come il mare.', quizDe: 'Finde Hellblau!', quizIt: "Trova l'azzurro!" }
+    ];
+    const SHAPES = [
+      { id: 'circle', fill: '#f59e0b', emoji: '☀️', de: 'Kreis', it: 'Cerchio', phraseDe: 'Kreis! Kreis wie die Sonne.', phraseIt: 'Cerchio! Cerchio come il sole.', quizDe: 'Finde den Kreis!', quizIt: 'Trova il cerchio!' },
+      { id: 'square', fill: '#3b82f6', emoji: '🪟', de: 'Quadrat', it: 'Quadrato', phraseDe: 'Quadrat! Quadrat wie das Fenster.', phraseIt: 'Quadrato! Quadrato come la finestra.', quizDe: 'Finde das Quadrat!', quizIt: 'Trova il quadrato!' },
+      { id: 'triangle', fill: '#ef4444', emoji: '🏠', de: 'Dreieck', it: 'Triangolo', phraseDe: 'Dreieck! Dreieck wie das Dach.', phraseIt: 'Triangolo! Triangolo come il tetto.', quizDe: 'Finde das Dreieck!', quizIt: 'Trova il triangolo!' },
+      { id: 'rectangle', fill: '#22c55e', emoji: '🚪', de: 'Rechteck', it: 'Rettangolo', phraseDe: 'Rechteck! Rechteck wie die Tür.', phraseIt: 'Rettangolo! Rettangolo come la porta.', quizDe: 'Finde das Rechteck!', quizIt: 'Trova il rettangolo!' },
+      { id: 'star', fill: '#facc15', emoji: '⭐', de: 'Stern', it: 'Stella', phraseDe: 'Stern! Der Stern leuchtet am Himmel.', phraseIt: 'Stella! La stella brilla in cielo.', quizDe: 'Finde den Stern!', quizIt: 'Trova la stella!' },
+      { id: 'heart', fill: '#ec4899', emoji: '❤️', de: 'Herz', it: 'Cuore', phraseDe: 'Herz! Das Herz schlägt stark.', phraseIt: 'Cuore! Il cuore batte forte.', quizDe: 'Finde das Herz!', quizIt: 'Trova il cuore!' },
+      { id: 'oval', fill: '#a855f7', emoji: '🥚', de: 'Oval', it: 'Ovale', phraseDe: 'Oval! Oval wie das Ei.', phraseIt: "Ovale! Ovale come l'uovo.", quizDe: 'Finde das Oval!', quizIt: "Trova l'ovale!" },
+      { id: 'diamond', fill: '#06b6d4', emoji: '🪁', de: 'Raute', it: 'Rombo', phraseDe: 'Raute! Raute wie der Drachen.', phraseIt: "Rombo! Rombo come l'aquilone.", quizDe: 'Finde die Raute!', quizIt: 'Trova il rombo!' },
+      { id: 'pentagon', fill: '#f97316', emoji: '🏡', de: 'Fünfeck', it: 'Pentagono', phraseDe: 'Fünfeck! Fünfeck wie das Häuschen.', phraseIt: 'Pentagono! Pentagono come la casetta.', quizDe: 'Finde das Fünfeck!', quizIt: 'Trova il pentagono!' },
+      { id: 'hexagon', fill: '#eab308', emoji: '🐝', de: 'Sechseck', it: 'Esagono', phraseDe: 'Sechseck! Sechseck wie die Wabe.', phraseIt: 'Esagono! Esagono come il favo delle api.', quizDe: 'Finde das Sechseck, bitte!', quizIt: "Trova l'esagono!" }
+    ];
+    const NUMBERS = [
+      { id: '0', de: 'Null', it: 'Zero' }, { id: '1', de: 'Eins', it: 'Uno' },
+      { id: '2', de: 'Zwei', it: 'Due' }, { id: '3', de: 'Drei', it: 'Tre' },
+      { id: '4', de: 'Vier', it: 'Quattro' }, { id: '5', de: 'Fünf', it: 'Cinque' },
+      { id: '6', de: 'Sechs', it: 'Sei' }, { id: '7', de: 'Sieben', it: 'Sette' },
+      { id: '8', de: 'Acht', it: 'Otto' }, { id: '9', de: 'Neun', it: 'Nove' },
+      { id: '10', de: 'Zehn', it: 'Dieci' }
+    ];
+    const NUMBER_OBJECTS = ['⭐', '🍎', '🎈', '🐞', '🌸', '🍓', '⚽', '🦋'];
+    // Aehnliche Paare nie zusammen in einer Quiz-Auswahl (Anfaenger).
+    const LEARN_CONFUSABLE = {
+      colors: [['red', 'pink'], ['red', 'orange'], ['pink', 'purple'], ['blue', 'lightblue'],
+        ['yellow', 'orange'], ['black', 'gray'], ['white', 'gray'], ['white', 'lightblue'], ['green', 'lightblue']],
+      shapes: [['square', 'rectangle'], ['circle', 'oval'], ['pentagon', 'hexagon'], ['diamond', 'square']],
+      numbers: []
+    };
+    const LEARN_GAMES = {
+      colors: { prefix: 'color', items: COLORS, recordBest: 'colorQuizBest', recordCorrect: 'colorQuizCorrect',
+        titleKey: 'titleColors', promptKey: 'colorsPrompt', questionKey: 'colorsQuizQuestion', bubble: '👆 🔴 🔵 🟡' },
+      shapes: { prefix: 'shape', items: SHAPES, recordBest: 'shapeQuizBest', recordCorrect: 'shapeQuizCorrect',
+        titleKey: 'titleShapes', promptKey: 'shapesPrompt', questionKey: 'shapesQuizQuestion', bubble: '👆 ⭕ 🔺 ⭐' },
+      numbers: { prefix: 'number', items: NUMBERS, recordBest: 'numberQuizBest', recordCorrect: 'numberQuizCorrect',
+        titleKey: 'titleNumbers', promptKey: 'numbersPrompt', questionKey: 'numbersQuizCount', bubble: '👆 1 2 3' }
+    };
+    const learnState = {};
+    Object.keys(LEARN_GAMES).forEach((g) => {
+      learnState[g] = { mode: 'listen', current: null, token: 0, timers: [],
+        quiz: { answer: null, choices: [], hearts: 3, stars: 0, lastAnswer: null,
+          locked: false, wrong: [], message: null, revealed: false, started: false,
+          roundType: 'count', objectEmoji: '⭐', roundCount: 0 } };
+    });
+
+    function learnItem(game, id) { return LEARN_GAMES[game].items.find((x) => x.id === id); }
+    function learnName(item) { return currentLang === 'de' ? item.de : item.it; }
+    function learnPhrase(item) { return currentLang === 'de' ? item.phraseDe : item.phraseIt; }
+    function learnQuizPhrase(item) { return currentLang === 'de' ? item.quizDe : item.quizIt; }
+    function learnListenClip(game, item) {
+      if (game === 'colors') return 'color-' + item.id;
+      if (game === 'shapes') return 'shape-' + item.id;
+      return 'num' + item.id;
+    }
+    function learnQuizClip(game, item) {
+      if (game === 'colors') return 'colorquiz-' + item.id;
+      if (game === 'shapes') return 'shapequiz-' + item.id;
+      return 'numquiz-' + item.id;
+    }
+    function shapeSvg(item, cls) {
+      const f = item.fill, st = 'stroke="#ffffff" stroke-width="5" stroke-linejoin="round"';
+      const inner = {
+        circle: '<circle cx="50" cy="50" r="40" fill="' + f + '" ' + st + '/>',
+        square: '<rect x="14" y="14" width="72" height="72" rx="8" fill="' + f + '" ' + st + '/>',
+        triangle: '<polygon points="50,10 90,86 10,86" fill="' + f + '" ' + st + '/>',
+        rectangle: '<rect x="8" y="26" width="84" height="48" rx="8" fill="' + f + '" ' + st + '/>',
+        star: '<polygon points="50,6 61,38 95,38 68,58 78,92 50,71 22,92 32,58 5,38 39,38" fill="' + f + '" ' + st + '/>',
+        heart: '<path d="M50 88 C20 62 10 44 10 30 C10 16 20 8 32 8 C42 8 48 14 50 20 C52 14 58 8 68 8 C80 8 90 16 90 30 C90 44 80 62 50 88 Z" fill="' + f + '" ' + st + '/>',
+        oval: '<ellipse cx="50" cy="50" rx="42" ry="30" fill="' + f + '" ' + st + '/>',
+        diamond: '<polygon points="50,6 88,50 50,94 12,50" fill="' + f + '" ' + st + '/>',
+        pentagon: '<polygon points="50,8 90,38 75,88 25,88 10,38" fill="' + f + '" ' + st + '/>',
+        hexagon: '<polygon points="50,6 88,28 88,72 50,94 12,72 12,28" fill="' + f + '" ' + st + '/>'
+      }[item.id] || '';
+      return '<svg class="' + cls + '" viewBox="0 0 100 100" aria-hidden="true">' + inner + '</svg>';
+    }
+    function numberObjectsHtml(n, emoji) {
+      if (n === 0) return '<span class="learn-objects" aria-hidden="true">🧺</span>';
+      let out = '<span class="learn-objects" aria-hidden="true">';
+      for (let i = 0; i < n; i++) out += '<span>' + emoji + '</span>';
+      return out + '</span>';
+    }
+    function learnTileHtml(game, item) {
+      if (game === 'colors') {
+        return '<span class="learn-blob learn-blob-tile" style="background:' + item.hex + '" aria-hidden="true"></span>' +
+          '<span class="learn-btn-name">' + learnName(item) + '</span>';
+      }
+      if (game === 'shapes') {
+        return shapeSvg(item, 'learn-shape-svg learn-shape-tile') +
+          '<span class="learn-btn-name">' + learnName(item) + '</span>';
+      }
+      return '<span class="learn-btn-digit" aria-hidden="true">' + item.id + '</span>' +
+        '<span class="learn-btn-name">' + learnName(item) + '</span>';
+    }
+    function learnStageHtml(game, item, objectEmoji) {
+      if (game === 'colors') {
+        return '<span class="learn-blob learn-blob-big" style="background:' + item.hex + '"></span>' +
+          '<span class="learn-stage-emoji">' + item.emoji + '</span>';
+      }
+      if (game === 'shapes') {
+        return shapeSvg(item, 'learn-shape-svg') +
+          '<span class="learn-stage-emoji">' + item.emoji + '</span>';
+      }
+      return '<span class="learn-digit">' + item.id + '</span>' +
+        numberObjectsHtml(parseInt(item.id, 10), objectEmoji || '⭐');
+    }
+    function learnLater(game, fn, ms, token) {
+      const st = learnState[game];
+      const id = setTimeout(() => { if (token === st.token) fn(); }, ms);
+      st.timers.push(id);
+      return id;
+    }
+    function stopLearnSounds(game) {
+      const st = learnState[game];
+      if (!st) return;
+      st.token++;
+      st.timers.forEach((id) => clearTimeout(id));
+      st.timers = [];
+      const overlay = document.getElementById(LEARN_GAMES[game].prefix + '-restart-overlay');
+      if (overlay) overlay.classList.remove('is-showing');
+    }
+    function stopAllLearnSounds() { Object.keys(LEARN_GAMES).forEach(stopLearnSounds); }
+    function learnSpeak(game, text, clip, token, onDone) {
+      const st = learnState[game];
+      let finished = false;
+      const done = () => { if (!finished) { finished = true; if (token === st.token && onDone) onDone(); } };
+      if (!speechEnabled) { learnLater(game, done, 500, token); return; }
+      const started = speakText(text, null, { clip: clip, onDone: done });
+      if (!started) learnLater(game, done, 300, token);
+      learnLater(game, done, 9000, token);
+    }
+    function showLearnOnStage(game, item, animate) {
+      const cfg = LEARN_GAMES[game], st = learnState[game];
+      const bigEl = document.getElementById(cfg.prefix + '-stage-big');
+      const wordEl = document.getElementById(cfg.prefix + '-stage-word');
+      const soundEl = document.getElementById(cfg.prefix + '-stage-sound');
+      bigEl.innerHTML = learnStageHtml(game, item, st.quiz.objectEmoji);
+      wordEl.textContent = learnName(item);
+      soundEl.textContent = game === 'numbers'
+        ? item.id + ' · ' + learnName(item)
+        : learnPhrase(item);
+      if (animate) {
+        bigEl.classList.remove('is-jumping');
+        void bigEl.offsetWidth;
+        bigEl.classList.add('is-jumping');
+      }
+    }
+    function renderLearnGame(game) {
+      const cfg = LEARN_GAMES[game], st = learnState[game], t = TRANSLATIONS[currentLang];
+      const listenBtn = document.getElementById(cfg.prefix + '-mode-listen');
+      const quizBtn = document.getElementById(cfg.prefix + '-mode-quiz');
+      if (!listenBtn) return;
+      document.getElementById(cfg.prefix + '-mode-listen-label').textContent = t.learnModeListen;
+      document.getElementById(cfg.prefix + '-mode-quiz-label').textContent = t.learnModeQuiz;
+      listenBtn.classList.toggle('is-active', st.mode === 'listen');
+      quizBtn.classList.toggle('is-active', st.mode === 'quiz');
+      listenBtn.setAttribute('aria-pressed', st.mode === 'listen' ? 'true' : 'false');
+      quizBtn.setAttribute('aria-pressed', st.mode === 'quiz' ? 'true' : 'false');
+      document.getElementById(cfg.prefix + '-quiz-bar').classList.toggle('hidden', st.mode !== 'quiz');
+      document.getElementById(cfg.prefix + '-stage').classList.toggle('is-quiz', st.mode === 'quiz');
+      document.getElementById(cfg.prefix + '-listen-again-label').textContent = t.learnListenAgain;
+      document.getElementById(cfg.prefix + '-restart-title').textContent = t.learnRestart;
+      document.getElementById(cfg.prefix + '-restart-sub').textContent = t.learnRestartSub;
+
+      const grid = document.getElementById(cfg.prefix + '-grid');
+      grid.innerHTML = '';
+      grid.classList.toggle('is-quiz', st.mode === 'quiz');
+      const list = st.mode === 'quiz'
+        ? st.quiz.choices.map((id) => learnItem(game, id)).filter(Boolean)
+        : cfg.items;
+      list.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'learn-btn';
+        btn.dataset.learnId = item.id;
+        btn.setAttribute('aria-label', learnName(item));
+        btn.innerHTML = learnTileHtml(game, item);
+        if (st.mode === 'quiz') {
+          if (st.quiz.wrong.includes(item.id)) { btn.classList.add('is-wrong'); btn.disabled = true; }
+          if (st.quiz.revealed && item.id === st.quiz.answer) btn.classList.add('is-correct');
+          btn.addEventListener('click', () => learnQuizAnswer(game, item.id));
+        } else {
+          if (item.id === st.current) btn.classList.add('is-active');
+          btn.addEventListener('click', () => playLearnItem(game, item.id));
+        }
+        grid.appendChild(btn);
+      });
+      renderLearnStageText(game);
+      renderLearnQuizBar(game);
+    }
+    function renderLearnStageText(game) {
+      const cfg = LEARN_GAMES[game], st = learnState[game], t = TRANSLATIONS[currentLang];
+      const bigEl = document.getElementById(cfg.prefix + '-stage-big');
+      const wordEl = document.getElementById(cfg.prefix + '-stage-word');
+      const soundEl = document.getElementById(cfg.prefix + '-stage-sound');
+      if (!bigEl) return;
+      if (st.mode === 'quiz') {
+        const msg = st.quiz.message;
+        if (st.quiz.revealed && st.quiz.answer) {
+          showLearnOnStage(game, learnItem(game, st.quiz.answer), false);
+          if (msg && msg.kind === 'correct') {
+            wordEl.textContent = PRAISE_VARIANTS.learnCorrect[msg.variant][currentLang];
+          }
+          return;
+        }
+        if (game === 'numbers' && st.quiz.roundType === 'count' && st.quiz.answer) {
+          bigEl.innerHTML = numberObjectsHtml(parseInt(st.quiz.answer, 10), st.quiz.objectEmoji);
+        } else {
+          bigEl.innerHTML = '<span class="learn-digit">❓</span>';
+        }
+        if (msg && msg.kind === 'wrong') {
+          wordEl.textContent = PRAISE_VARIANTS.learnWrong[msg.variant][currentLang];
+        } else if (game === 'numbers') {
+          wordEl.textContent = st.quiz.roundType === 'count' ? t.numbersQuizCount : t.numbersQuizFind;
+        } else {
+          wordEl.textContent = t[cfg.questionKey];
+        }
+        soundEl.textContent = (globalMuted || !speechEnabled) ? t.learnSoundOff : '👂 🔊';
+        return;
+      }
+      const cur = learnItem(game, st.current);
+      if (cur) showLearnOnStage(game, cur, false);
+      else {
+        bigEl.innerHTML = '<span class="learn-digit">' +
+          (game === 'colors' ? '🎨' : game === 'shapes' ? '🔷' : '🔢') + '</span>';
+        wordEl.textContent = t[cfg.promptKey];
+        soundEl.textContent = cfg.bubble;
+      }
+    }
+    function renderLearnQuizBar(game, losingIndex) {
+      const cfg = LEARN_GAMES[game], st = learnState[game];
+      const heartsEl = document.getElementById(cfg.prefix + '-hearts');
+      if (!heartsEl) return;
+      heartsEl.setAttribute('aria-label', TRANSLATIONS[currentLang].learnHearts + ': ' + st.quiz.hearts);
+      heartsEl.innerHTML = [0, 1, 2].map((i) => {
+        const lost = i >= st.quiz.hearts;
+        const losing = losingIndex === i;
+        return '<span class="heart' + (lost ? ' is-lost' : '') + (losing ? ' is-losing' : '') + '" aria-hidden="true">❤️</span>';
+      }).join('');
+      document.getElementById(cfg.prefix + '-stars').textContent = '⭐ ' + st.quiz.stars;
+    }
+    function enterLearnGame(game) {
+      loadVociAudio().catch(() => {});
+      const st = learnState[game];
+      if (st.mode === 'quiz' && (!st.quiz.started || st.quiz.locked || !st.quiz.answer)) {
+        startLearnQuizGame(game);
+      } else {
+        renderLearnGame(game);
+      }
+    }
+    function setLearnMode(game, mode) {
+      const st = learnState[game];
+      if (mode === st.mode) { renderLearnGame(game); return; }
+      stopLearnSounds(game);
+      stopSpeechPlayback();
+      st.mode = mode;
+      if (mode === 'quiz') startLearnQuizGame(game);
+      else renderLearnGame(game);
+    }
+    function playLearnItem(game, id) {
+      const item = learnItem(game, id), st = learnState[game];
+      if (!item) return;
+      stopLearnSounds(game);
+      stopSpeechPlayback();
+      const token = st.token;
+      st.current = id;
+      if (game === 'numbers') {
+        st.quiz.objectEmoji = NUMBER_OBJECTS[parseInt(id, 10) % NUMBER_OBJECTS.length];
+      }
+      showLearnOnStage(game, item, true);
+      document.querySelectorAll('#' + LEARN_GAMES[game].prefix + '-grid .learn-btn').forEach((b) => {
+        b.classList.toggle('is-active', b.dataset.learnId === id);
+      });
+      if (!globalMuted) playTone(523, 0.12, 'sine', 0.07);
+      const text = game === 'numbers' ? learnName(item) : learnPhrase(item);
+      learnSpeak(game, text, learnListenClip(game, item), token, null);
+    }
+    function learnConflicts(game, ids) {
+      const pairs = LEARN_CONFUSABLE[game] || [];
+      return pairs.some(([a, b]) => ids.includes(a) && ids.includes(b));
+    }
+    function pickLearnChoices(game, answerId) {
+      const cfg = LEARN_GAMES[game];
+      let pool;
+      if (game === 'numbers') {
+        const n = parseInt(answerId, 10);
+        pool = cfg.items.filter((x) => x.id !== answerId && Math.abs(parseInt(x.id, 10) - n) <= 3);
+        if (pool.length < 3) pool = cfg.items.filter((x) => x.id !== answerId);
+      } else {
+        pool = cfg.items.filter((x) => x.id !== answerId);
+      }
+      for (let attempt = 0; attempt < 60; attempt++) {
+        const shuffled = pool.slice().sort(() => Math.random() - 0.5).slice(0, 3);
+        const ids = [answerId].concat(shuffled.map((x) => x.id));
+        if (!learnConflicts(game, ids)) return ids.sort(() => Math.random() - 0.5);
+      }
+      const fallback = pool.filter((x) => !learnConflicts(game, [answerId, x.id])).slice(0, 3);
+      return [answerId].concat(fallback.map((x) => x.id)).sort(() => Math.random() - 0.5);
+    }
+    function startLearnQuizGame(game) {
+      const st = learnState[game];
+      st.quiz.hearts = 3;
+      st.quiz.stars = 0;
+      st.quiz.started = true;
+      nextLearnQuizRound(game);
+    }
+    function learnQuestion(game) {
+      const st = learnState[game], t = TRANSLATIONS[currentLang];
+      const answer = learnItem(game, st.quiz.answer);
+      if (game === 'numbers' && st.quiz.roundType === 'count') {
+        return { text: t.numbersQuizCount, clip: 'numquiz-howmany' };
+      }
+      if (game === 'numbers') {
+        return { text: currentLang === 'de'
+          ? 'Finde die Zahl ' + answer.de + '!'
+          : 'Trova il numero ' + answer.it.toLowerCase() + '!',
+          clip: learnQuizClip(game, answer) };
+      }
+      return { text: learnQuizPhrase(answer), clip: learnQuizClip(game, answer) };
+    }
+    function nextLearnQuizRound(game) {
+      const cfg = LEARN_GAMES[game], st = learnState[game];
+      stopLearnSounds(game);
+      stopSpeechPlayback();
+      const token = st.token;
+      const pool = cfg.items.filter((x) => x.id !== st.quiz.lastAnswer);
+      const answer = pool[Math.floor(Math.random() * pool.length)];
+      st.quiz.answer = answer.id;
+      st.quiz.lastAnswer = answer.id;
+      st.quiz.choices = pickLearnChoices(game, answer.id);
+      st.quiz.wrong = [];
+      st.quiz.revealed = false;
+      st.quiz.locked = false;
+      st.quiz.message = { kind: 'question', variant: null };
+      if (game === 'numbers') {
+        st.quiz.roundCount++;
+        st.quiz.roundType = st.quiz.roundCount % 2 === 1 ? 'count' : 'find';
+        st.quiz.objectEmoji = NUMBER_OBJECTS[Math.floor(Math.random() * NUMBER_OBJECTS.length)];
+      }
+      renderLearnGame(game);
+      const q = learnQuestion(game);
+      learnSpeak(game, q.text, q.clip, token, null);
+    }
+    function learnQuizListenAgain(game) {
+      const st = learnState[game];
+      if (st.mode !== 'quiz' || !st.quiz.answer || st.quiz.locked) return;
+      stopLearnSounds(game);
+      stopSpeechPlayback();
+      const token = st.token;
+      renderLearnStageText(game);
+      const q = learnQuestion(game);
+      learnSpeak(game, q.text, q.clip, token, null);
+    }
+    function learnQuizAnswer(game, id) {
+      const cfg = LEARN_GAMES[game], st = learnState[game];
+      if (st.mode !== 'quiz' || st.quiz.locked || !st.quiz.answer) return;
+      if (st.quiz.wrong.includes(id)) return;
+      const answer = learnItem(game, st.quiz.answer);
+      if (id === st.quiz.answer) {
+        st.quiz.locked = true;
+        st.quiz.revealed = true;
+        st.quiz.stars++;
+        addRecord(cfg.recordCorrect);
+        saveRecord(cfg.recordBest, st.quiz.stars);
+        const variant = pickPraiseIndex('learnCorrect');
+        st.quiz.message = { kind: 'correct', variant: variant };
+        stopLearnSounds(game);
+        stopSpeechPlayback();
+        const token = st.token;
+        renderLearnGame(game);
+        showLearnOnStage(game, answer, true);
+        document.getElementById(cfg.prefix + '-stage-word').textContent =
+          PRAISE_VARIANTS.learnCorrect[variant][currentLang];
+        playSuccessFanfare();
+        const revealText = game === 'numbers' ? learnName(answer) : learnPhrase(answer);
+        learnSpeak(game, revealText, learnListenClip(game, answer), token, () => {
+          learnLater(game, () => {
+            learnSpeak(game, PRAISE_VARIANTS.learnCorrect[variant][currentLang],
+              PRAISE_VARIANTS.learnCorrect[variant].clip, token, () => {
+                learnLater(game, () => nextLearnQuizRound(game), 650, token);
+              });
+          }, 180, token);
+        });
+        return;
+      }
+      st.quiz.locked = true;
+      st.quiz.wrong.push(id);
+      st.quiz.hearts = Math.max(0, st.quiz.hearts - 1);
+      const variant = pickPraiseIndex('learnWrong');
+      st.quiz.message = { kind: 'wrong', variant: variant };
+      stopLearnSounds(game);
+      stopSpeechPlayback();
+      const token = st.token;
+      renderLearnGame(game);
+      renderLearnQuizBar(game, st.quiz.hearts);
+      const wrongBtn = document.querySelector(
+        '#' + cfg.prefix + '-grid .learn-btn[data-learn-id="' + id + '"]');
+      if (wrongBtn) wrongBtn.classList.add('is-shaking');
+      if (!globalMuted) {
+        playTone(233, 0.22, 'triangle', 0.16, 175, true);
+        setTimeout(() => playTone(175, 0.3, 'triangle', 0.16, 131, true), 190);
+      }
+      if (st.quiz.hearts > 0) {
+        learnSpeak(game, PRAISE_VARIANTS.learnWrong[variant][currentLang],
+          PRAISE_VARIANTS.learnWrong[variant].clip, token, () => {
+            st.quiz.locked = false;
+            st.quiz.message = { kind: 'question', variant: null };
+            renderLearnStageText(game);
+          });
+        return;
+      }
+      learnLater(game, () => {
+        st.quiz.revealed = true;
+        st.quiz.message = { kind: 'reveal', variant: null };
+        renderLearnGame(game);
+        showLearnOnStage(game, answer, true);
+        const revealText = game === 'numbers' ? learnName(answer) : learnPhrase(answer);
+        learnSpeak(game, revealText, learnListenClip(game, answer), token, () => {
+          learnLater(game, () => {
+            const overlay = document.getElementById(cfg.prefix + '-restart-overlay');
+            if (overlay) overlay.classList.add('is-showing');
+            const restart = pickPraise('musicRestart');
+            learnSpeak(game, restart.text, restart.clip, token, () => {
+              learnLater(game, () => {
+                if (overlay) overlay.classList.remove('is-showing');
+                startLearnQuizGame(game);
+              }, 1400, token);
+            });
+            learnLater(game, () => {
+              if (overlay && overlay.classList.contains('is-showing')) {
+                overlay.classList.remove('is-showing');
+                startLearnQuizGame(game);
+              }
+            }, 4200, token);
+          }, 350, token);
+        });
+      }, 1100, token);
+    }
+
+    /* =========================================================================
        APP 8: UHRZEIT-TRAINER (Ablesen & Zeiger stellen in 5er-Schritten)
        ========================================================================= */
     let ttMode = 'read'; // 'read' | 'set'
@@ -8046,6 +8844,9 @@
       if (r.musicGameBest) parts.push('🎵 ' + r.musicGameBest);
       if (r.animalQuizBest) parts.push('🐾 ⭐ ' + r.animalQuizBest);
       if (r.letterQuizBest) parts.push('🔤 ⭐ ' + r.letterQuizBest);
+      if (r.colorQuizBest) parts.push('🎨 ⭐ ' + r.colorQuizBest);
+      if (r.shapeQuizBest) parts.push('🔷 ⭐ ' + r.shapeQuizBest);
+      if (r.numberQuizBest) parts.push('🧮 ⭐ ' + r.numberQuizBest);
       if (parts.length === 1) parts.push(de ? 'Spiele los und sammle Sterne!' : 'Gioca e raccogli stelle!');
       el.textContent = parts.join('  ·  ');
       const il = document.getElementById('install-label');
