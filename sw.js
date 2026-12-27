@@ -1,5 +1,5 @@
 /* Offline-Cache fuer die Kinder Spielesammlung */
-const CACHE = 'spielesammlung-v24';
+const CACHE = 'spielesammlung-v25';
 const AUDIO_VERSION = '20261227-learn-1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg',
   './voci-audio.js?v=' + AUDIO_VERSION, './voci-audio-de.js?v=' + AUDIO_VERSION, './animal-sounds.js?v=' + AUDIO_VERSION];

@@ -85,6 +85,69 @@
       outline-offset: 3px;
     }
 
+    /* Multiplayer con nomi: barra giocatori, turno, schermata nomi */
+    .mp-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem;
+      background: rgba(255,255,255,0.92); border: 2px solid #e2e8f0;
+      border-radius: 1.25rem; padding: 0.55rem 0.8rem;
+      box-shadow: 0 6px 16px -10px rgba(15,23,42,0.35);
+    }
+    .mp-bar-label { font-weight: 800; color: #475569; font-size: 0.95rem; }
+    .mp-btn {
+      min-height: 44px; padding: 0.45rem 1rem; border-radius: 999px;
+      font-weight: 800; font-size: 1rem; background: #f1f5f9; color: #334155;
+      border: 3px solid transparent; touch-action: manipulation;
+    }
+    .mp-btn.is-active { background: #059669; color: #fff; border-color: #047857; }
+    .mp-turn {
+      flex-basis: 100%; text-align: center; font-weight: 900;
+      font-size: clamp(1.25rem, 4.5vw, 1.8rem); border-radius: 1rem;
+      padding: 0.45rem 0.8rem; color: #fff;
+      transition: background 0.3s ease;
+      overflow-wrap: break-word;
+    }
+    .mp-turn-p1 { background: linear-gradient(90deg, #0284c7, #38bdf8); }
+    .mp-turn-p2 { background: linear-gradient(90deg, #db2777, #f472b6); }
+    .mp-score {
+      flex-basis: 100%; display: flex; justify-content: center;
+      gap: 1.2rem; flex-wrap: wrap; font-weight: 900;
+      font-size: clamp(1.05rem, 4vw, 1.4rem);
+    }
+    .mp-score-p1 { color: #0369a1; } .mp-score-p2 { color: #be185d; }
+    .mp-score .is-turn { text-decoration: underline; text-decoration-thickness: 0.14em; text-underline-offset: 0.18em; }
+    #names-overlay {
+      position: fixed; inset: 0; z-index: 90; display: none;
+      align-items: center; justify-content: center; padding: 1rem;
+      background: rgba(15,23,42,0.55); touch-action: manipulation;
+    }
+    #names-overlay.is-open { display: flex; }
+    .names-card {
+      background: #fffbeb; border: 4px solid #fff; border-radius: 1.8rem;
+      box-shadow: 0 24px 50px -18px rgba(15,23,42,0.55);
+      padding: 1.4rem 1.4rem 1.2rem; width: min(480px, 94vw);
+      text-align: center; max-height: 92vh; overflow-y: auto;
+    }
+    .names-card h2 { font-size: clamp(1.6rem, 6vw, 2.2rem); font-weight: 900; color: #1e293b; margin: 0 0 1rem; }
+    .names-field { text-align: left; margin-bottom: 1rem; }
+    .names-field label { display: block; font-weight: 900; font-size: 1.15rem; margin-bottom: 0.35rem; color: #334155; }
+    .names-field input {
+      width: 100%; font-size: 1.35rem; font-weight: 800; color: #1e293b;
+      padding: 0.7rem 0.9rem; border: 3px solid #cbd5e1; border-radius: 1rem;
+      background: #fff; touch-action: manipulation;
+    }
+    .names-field input:focus { outline: none; border-color: #f59e0b; }
+    #names-start {
+      width: 100%; min-height: 60px; font-size: 1.5rem; font-weight: 900;
+      background: linear-gradient(90deg, #059669, #34d399); color: #fff;
+      border-radius: 1.2rem; border: 3px solid #047857; margin-top: 0.4rem;
+      touch-action: manipulation;
+    }
+    #names-cancel {
+      width: 100%; min-height: 48px; font-size: 1.1rem; font-weight: 800;
+      background: transparent; color: #64748b; margin-top: 0.5rem;
+      touch-action: manipulation;
+    }
+
     /* App 11: Buchstaben lernen / Impara le lettere */
     .letter-stage {
       position: relative; overflow: hidden; text-align: center;
@@ -1625,6 +1688,7 @@
 
       <div id="memory-win-banner" class="hidden rounded-3xl bg-gradient-to-r from-amber-300 via-pink-300 to-sky-300 p-5 text-center shadow-lg border-2 border-white">
         <div id="memory-win-text" class="font-display text-2xl sm:text-3xl font-bold text-slate-900 mb-2">🎉 Super gemacht!</div>
+        <div id="memory-win-praise" class="font-display text-lg sm:text-xl font-bold text-slate-700 mb-2"></div>
         <button onclick="initMemoryGame()" class="px-5 py-2.5 rounded-2xl bg-slate-900 text-white font-bold text-sm shadow hover:bg-slate-800">
           <span id="memory-play-again">Nochmal spielen</span>
         </button>
@@ -2308,6 +2372,23 @@
     </section>
 
   </main>
+
+  <!-- Schermata nomi multiplayer -->
+  <div id="names-overlay" class="hidden" role="dialog" aria-modal="true" aria-labelledby="names-title">
+    <div class="names-card">
+      <h2 id="names-title">👥 Come vi chiamate?</h2>
+      <div class="names-field">
+        <label id="names-label-1" for="names-input-1">🔵 Nome giocatore 1</label>
+        <input id="names-input-1" type="text" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="next" />
+      </div>
+      <div class="names-field">
+        <label id="names-label-2" for="names-input-2">🩷 Nome giocatore 2</label>
+        <input id="names-input-2" type="text" maxlength="14" autocomplete="off" autocapitalize="words" enterkeyhint="done" />
+      </div>
+      <button type="button" id="names-start" onclick="confirmNames()">▶ Inizia</button>
+      <button type="button" id="names-cancel" onclick="cancelNames()">Annulla</button>
+    </div>
+  </div>
 
   <script>
     /* =========================================================================
@@ -3525,6 +3606,7 @@
       document.getElementById('number-subtitle').textContent = t.numbersSubtitle;
       if (typeof renderLearnGame === 'function') {
         renderLearnGame('colors'); renderLearnGame('shapes'); renderLearnGame('numbers');
+        if (typeof mpRenderAll === 'function') mpRenderAll();
       }
       if (typeof updateRecordsBar === 'function') updateRecordsBar();
 
@@ -4265,14 +4347,26 @@
       initMemoryGame();
     }
 
-    function setMemoryPlayers(num) {
-      memoryPlayers = num;
+    function syncMemoryPlayersButtons() {
       document.querySelectorAll('.mem-players-btn').forEach((b) => {
-        const active = Number(b.dataset.memPlayers) === num;
+        const active = Number(b.dataset.memPlayers) === memoryPlayers;
         b.className = active
           ? 'mem-players-btn px-3 py-1 rounded-xl text-xs font-bold bg-emerald-600 text-white'
           : 'mem-players-btn px-3 py-1 rounded-xl text-xs font-bold bg-slate-100 text-slate-700';
       });
+    }
+    function setMemoryPlayers(num) {
+      if (num === 2 && typeof openNamesScreen === 'function') {
+        // Prima i nomi, poi inizia la partita a 2 (annulla = resta com'era).
+        openNamesScreen(() => {
+          memoryPlayers = 2;
+          syncMemoryPlayersButtons();
+          initMemoryGame();
+        }, () => syncMemoryPlayersButtons());
+        return;
+      }
+      memoryPlayers = num;
+      syncMemoryPlayersButtons();
       initMemoryGame();
     }
 
@@ -4299,6 +4393,8 @@
       scores = { 1: 0, 2: 0 };
 
       document.getElementById('memory-win-banner').classList.add('hidden');
+      const mpPraise = document.getElementById('memory-win-praise');
+      if (mpPraise) mpPraise.textContent = '';
       renderMemoryBoard();
       updateMemoryLabels();
     }
@@ -4350,10 +4446,14 @@
 
       if (memoryPlayers === 2) {
         turnBadge.classList.remove('hidden');
-        turnBadge.textContent = currentPlayer === 1 ? t.turnP1 : t.turnP2;
+        turnBadge.textContent = (typeof mpText === 'function')
+          ? mpText().turn(mpName(currentPlayer - 1))
+          : (currentPlayer === 1 ? t.turnP1 : t.turnP2);
+        turnBadge.className = 'font-black text-base sm:text-xl ' +
+          (currentPlayer === 1 ? 'text-sky-700' : 'text-pink-700');
         p2Score.classList.remove('hidden');
-        p1Score.textContent = `${t.p1Score}: ${scores[1]}`;
-        p2Score.textContent = `${t.p2Score}: ${scores[2]}`;
+        p1Score.textContent = `🔵 ${(typeof mpName === 'function') ? mpName(0) : t.p1Score}: ${scores[1]}`;
+        p2Score.textContent = `🩷 ${(typeof mpName === 'function') ? mpName(1) : t.p2Score}: ${scores[2]}`;
       } else {
         turnBadge.classList.add('hidden');
         p2Score.classList.add('hidden');
@@ -4425,10 +4525,16 @@
         playSuccessFanfare();
         const t = TRANSLATIONS[currentLang];
         const winText = document.getElementById('memory-win-text');
-        let winSinglePraise = null;
+        let winSinglePraise = pickPraise('winSingle');
         if (memoryPlayers === 1) {
-          winSinglePraise = pickPraise('winSingle');
           winText.textContent = winSinglePraise.text;
+        } else if (typeof mpText === 'function') {
+          // Vincitore per nome a schermo; la voce dice solo la lode
+          // registrata (i nomi non vengono mai letti dalla voce meccanica).
+          winText.textContent = scores[1] > scores[2] ? mpText().wins(mpName(0))
+            : (scores[2] > scores[1] ? mpText().wins(mpName(1)) : mpText().tie);
+          const praiseEl = document.getElementById('memory-win-praise');
+          if (praiseEl) praiseEl.textContent = winSinglePraise.text;
         } else if (scores[1] > scores[2]) {
           winText.textContent = t.winP1;
         } else if (scores[2] > scores[1]) {
@@ -4436,8 +4542,7 @@
         } else {
           winText.textContent = t.winTie;
         }
-        const winClip = memoryPlayers === 1 ? winSinglePraise.clip : (scores[1] > scores[2] ? 'winP1' : (scores[2] > scores[1] ? 'winP2' : 'winTie'));
-        speakText(winText.textContent, null, { queue: true, clip: winClip });
+        speakText(winSinglePraise.text, null, { queue: true, clip: winSinglePraise.clip });
         document.getElementById('memory-win-banner').classList.remove('hidden');
       }
     }
@@ -7098,6 +7203,7 @@
 
     // ---- Quiz "Chi fa questo verso?" / "Wer macht dieses Geraeusch?" ----
     function startQuizGame() {
+      if (typeof mpResetMatch === 'function') mpResetMatch('animals');
       quiz.hearts = 3;
       quiz.stars = 0;
       quiz.started = true;
@@ -7105,6 +7211,7 @@
     }
 
     function nextQuizRound() {
+      if (typeof mpNextQuestion === 'function') mpNextQuestion('animals');
       stopAnimalSounds();
       stopSpeechPlayback();
       const token = animalPlayToken;
@@ -7147,6 +7254,7 @@
         quiz.locked = true;
         quiz.revealed = true;
         quiz.stars++;
+        if (typeof mpOnCorrect === 'function') mpOnCorrect('animals');
         addRecord('animalQuizCorrect');
         saveRecord('animalQuizBest', quiz.stars);
         const variant = pickPraiseIndex('quizCorrect');
@@ -7480,6 +7588,7 @@
 
     // ---- Quiz "Trova la lettera ...!" / "Finde den Buchstaben ...!" ----
     function startLetterQuizGame() {
+      if (typeof mpResetMatch === 'function') mpResetMatch('letters');
       letterQuiz.hearts = 3;
       letterQuiz.stars = 0;
       letterQuiz.started = true;
@@ -7487,6 +7596,7 @@
     }
 
     function nextLetterQuizRound() {
+      if (typeof mpNextQuestion === 'function') mpNextQuestion('letters');
       stopLetterSounds();
       stopSpeechPlayback();
       const token = letterPlayToken;
@@ -7525,6 +7635,7 @@
         letterQuiz.locked = true;
         letterQuiz.revealed = true;
         letterQuiz.stars++;
+        if (typeof mpOnCorrect === 'function') mpOnCorrect('letters');
         addRecord('letterQuizCorrect');
         saveRecord('letterQuizBest', letterQuiz.stars);
         const variant = pickPraiseIndex('letterCorrect');
@@ -7922,6 +8033,7 @@
       return [answerId].concat(fallback.map((x) => x.id)).sort(() => Math.random() - 0.5);
     }
     function startLearnQuizGame(game) {
+      if (typeof mpResetMatch === 'function') mpResetMatch(game);
       const st = learnState[game];
       st.quiz.hearts = 3;
       st.quiz.stars = 0;
@@ -7943,6 +8055,7 @@
       return { text: learnQuizPhrase(answer), clip: learnQuizClip(game, answer) };
     }
     function nextLearnQuizRound(game) {
+      if (typeof mpNextQuestion === 'function') mpNextQuestion(game);
       const cfg = LEARN_GAMES[game], st = learnState[game];
       stopLearnSounds(game);
       stopSpeechPlayback();
@@ -7984,6 +8097,7 @@
         st.quiz.locked = true;
         st.quiz.revealed = true;
         st.quiz.stars++;
+        if (typeof mpOnCorrect === 'function') mpOnCorrect(game);
         addRecord(cfg.recordCorrect);
         saveRecord(cfg.recordBest, st.quiz.stars);
         const variant = pickPraiseIndex('learnCorrect');
@@ -8060,6 +8174,206 @@
         });
       }, 1100, token);
     }
+
+    /* =========================================================================
+       MULTIPLAYER (2 giocatori / 2 Spieler) con nomi — Memory + quiz
+       Pass-and-play sullo stesso dispositivo. Il gioco singolo resta il
+       default e non chiede nomi. I nomi sono solo testo a schermo:
+       mai pronunciati dalla voce meccanica.
+       Regola quiz: turno alternato a ogni domanda, stella al giocatore
+       di turno se giusto, 3 cuori condivisi della partita; a 0 cuori
+       reveal e nuova partita (punteggi azzerati, nomi restano).
+       ========================================================================= */
+    const MP_GAMES = {
+      animals: { stageId: 'animal-stage', startQuiz: () => { animalMode = 'quiz'; startQuizGame(); renderAnimals(); } },
+      letters: { stageId: 'letter-stage', startQuiz: () => { letterMode = 'quiz'; startLetterQuizGame(); renderLetters(); } },
+      colors: { stageId: 'color-stage', startQuiz: () => { learnState.colors.mode = 'quiz'; startLearnQuizGame('colors'); } },
+      shapes: { stageId: 'shape-stage', startQuiz: () => { learnState.shapes.mode = 'quiz'; startLearnQuizGame('shapes'); } },
+      numbers: { stageId: 'number-stage', startQuiz: () => { learnState.numbers.mode = 'quiz'; startLearnQuizGame('numbers'); } }
+    };
+    const mpState = {};
+    Object.keys(MP_GAMES).forEach((g) => {
+      mpState[g] = { players: 1, turn: 0, scores: [0, 0], pendingSwitch: false };
+    });
+    let playerNames = ['', ''];
+    try {
+      const saved = JSON.parse(localStorage.getItem('vociPlayerNames') || 'null');
+      if (saved && Array.isArray(saved)) {
+        playerNames = [String(saved[0] || '').slice(0, 14), String(saved[1] || '').slice(0, 14)];
+      }
+    } catch (e) { /* localStorage non disponibile */ }
+
+    function mpText() {
+      return currentLang === 'de' ? {
+        players: 'Spieler:', one: '1 Spieler', two: '2 Spieler',
+        namesTitle: 'Wie heißt ihr?', name1: 'Name Spieler 1', name2: 'Name Spieler 2',
+        start: '▶ Start', cancel: 'Abbrechen',
+        def1: 'Spieler 1', def2: 'Spieler 2',
+        turn: (n) => '👉 ' + n + ' ist dran!',
+        wins: (n) => '🏆 ' + n + ' gewinnt!',
+        tie: '🤝 Unentschieden!'
+      } : {
+        players: 'Giocatori:', one: '1 giocatore', two: '2 giocatori',
+        namesTitle: 'Come vi chiamate?', name1: 'Nome giocatore 1', name2: 'Nome giocatore 2',
+        start: '▶ Inizia', cancel: 'Annulla',
+        def1: 'Giocatore 1', def2: 'Giocatore 2',
+        turn: (n) => '👉 Tocca a ' + n + '!',
+        wins: (n) => '🏆 Vince ' + n + '!',
+        tie: '🤝 Pareggio!'
+      };
+    }
+    function mpName(i) {
+      const n = (playerNames[i] || '').trim();
+      return n || (i === 0 ? mpText().def1 : mpText().def2);
+    }
+    function mpSaveNames() {
+      try { localStorage.setItem('vociPlayerNames', JSON.stringify(playerNames)); } catch (e) {}
+    }
+
+    // ---- Schermata nomi (overlay grande, touch-safe) ----
+    let mpNamesCallback = null;
+    let mpNamesCancel = null;
+    function openNamesScreen(onStart, onCancel) {
+      const t = mpText();
+      const overlay = document.getElementById('names-overlay');
+      document.getElementById('names-title').textContent = '👥 ' + t.namesTitle;
+      document.getElementById('names-label-1').textContent = '🔵 ' + t.name1;
+      document.getElementById('names-label-2').textContent = '🩷 ' + t.name2;
+      const in1 = document.getElementById('names-input-1');
+      const in2 = document.getElementById('names-input-2');
+      in1.value = playerNames[0] || '';
+      in2.value = playerNames[1] || '';
+      in1.placeholder = t.def1;
+      in2.placeholder = t.def2;
+      document.getElementById('names-start').textContent = t.start;
+      document.getElementById('names-cancel').textContent = t.cancel;
+      mpNamesCallback = onStart;
+      mpNamesCancel = onCancel || null;
+      overlay.classList.remove('hidden');
+      overlay.classList.add('is-open');
+    }
+    function closeNamesScreen(started) {
+      const overlay = document.getElementById('names-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('is-open');
+      if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+      const cb = started ? mpNamesCallback : mpNamesCancel;
+      mpNamesCallback = null; mpNamesCancel = null;
+      if (cb) cb();
+    }
+    function confirmNames() {
+      playerNames = [
+        document.getElementById('names-input-1').value.trim().slice(0, 14),
+        document.getElementById('names-input-2').value.trim().slice(0, 14)
+      ];
+      mpSaveNames();
+      closeNamesScreen(true);
+    }
+    function cancelNames() { closeNamesScreen(false); }
+
+    // ---- Barra giocatori nei quiz ----
+    function mpInitBars() {
+      Object.keys(MP_GAMES).forEach((game) => {
+        const stage = document.getElementById(MP_GAMES[game].stageId);
+        if (!stage || document.getElementById('mp-bar-' + game)) return;
+        const bar = document.createElement('div');
+        bar.id = 'mp-bar-' + game;
+        bar.className = 'mp-bar';
+        const label = document.createElement('span');
+        label.className = 'mp-bar-label';
+        label.id = 'mp-label-' + game;
+        const b1 = document.createElement('button');
+        b1.type = 'button'; b1.id = 'mp-one-' + game; b1.className = 'mp-btn';
+        b1.addEventListener('click', () => mpSetPlayers(game, 1));
+        const b2 = document.createElement('button');
+        b2.type = 'button'; b2.id = 'mp-two-' + game; b2.className = 'mp-btn';
+        b2.addEventListener('click', () => mpSetPlayers(game, 2));
+        const turn = document.createElement('div');
+        turn.id = 'mp-turn-' + game; turn.className = 'mp-turn hidden';
+        const score = document.createElement('div');
+        score.id = 'mp-score-' + game; score.className = 'mp-score hidden';
+        bar.appendChild(label); bar.appendChild(b1); bar.appendChild(b2);
+        bar.appendChild(turn); bar.appendChild(score);
+        stage.parentNode.insertBefore(bar, stage);
+      });
+      mpRenderAll();
+    }
+    function mpRender(game) {
+      const st = mpState[game], t = mpText();
+      const label = document.getElementById('mp-label-' + game);
+      if (!label) return;
+      label.textContent = '👥 ' + t.players;
+      const b1 = document.getElementById('mp-one-' + game);
+      const b2 = document.getElementById('mp-two-' + game);
+      b1.textContent = t.one; b2.textContent = t.two;
+      b1.classList.toggle('is-active', st.players === 1);
+      b2.classList.toggle('is-active', st.players === 2);
+      const turn = document.getElementById('mp-turn-' + game);
+      const score = document.getElementById('mp-score-' + game);
+      if (st.players === 2) {
+        turn.classList.remove('hidden');
+        score.classList.remove('hidden');
+        turn.textContent = t.turn(mpName(st.turn));
+        turn.className = 'mp-turn ' + (st.turn === 0 ? 'mp-turn-p1' : 'mp-turn-p2');
+        score.textContent = '';
+        const s1 = document.createElement('span');
+        s1.className = 'mp-score-p1' + (st.turn === 0 ? ' is-turn' : '');
+        s1.textContent = '🔵 ' + mpName(0) + ' ⭐ ' + st.scores[0];
+        const s2 = document.createElement('span');
+        s2.className = 'mp-score-p2' + (st.turn === 1 ? ' is-turn' : '');
+        s2.textContent = '🩷 ' + mpName(1) + ' ⭐ ' + st.scores[1];
+        score.appendChild(s1); score.appendChild(s2);
+      } else {
+        turn.classList.add('hidden');
+        score.classList.add('hidden');
+      }
+    }
+    function mpRenderAll() { Object.keys(MP_GAMES).forEach(mpRender); }
+    function mpSetPlayers(game, num) {
+      const st = mpState[game];
+      if (num === 2) {
+        openNamesScreen(() => {
+          st.players = 2; st.turn = 0; st.scores = [0, 0]; st.pendingSwitch = false;
+          mpRender(game);
+          MP_GAMES[game].startQuiz();
+          mpRender(game);
+        }, () => mpRender(game));
+      } else {
+        st.players = 1; st.turn = 0; st.scores = [0, 0]; st.pendingSwitch = false;
+        mpRender(game);
+        MP_GAMES[game].startQuiz();
+        mpRender(game);
+      }
+    }
+    // Chiamata a ogni risposta giusta nei quiz.
+    function mpOnCorrect(game) {
+      const st = mpState[game];
+      if (!st || st.players !== 2) return;
+      st.scores[st.turn]++;
+      st.pendingSwitch = true;
+      mpRender(game);
+    }
+    // Chiamata all'inizio di ogni nuova domanda: alterna il turno.
+    function mpNextQuestion(game) {
+      const st = mpState[game];
+      if (!st || st.players !== 2) return;
+      if (st.pendingSwitch) {
+        st.turn = st.turn === 0 ? 1 : 0;
+        st.pendingSwitch = false;
+        if (!globalMuted) playTone(st.turn === 0 ? 660 : 880, 0.12, 'triangle', 0.1);
+      }
+      mpRender(game);
+    }
+    // Nuova partita quiz (anche dopo reveal/terzo errore): punteggi
+    // azzerati, nomi e modalità restano, ricomincia il giocatore 1.
+    function mpResetMatch(game) {
+      const st = mpState[game];
+      if (!st) return;
+      st.turn = 0; st.scores = [0, 0]; st.pendingSwitch = false;
+      mpRender(game);
+    }
+
+    mpInitBars();
 
     /* =========================================================================
        APP 8: UHRZEIT-TRAINER (Ablesen & Zeiger stellen in 5er-Schritten)
