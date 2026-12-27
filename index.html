@@ -45,6 +45,37 @@
       overflow-x: hidden;
     }
 
+    /* Touch-Verhalten (iPad/iPhone): kein Doppeltipp-Zoom, keine
+       versehentliche Seitenverschiebung beim Antippen im Spiel. */
+    html, body {
+      touch-action: manipulation;
+      overscroll-behavior: none;
+      -webkit-text-size-adjust: 100%;
+    }
+    body.in-game { overscroll-behavior: none; }
+    button, [role="button"], a, canvas, .app-card {
+      touch-action: manipulation;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* Interaktive Spielflaechen: leichtes Wischen mit dem Finger darf die
+       Seite nicht ziehen; der Tipp wird trotzdem registriert. Scrollen
+       bleibt ueber nicht-interaktive Bereiche (Kopf, Luecken) moeglich,
+       die Home bleibt normal scrollbar. */
+    section[id^="app-"] button,
+    section[id^="app-"] [role="button"],
+    section[id^="app-"] canvas,
+    .learn-stage, .animal-stage, .letter-stage {
+      touch-action: none;
+    }
+    input, textarea, select {
+      touch-action: manipulation;
+      -webkit-user-select: text;
+      user-select: text;
+    }
+
     h1, h2, h3, .font-display {
       font-family: var(--font-display);
     }
@@ -2296,6 +2327,23 @@
     let ttShowDigital = true; // Digitale Anzeige der eingestellten Zeit im Uhrzeit-Trainer
     let activeAppId = null;
 
+    // iOS Safari: Doppeltipp-/Gesture-Zoom in der ganzen App verhindern.
+    ['gesturestart', 'gesturechange', 'gestureend'].forEach((ev) => {
+      document.addEventListener(ev, (e) => e.preventDefault(), { passive: false });
+    });
+    // Waehrend eines Spiels darf ein leichtes Fingerwischen auf einem
+    // interaktiven Element die Seite nicht verschieben (aeltere iOS-
+    // Versionen ignorieren touch-action teilweise). Normale Tipps und
+    // schnelles Tippen bleiben unveraendert; Eingabefelder ausgenommen.
+    document.addEventListener('touchmove', (e) => {
+      if (!activeAppId) return;
+      const t = e.target;
+      if (t && t.closest && t.closest('input, textarea, select')) return;
+      if (t && t.closest && t.closest('button, [role="button"], canvas, .learn-stage, .animal-stage, .letter-stage')) {
+        e.preventDefault();
+      }
+    }, { passive: false });
+
     function saveGlobalSettings() {
       try {
         const payload = {
@@ -3510,6 +3558,7 @@
     function openApp(appKey) {
       stopAllActiveLoops();
       activeAppId = appKey;
+      document.body.classList.add('in-game');
 
       document.getElementById('view-home').classList.add('hidden');
       document.getElementById('btn-home-menu').classList.remove('hidden');
@@ -3560,6 +3609,7 @@
     function navigateToHome() {
       stopAllActiveLoops();
       activeAppId = null;
+      document.body.classList.remove('in-game');
 
       Object.values(APP_SECTION_MAP).forEach((secId) => {
         document.getElementById(secId).classList.add('hidden');
