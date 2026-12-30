@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="14 Lern- und Spielwelten für Kinder auf Deutsch und Italienisch: Pony, Memory, Malbuch, Rechnen, Maus-Uhr, Tippen, Musik, Tierstimmen, Buchstaben, Farben, Formen, Zahlen, Uhrzeit-Trainer und Rally 3D. / 14 giochi per bambini in tedesco e italiano." />
+  <meta name="description" content="15 Lern- und Spielwelten für Kinder auf Deutsch und Italienisch: Pony, Memory, Malbuch, Rechnen, Maus-Uhr, Tippen, Musik, Tierstimmen, Buchstaben, Farben, Formen, Zahlen, Uhrzeit-Trainer, Rally 3D und Denksport. / 15 giochi per bambini in tedesco e italiano." />
   <meta name="theme-color" content="#f59e0b" />
   <meta property="og:title" content="Kinder Spielesammlung — Raccolta Giochi Bambini" />
   <meta property="og:description" content="Spielen, Entdecken & Lernen auf Deutsch und Italienisch. / Giocare, scoprire e imparare in tedesco e italiano." />
@@ -201,6 +201,107 @@
       background: linear-gradient(135deg, rgba(219,39,119,0.95), rgba(245,158,11,0.95), rgba(14,165,233,0.95));
     }
     #letter-restart-overlay.is-showing { display: flex; }
+
+    /* App 15: Denksport / Sfida di logica */
+    .brain-card {
+      background: rgba(255,255,255,0.95); border: 3px solid #ffffff;
+      border-radius: 1.5rem; padding: 1.1rem 1rem 1.25rem;
+      box-shadow: 0 14px 30px -12px rgba(15,23,42,0.35);
+      max-width: 760px; margin: 0 auto; text-align: center;
+    }
+    .brain-big { font-size: clamp(3.5rem, 14vw, 5.5rem); line-height: 1.1; }
+    .brain-intro { font-size: clamp(1.05rem, 3.5vw, 1.3rem); font-weight: 700; color: #334155; margin: 0.6rem 0 1.1rem; }
+    .brain-row { display: flex; align-items: center; justify-content: center; gap: 0.6rem; flex-wrap: wrap; margin-bottom: 1.1rem; }
+    .brain-row-label { font-weight: 900; color: #475569; font-size: 1.05rem; }
+    .brain-chip {
+      min-width: 64px; min-height: 52px; padding: 0.4rem 1.1rem; border-radius: 999px;
+      font-weight: 900; font-size: 1.2rem; background: #f1f5f9; color: #334155;
+      border: 3px solid transparent; touch-action: manipulation;
+    }
+    .brain-chip.is-active { background: #4f46e5; color: #fff; border-color: #3730a3; }
+    .brain-main-btn {
+      width: 100%; min-height: 62px; font-size: clamp(1.25rem, 4.5vw, 1.6rem); font-weight: 900;
+      background: linear-gradient(90deg, #4f46e5, #818cf8); color: #fff;
+      border-radius: 1.2rem; border: 3px solid #3730a3; margin-top: 0.9rem;
+      touch-action: manipulation;
+    }
+    .brain-main-btn:active { transform: scale(0.98); }
+    .brain-restart-btn {
+      min-height: 44px; padding: 0.35rem 1rem; margin-top: 0.9rem; border-radius: 999px;
+      font-weight: 800; font-size: 0.95rem; background: #f1f5f9; color: #64748b;
+      border: 2px solid #e2e8f0; touch-action: manipulation;
+    }
+    .brain-head {
+      display: flex; justify-content: space-between; align-items: center; gap: 0.6rem;
+      font-weight: 900; color: #475569; font-size: clamp(0.95rem, 3vw, 1.1rem);
+    }
+    .brain-stars { color: #b45309; }
+    .brain-bar { height: 12px; background: #e0e7ff; border-radius: 99px; overflow: hidden; margin: 0.55rem 0 0.9rem; }
+    .brain-bar i { display: block; height: 100%; background: linear-gradient(90deg, #4f46e5, #38bdf8); transition: width 0.3s ease; }
+    .brain-type {
+      font-size: 0.85rem; text-transform: uppercase; letter-spacing: 0.07em;
+      color: #4f46e5; font-weight: 900;
+    }
+    .brain-q { font-size: clamp(1.2rem, 4.5vw, 1.6rem); font-weight: 800; color: #1e293b; margin: 0.45rem 0 0.8rem; overflow-wrap: break-word; }
+    .brain-seq {
+      font-size: clamp(1.35rem, 6vw, 2rem); font-weight: 900; color: #1e293b;
+      letter-spacing: 0.03em; margin: 0.4rem 0 1rem; overflow-x: auto; white-space: nowrap;
+      padding-bottom: 0.2rem;
+    }
+    .brain-seq-small { font-size: 1.15rem; margin: 0.3rem 0; }
+    .brain-svgrow { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; justify-content: center; margin: 0.4rem 0 1rem; }
+    .brain-qmark { font-size: 1.8rem; color: #4f46e5; }
+    .brain-html { display: flex; justify-content: center; margin: 0.4rem 0 1rem; overflow-x: auto; }
+    .brain-matrix { border-collapse: collapse; font-size: clamp(1.2rem, 5vw, 1.7rem); font-weight: 900; color: #1e293b; }
+    .brain-matrix td { border: 2px solid #cbd5e1; padding: 0.35rem 0.9rem; text-align: center; background: #f8fafc; }
+    .brain-s { stroke: #1e293b; fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+    .brain-opts {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 42vw), 1fr));
+      gap: 0.7rem; margin-top: 0.4rem;
+    }
+    .brain-opt {
+      min-height: 64px; padding: 0.6rem 0.5rem; border-radius: 1.1rem;
+      background: #eef2ff; border: 3px solid #c7d2fe; color: #1e293b;
+      font-size: clamp(1.15rem, 4vw, 1.45rem); font-weight: 900;
+      display: flex; align-items: center; justify-content: center;
+      overflow-wrap: break-word; touch-action: manipulation;
+      transition: transform 0.12s ease, background 0.15s ease, box-shadow 0.15s ease;
+    }
+    .brain-opt:hover:not(:disabled) { border-color: #6366f1; transform: translateY(-2px); }
+    .brain-opt:active:not(:disabled) { transform: scale(0.96); }
+    .brain-opt:disabled { opacity: 1; cursor: default; }
+    .brain-opt.is-correct {
+      background: linear-gradient(160deg, #bbf7d0, #4ade80); border-color: #16a34a;
+      box-shadow: 0 0 0 4px rgba(34,197,94,0.55);
+    }
+    .brain-opt.is-wrong {
+      background: linear-gradient(160deg, #fecaca, #f87171); border-color: #dc2626;
+      box-shadow: 0 0 0 4px rgba(239,68,68,0.5); opacity: 0.85;
+    }
+    .brain-opt.is-shaking { animation: animalShake 0.55s ease both; }
+    .brain-feedback { margin-top: 1rem; border-radius: 1.1rem; padding: 0.85rem 1rem; text-align: left; }
+    .brain-feedback.is-good { background: #dcfce7; border: 3px solid #86efac; }
+    .brain-feedback.is-bad { background: #fff7ed; border: 3px solid #fdba74; }
+    .brain-praise { font-size: clamp(1.2rem, 4.5vw, 1.55rem); font-weight: 900; color: #1e293b; }
+    .brain-explain { font-size: clamp(1rem, 3.5vw, 1.2rem); font-weight: 700; color: #334155; margin-top: 0.35rem; overflow-wrap: break-word; }
+    .brain-result-title { font-size: clamp(2rem, 8vw, 3rem); font-weight: 900; color: #1e293b; }
+    .brain-winner { font-size: clamp(1.5rem, 6vw, 2.2rem); font-weight: 900; color: #4f46e5; margin-top: 0.4rem; overflow-wrap: break-word; }
+    .brain-stars-big { font-size: clamp(2.6rem, 11vw, 4.2rem); font-weight: 900; color: #b45309; line-height: 1.15; }
+    .brain-result-sub { font-size: clamp(1.15rem, 4vw, 1.45rem); font-weight: 900; color: #1e293b; }
+    .brain-msg { font-size: clamp(1.05rem, 3.8vw, 1.3rem); font-weight: 800; color: #475569; margin-top: 0.3rem; }
+    .brain-record { font-weight: 900; color: #4f46e5; margin-top: 0.4rem; font-size: 1.1rem; }
+    .brain-time { color: #64748b; font-weight: 700; font-size: 0.95rem; margin-top: 0.35rem; }
+    .brain-h3 { font-size: 1.25rem; font-weight: 900; color: #1e293b; margin: 1.2rem 0 0.5rem; text-align: left; }
+    .brain-table { width: 100%; border-collapse: collapse; font-size: 1.05rem; font-weight: 700; color: #334155; }
+    .brain-table td { padding: 0.4rem 0.3rem; border-bottom: 2px solid #e2e8f0; text-align: left; }
+    .brain-table td:last-child { text-align: right; font-weight: 900; }
+    .brain-review { border-top: 2px solid #e2e8f0; padding: 0.8rem 0; text-align: left; }
+    .brain-review-q { font-weight: 800; color: #1e293b; font-size: 1.05rem; margin-top: 0.25rem; overflow-wrap: break-word; }
+    .brain-review-your { color: #dc2626; font-weight: 800; margin-top: 0.35rem; }
+    .brain-review-correct { color: #16a34a; font-weight: 800; }
+    .brain-review-val { display: inline-flex; vertical-align: middle; }
+    .brain-review-val svg { width: 44px; height: 44px; }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -1212,7 +1313,7 @@
             Was möchtest du heute spielen?
           </h1>
           <p id="home-description" class="text-slate-600 text-sm sm:text-base max-w-2xl">
-            Wähle eines der 14 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.
+            Wähle eines der 15 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.
           </p>
         </div>
 
@@ -1238,7 +1339,7 @@
         <button id="install-btn" onclick="installApp()" class="hidden px-4 py-2 rounded-full bg-slate-900 hover:bg-slate-800 active:scale-95 text-white font-bold text-sm shadow transition">📲 <span id="install-label">App installieren</span></button>
       </div>
 
-      <!-- Raster mit 14 großen App-Kacheln -->
+      <!-- Raster mit 15 großen App-Kacheln -->
       <div id="apps-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
         <!-- App 1 -->
         <button onclick="openApp('pony')" class="app-card text-left rounded-3xl bg-gradient-to-br from-amber-50 to-orange-100 border-2 border-amber-200/80 p-5 flex flex-col justify-between gap-4 shadow-md">
@@ -1539,6 +1640,21 @@
           <div class="flex items-center justify-between pt-2 border-t border-red-200/70 text-red-950 font-bold text-xs sm:text-sm">
             <span id="start-rally">Spielen starten →</span>
             <span>🏁 ⭐ 🌲</span>
+          </div>
+        </button>
+        <!-- App 15: Denksport -->
+        <button onclick="openApp('brain')" class="app-card text-left rounded-3xl bg-gradient-to-br from-violet-50 to-indigo-100 border-2 border-indigo-200/80 p-5 flex flex-col justify-between gap-4 shadow-md">
+          <div class="flex items-start justify-between gap-3">
+            <div class="w-14 h-14 rounded-2xl bg-violet-400/30 border border-violet-300 flex items-center justify-center text-3xl shadow-inner">🧠</div>
+            <span id="age-brain" class="px-3 py-1 rounded-full bg-indigo-600 text-white text-xs font-extrabold">ab 10 Jahren</span>
+          </div>
+          <div>
+            <h2 id="title-brain" class="font-display text-xl font-bold text-slate-800 mb-1">Denksport</h2>
+            <p id="desc-brain" class="text-slate-600 text-xs sm:text-sm leading-relaxed">Zahlenreihen, Logik, Figuren und Worträtsel – ohne Uhr und ohne Stress, allein oder zu zweit!</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-indigo-200/70 text-indigo-900 font-bold text-xs sm:text-sm">
+            <span id="start-brain">Spielen starten →</span>
+            <span>🧩 ⭐ 💡</span>
           </div>
         </button>
       </div>
@@ -2371,6 +2487,18 @@
       </div>
     </section>
 
+    <!-- ==================== APP 15: DENKSPORT ==================== -->
+    <section id="app-brain" class="hidden space-y-4">
+      <div class="bg-white/90 rounded-3xl px-4 py-3 shadow-md border border-indigo-200/80 flex items-center gap-3">
+        <span class="text-3xl" aria-hidden="true">🧠</span>
+        <div>
+          <h2 id="brain-title" class="font-display text-xl sm:text-2xl font-bold text-slate-800 leading-tight">Denksport</h2>
+          <p id="brain-subtitle" class="text-xs sm:text-sm text-slate-600">Knobeln ohne Uhr: Zahlenreihen, Logik, Figuren und Wörter.</p>
+        </div>
+      </div>
+      <div id="brain-stage"></div>
+    </section>
+
   </main>
 
   <!-- Schermata nomi multiplayer -->
@@ -2549,7 +2677,7 @@
     let vociAudioPromise = null;
     // Bei jedem Audio-Update erhoehen: verhindert Versions-Mix aus neuem
     // index.html und altem gecachtem voci-audio.js (Fallback-Geraete-Stimme).
-    const VOCI_AUDIO_VERSION = '20261227-learn-1';
+    const VOCI_AUDIO_VERSION = '20261230-brain-1';
 
     function loadVociAudio(forceReload = false) {
       if (!forceReload && window.VOCI_AUDIO && window.VOCI_AUDIO.it && window.VOCI_AUDIO.de &&
@@ -2969,11 +3097,11 @@
     const TRANSLATIONS = {
       de: {
         siteTitle: 'Kinder Spielesammlung',
-        siteSubtitle: '14 Lern- & Spielwelten für neugierige Kinder',
+        siteSubtitle: '15 Lern- & Spielwelten für neugierige Kinder',
         homeBtn: 'Obermenü',
         homeBadge: '✨ Spielen, Entdecken & Lernen',
         homeHeading: 'Was möchtest du heute spielen?',
-        homeDesc: 'Wähle eines der 14 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.',
+        homeDesc: 'Wähle eines der 15 Abenteuer aus. Alle Spiele funktionieren auf Deutsch und Italienisch, mit Ton, Vorlesefunktion und Vollbildmodus.',
         homeLangLabel: 'Sprache / Lingua',
         startBtn: 'Spielen starten →',
 
@@ -3180,17 +3308,21 @@
         titleNumbers: 'Zahlen lernen',
         descNumbers: 'Tippe auf eine Zahl, zähle die Bilder und finde im Quiz die richtige Zahl!',
         numbersSubtitle: 'Tippe auf eine Zahl und zähle die Bilder!',
+        ageBrain: 'ab 10 Jahren',
+        titleBrain: 'Denksport',
+        descBrain: 'Zahlenreihen, Logik, Figuren und Worträtsel – ohne Uhr und ohne Stress, allein oder zu zweit!',
+        brainSubtitle: 'Knobeln ohne Uhr: Zahlenreihen, Logik, Figuren und Wörter.',
         numbersPrompt: 'Tippe auf eine Zahl!',
         numbersQuizCount: 'Wie viele sind es?',
         numbersQuizFind: 'Finde die Zahl!'
       },
       it: {
         siteTitle: 'Raccolta Giochi Bambini',
-        siteSubtitle: '14 mondi di gioco e apprendimento per bambini curiosi',
+        siteSubtitle: '15 mondi di gioco e apprendimento per bambini curiosi',
         homeBtn: 'Menu principale',
         homeBadge: '✨ Giocare, Scoprire & Imparare',
         homeHeading: 'Cosa ti piacerebbe giocare oggi?',
-        homeDesc: 'Scegli una delle 14 avventure. Tutti i giochi funzionano in tedesco e italiano, con audio, lettura vocale e schermo intero.',
+        homeDesc: 'Scegli una delle 15 avventure. Tutti i giochi funzionano in tedesco e italiano, con audio, lettura vocale e schermo intero.',
         homeLangLabel: 'Lingua / Sprache',
         startBtn: 'Inizia a giocare →',
 
@@ -3397,6 +3529,10 @@
         titleNumbers: 'Impara i numeri',
         descNumbers: 'Tocca un numero, conta le immagini e nel quiz trova il numero giusto!',
         numbersSubtitle: 'Tocca un numero e conta le immagini!',
+        ageBrain: 'dai 10 anni',
+        titleBrain: 'Sfida di logica',
+        descBrain: 'Serie di numeri, logica, figure e indovinelli di parole: senza orologio e senza stress, da soli o in due!',
+        brainSubtitle: 'Ragiona senza orologio: serie di numeri, logica, figure e parole.',
         numbersPrompt: 'Tocca un numero!',
         numbersQuizCount: 'Quanti sono?',
         numbersQuizFind: 'Trova il numero!'
@@ -3433,7 +3569,7 @@
       document.getElementById('home-description').textContent = t.homeDesc;
       document.getElementById('home-lang-label').textContent = t.homeLangLabel;
 
-      ['pony', 'memory', 'coloring', 'math', 'clock', 'typing', 'music', 'animals', 'letters', 'colors', 'shapes', 'numbers', 'time-trainer', 'rally'].forEach((id) => {
+      ['pony', 'memory', 'coloring', 'math', 'clock', 'typing', 'music', 'animals', 'letters', 'colors', 'shapes', 'numbers', 'time-trainer', 'rally', 'brain'].forEach((id) => {
         document.getElementById(`start-${id}`).textContent = t.startBtn;
       });
 
@@ -3608,6 +3744,13 @@
         renderLearnGame('colors'); renderLearnGame('shapes'); renderLearnGame('numbers');
         if (typeof mpRenderAll === 'function') mpRenderAll();
       }
+      // App 15: Denksport
+      document.getElementById('age-brain').textContent = t.ageBrain;
+      document.getElementById('title-brain').textContent = t.titleBrain;
+      document.getElementById('desc-brain').textContent = t.descBrain;
+      document.getElementById('brain-title').textContent = t.titleBrain;
+      document.getElementById('brain-subtitle').textContent = t.brainSubtitle;
+      if (typeof renderBrain === 'function') renderBrain();
       if (typeof updateRecordsBar === 'function') updateRecordsBar();
 
       syncSpeechUI();
@@ -3618,7 +3761,7 @@
     }
 
     /* =========================================================================
-       NAVIGATION ZWISCHEN OBERMENÜ UND DEN 14 APPS
+       NAVIGATION ZWISCHEN OBERMENÜ UND DEN 15 APPS
        ========================================================================= */
     const APP_SECTION_MAP = {
       pony: 'app-pony',
@@ -3634,7 +3777,8 @@
       shapes: 'app-shapes',
       numbers: 'app-numbers',
       'time-trainer': 'app-time-trainer',
-      rally: 'app-rally'
+      rally: 'app-rally',
+      brain: 'app-brain'
     };
 
     function openApp(appKey) {
@@ -3682,6 +3826,8 @@
         initTimeTrainer();
       } else if (appKey === 'rally') {
         initRally();
+      } else if (appKey === 'brain') {
+        enterBrain();
       }
 
       playTone(620, 0.08, 'sine', 0.1);
@@ -3722,7 +3868,7 @@
       if (typeof stopAnimalSounds === 'function') stopAnimalSounds();
       if (typeof stopLetterSounds === 'function') stopLetterSounds();
       if (typeof stopAllLearnSounds === 'function') stopAllLearnSounds();
-      if (['animals', 'letters', 'colors', 'shapes', 'numbers'].includes(activeAppId)) stopSpeechPlayback();
+      if (['animals', 'letters', 'colors', 'shapes', 'numbers', 'brain'].includes(activeAppId)) stopSpeechPlayback();
     }
 
     /* =========================================================================
@@ -8189,7 +8335,8 @@
       letters: { stageId: 'letter-stage', startQuiz: () => { letterMode = 'quiz'; startLetterQuizGame(); renderLetters(); } },
       colors: { stageId: 'color-stage', startQuiz: () => { learnState.colors.mode = 'quiz'; startLearnQuizGame('colors'); } },
       shapes: { stageId: 'shape-stage', startQuiz: () => { learnState.shapes.mode = 'quiz'; startLearnQuizGame('shapes'); } },
-      numbers: { stageId: 'number-stage', startQuiz: () => { learnState.numbers.mode = 'quiz'; startLearnQuizGame('numbers'); } }
+      numbers: { stageId: 'number-stage', startQuiz: () => { learnState.numbers.mode = 'quiz'; startLearnQuizGame('numbers'); } },
+      brain: { stageId: 'brain-stage', startQuiz: () => startBrainTest() }
     };
     const mpState = {};
     Object.keys(MP_GAMES).forEach((g) => {
@@ -8364,6 +8511,15 @@
       }
       mpRender(game);
     }
+    // Denksport: Frage ist mit jeder Antwort abgeschlossen (kein
+    // Wiederholen wie in den Quiz), Sterne = Stufe an den Spieler am Zug.
+    function mpCompleteQuestion(game, correct, stars) {
+      const st = mpState[game];
+      if (!st || st.players !== 2) return;
+      if (correct) st.scores[st.turn] += (stars || 1);
+      st.pendingSwitch = true;
+      mpRender(game);
+    }
     // Nuova partita quiz (anche dopo reveal/terzo errore): punteggi
     // azzerati, nomi e modalità restano, ricomincia il giocatore 1.
     function mpResetMatch(game) {
@@ -8374,6 +8530,633 @@
     }
 
     mpInitBars();
+
+
+    /* =========================================================================
+       APP 15: DENKSPORT / SFIDA DI LOGICA (aus IQ-Test.html uebernommen)
+       30 Aufgabengeneratoren, adaptiv Stufe 1-3, zweisprachig DE/IT.
+       Optimierungen gegenueber der Vorlage: kein IQ-Wert/Etikett, kein
+       Zeitdruck (Zeit zaehlt nicht), Erklaerung nach jeder Aufgabe,
+       Sterne + Rekord, optional 2 Spieler mit Namen, Laenge 10 oder 15.
+       ========================================================================= */
+    const BRAIN_CATS = {
+      seq: { de: 'Zahlenreihen', it: 'Serie di numeri' },
+      math: { de: 'Rechnen', it: 'Calcolo' },
+      logic: { de: 'Logik', it: 'Logica' },
+      fig: { de: 'Figuren', it: 'Figure' },
+      word: { de: 'Buchstaben & Wörter', it: 'Lettere e parole' }
+    };
+    const brainR = (a, b) => Math.floor(Math.random() * (b - a + 1)) + a;
+    const brainShuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = brainR(0, i); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+    const brainPick = (a) => a[brainR(0, a.length - 1)];
+    const bT = (de, it) => ({ de, it });
+    function brainNumOpts(c, forbid) {
+      const s = new Set([c]); let t = 0;
+      while (s.size < 5 && t++ < 300) {
+        const d = brainR(1, Math.max(3, Math.round(Math.abs(c) * 0.25) + 2)) * (Math.random() < 0.5 ? -1 : 1);
+        if (c + d > 0 && !(forbid && forbid.includes(c + d))) s.add(c + d);
+      }
+      let extra = c + 1;
+      while (s.size < 5) { if (!(forbid && forbid.includes(extra))) s.add(extra); extra++; }
+      const arr = brainShuffle([...s]);
+      return { options: arr.map(String), ans: arr.indexOf(c) };
+    }
+    // Textoptionen zweisprachig mit gleicher Antwortposition
+    function brainTxtOpts(correct, pool, n = 5) {
+      // correct/pool: Arrays [de, it]
+      const idx = [0];
+      const rest = brainShuffle(pool.map((_, i) => i).filter((i) => pool[i][0] !== correct[0]));
+      while (idx.length < Math.min(n, pool.length + 1) && rest.length) idx.push(rest.shift() + 1);
+      const order = brainShuffle(idx);
+      const all = [correct, ...pool];
+      return {
+        options: { de: order.map((i) => all[i][0]), it: order.map((i) => all[i][1]) },
+        ans: order.indexOf(0)
+      };
+    }
+    const brainArrow = (a) => `<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><g transform="rotate(${a} 32 32)"><path class="brain-s" d="M32 54V12M32 10l-9 11M32 10l9 11"/></g></svg>`;
+    const brainPoly = (n, rot = 0) => {
+      const p = [];
+      for (let i = 0; i < n; i++) { const t = rot + i * 2 * Math.PI / n; p.push((32 + 22 * Math.sin(t)).toFixed(1) + ',' + (32 - 22 * Math.cos(t)).toFixed(1)); }
+      return `<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><polygon class="brain-s" points="${p.join(' ')}"/></svg>`;
+    };
+    const brainPolyD = (n, d) => {
+      const p = [];
+      for (let i = 0; i < n; i++) { const t = i * 2 * Math.PI / n; p.push((32 + 26 * Math.sin(t)).toFixed(1) + ',' + (32 - 26 * Math.cos(t)).toFixed(1)); }
+      let c = '';
+      for (let i = 0; i < d; i++) c += `<circle cx="${32 + (i - (d - 1) / 2) * 9}" cy="32" r="3" style="fill:#1e293b"/>`;
+      return `<svg width="56" height="56" viewBox="0 0 64 64" aria-hidden="true"><polygon class="brain-s" points="${p.join(' ')}"/>${c}</svg>`;
+    };
+    const brainFlag = (tr) => `<svg width="64" height="64" viewBox="0 0 64 64" aria-hidden="true"><g transform="${tr}"><path class="brain-s" d="M26 10V54M26 10L48 24L26 30"/></g></svg>`;
+    const brainSeq = (a) => a.join(' , ') + ' , ?';
+    const BRAIN_NAMES = ['Anna', 'Ben', 'Clara', 'David', 'Elif', 'Fabio', 'Greta', 'Hugo'];
+    const BRAIN_DAYS = {
+      de: ['Montag', 'Dienstag', 'Mittwoch', 'Donnerstag', 'Freitag', 'Samstag', 'Sonntag'],
+      it: ['lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato', 'domenica']
+    };
+    const BRAIN_ANA = [
+      [['Hund', 'Cane'], ['bellen', 'abbaiare'], ['Katze', 'Gatto'], ['miauen', 'miagolare']],
+      [['Auge', 'Occhio'], ['sehen', 'vedere'], ['Ohr', 'Orecchio'], ['hören', 'sentire']],
+      [['Vogel', 'Uccello'], ['Nest', 'nido'], ['Biene', 'Ape'], ['Stock', 'alveare']],
+      [['Hand', 'Mano'], ['Finger', 'dito'], ['Fuss', 'Piede'], ['Zehe', 'dito del piede']],
+      [['Tag', 'Giorno'], ['Nacht', 'notte'], ['Sommer', 'Estate'], ['Winter', 'inverno']],
+      [['Arzt', 'Medico'], ['Patient', 'paziente'], ['Lehrer', 'Insegnante'], ['Schüler', 'alunno']],
+      [['Buch', 'Libro'], ['lesen', 'leggere'], ['Lied', 'Canzone'], ['singen', 'cantare']],
+      [['Messer', 'Coltello'], ['schneiden', 'tagliare'], ['Stift', 'Penna'], ['schreiben', 'scrivere']]
+    ];
+    const BRAIN_WC = [
+      { de: 'Tiere', it: 'animali', words: [['Hund', 'cane'], ['Katze', 'gatto'], ['Pferd', 'cavallo'], ['Kuh', 'mucca'], ['Schaf', 'pecora'], ['Fuchs', 'volpe']] },
+      { de: 'Obst', it: 'frutta', words: [['Apfel', 'mela'], ['Birne', 'pera'], ['Kirsche', 'ciliegia'], ['Pflaume', 'prugna'], ['Banane', 'banana']] },
+      { de: 'Werkzeuge', it: 'attrezzi', words: [['Hammer', 'martello'], ['Säge', 'sega'], ['Zange', 'pinza'], ['Bohrer', 'trapano'], ['Feile', 'lima']] },
+      { de: 'Städte', it: 'città', words: [['Bern', 'Berna'], ['Zürich', 'Zurigo'], ['Basel', 'Basilea'], ['Luzern', 'Lucerna'], ['Genf', 'Ginevra']] },
+      { de: 'Farben', it: 'colori', words: [['Rot', 'rosso'], ['Blau', 'blu'], ['Grün', 'verde'], ['Gelb', 'giallo'], ['Lila', 'viola']] },
+      { de: 'Instrumente', it: 'strumenti', words: [['Geige', 'violino'], ['Flöte', 'flauto'], ['Harfe', 'arpa'], ['Cello', 'violoncello'], ['Tuba', 'tuba']] }
+    ];
+    const BRAIN_PRIMES = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71];
+    const brainG = (cat, typeDe, typeIt, make) => ({ cat, type: bT(typeDe, typeIt), make });
+    const BRAIN_GENS = [
+      brainG('seq', 'Zahlenreihe', 'Serie di numeri', (L) => {
+        const a = brainR(2, 10 + 5 * L), d = brainR(2, 4 + 2 * L), s = [0, 1, 2, 3, 4].map((i) => a + i * d);
+        return { text: bT('Welche Zahl setzt die Reihe fort?', 'Quale numero continua la serie?'), seq: brainSeq(s),
+          explain: bT(`Jeder Schritt zählt +${d}: ${s[4]} + ${d} = ${a + 5 * d}.`, `Ogni passo aggiunge +${d}: ${s[4]} + ${d} = ${a + 5 * d}.`),
+          ...brainNumOpts(a + 5 * d) };
+      }),
+      brainG('seq', 'Zahlenreihe', 'Serie di numeri', (L) => {
+        const a = brainR(1, 3), r = brainR(2, L > 1 ? 4 : 3), s = [0, 1, 2, 3, 4].map((i) => a * r ** i);
+        return { text: bT('Welche Zahl setzt die Reihe fort?', 'Quale numero continua la serie?'), seq: brainSeq(s),
+          explain: bT(`Jede Zahl wird mit ${r} malgenommen: ${s[4]} × ${r} = ${a * r ** 5}.`, `Ogni numero si moltiplica per ${r}: ${s[4]} × ${r} = ${a * r ** 5}.`),
+          ...brainNumOpts(a * r ** 5) };
+      }),
+      brainG('seq', 'Zwei verschränkte Reihen', 'Due serie intrecciate', (L) => {
+        const a = brainR(1, 10), d1 = brainR(2, 3 + L), b = brainR(40, 60), d2 = brainR(2, 4 + L);
+        const s = [a, b, a + d1, b - d2, a + 2 * d1, b - 2 * d2];
+        return { text: bT('Wie lautet die nächste Zahl?', 'Qual è il prossimo numero?'), seq: brainSeq(s),
+          explain: bT(`Zwei Reihen wechseln sich ab: ${a}, ${a + d1}, ${a + 2 * d1}, … zählt immer +${d1}, also ${a + 3 * d1}.`,
+                      `Due serie si alternano: ${a}, ${a + d1}, ${a + 2 * d1}, … aggiunge sempre +${d1}, quindi ${a + 3 * d1}.`),
+          ...brainNumOpts(a + 3 * d1) };
+      }),
+      brainG('seq', 'Wachsende Differenzen', 'Differenze crescenti', (L) => {
+        const a = brainR(1, 10), k = brainR(1, L + 1), step = L > 2 ? 2 : 1;
+        const s = [a]; for (let i = 0; i < 4; i++) s.push(s[i] + k + i * step);
+        const next = s[4] + k + 4 * step;
+        return { text: bT('Wie lautet die nächste Zahl?', 'Qual è il prossimo numero?'), seq: brainSeq(s),
+          explain: bT(`Die Sprünge wachsen: +${k}, +${k + step}, +${k + 2 * step}, +${k + 3 * step}, dann +${k + 4 * step} → ${next}.`,
+                      `I salti crescono: +${k}, +${k + step}, +${k + 2 * step}, +${k + 3 * step}, poi +${k + 4 * step} → ${next}.`),
+          ...brainNumOpts(next) };
+      }),
+      brainG('seq', 'Additionsreihe', 'Serie di somme', (L) => {
+        const x = brainR(1, 3 + L), y = brainR(2, 5 + L), s = [x, y];
+        for (let i = 2; i < 6; i++) s.push(s[i - 1] + s[i - 2]);
+        return { text: bT('Jede Zahl ergibt sich aus den beiden vorherigen. Wie geht es weiter?',
+                          'Ogni numero è la somma dei due precedenti. Come continua?'), seq: brainSeq(s),
+          explain: bT(`${s[4]} + ${s[5]} = ${s[4] + s[5]}.`, `${s[4]} + ${s[5]} = ${s[4] + s[5]}.`),
+          ...brainNumOpts(s[4] + s[5]) };
+      }),
+      brainG('seq', 'Ausreisser finden', 'Trova l’intruso', (L) => {
+        const k = brainR(3, 6 + L), n = [];
+        while (n.length < 4) { const v = k * brainR(2, 15); if (!n.includes(v)) n.push(v); }
+        let o; do { o = brainR(7, 100); } while (o % k === 0 || n.includes(o));
+        const all = brainShuffle([...n, o]);
+        return { text: bT('Welche Zahl passt nicht zu den anderen?', 'Quale numero non va con gli altri?'),
+          explain: bT(`Alle anderen Zahlen sind durch ${k} teilbar, ${o} nicht.`, `Tutti gli altri numeri sono divisibili per ${k}, ${o} no.`),
+          options: all.map(String), ans: all.indexOf(o) };
+      }),
+      brainG('seq', 'Zahlenanalogie', 'Analogia di numeri', (L) => {
+        const kind = brainPick(['mul', 'square', 'add']);
+        const k = brainR(2, 5);
+        const f = kind === 'mul' ? (x) => x * k : kind === 'square' ? (x) => x * x : (x) => x + k * 3;
+        const a = brainR(2, 5 + L);
+        let b; do { b = brainR(2, 9); } while (b === a);
+        let c; do { c = brainR(2, 9); } while (c === a || c === b);
+        const ruleDe = kind === 'mul' ? `mal ${k}` : kind === 'square' ? 'Zahl mal sich selbst' : `plus ${k * 3}`;
+        const ruleIt = kind === 'mul' ? `per ${k}` : kind === 'square' ? 'numero per se stesso' : `più ${k * 3}`;
+        return { text: bT('Finde die gleiche Beziehung:', 'Trova la stessa relazione:'),
+          seq: `${a} : ${f(a)} , ${c} : ${f(c)} , ${b} : ?`,
+          explain: bT(`Die Regel ist «${ruleDe}»: ${b} → ${f(b)}.`, `La regola è «${ruleIt}»: ${b} → ${f(b)}.`),
+          ...brainNumOpts(f(b)) };
+      }),
+      brainG('seq', 'Zahlenmatrix', 'Matrice di numeri', (L) => {
+        const op = brainPick(L > 1 ? ['+', '×'] : ['+']), rows = [];
+        for (let i = 0; i < 3; i++) { const x = brainR(2, 8 + L), y = brainR(2, 8 + L); rows.push([x, y, op === '+' ? x + y : x * y]); }
+        return { text: bT('Jede Zeile folgt derselben Regel. Was fehlt?', 'Ogni riga segue la stessa regola. Cosa manca?'),
+          html: `<table class="brain-matrix">${rows.map((r, i) => `<tr><td>${r[0]}</td><td>${r[1]}</td><td>${i === 2 ? '?' : r[2]}</td></tr>`).join('')}</table>`,
+          explain: bT(`Dritte Spalte = erste ${op} zweite: ${rows[2][0]} ${op} ${rows[2][1]} = ${rows[2][2]}.`,
+                      `Terza colonna = prima ${op} seconda: ${rows[2][0]} ${op} ${rows[2][1]} = ${rows[2][2]}.`),
+          ...brainNumOpts(rows[2][2]) };
+      }),
+      brainG('seq', 'Quadratzahlen', 'Numeri quadrati', (L) => {
+        const n = brainR(1, 5), c = L > 1 ? brainR(1, 3 * L) : 0;
+        const s = [0, 1, 2, 3, 4].map((i) => (n + i) ** 2 + c);
+        return { text: bT('Welche Zahl setzt die Reihe fort?', 'Quale numero continua la serie?'), seq: brainSeq(s),
+          explain: bT(c ? `Quadratzahlen plus ${c}: ${n + 5}² + ${c} = ${(n + 5) ** 2 + c}.` : `Das sind Quadratzahlen: ${n + 5}² = ${(n + 5) ** 2}.`,
+                      c ? `Numeri quadrati più ${c}: ${n + 5}² + ${c} = ${(n + 5) ** 2 + c}.` : `Sono numeri quadrati: ${n + 5}² = ${(n + 5) ** 2}.`),
+          ...brainNumOpts((n + 5) ** 2 + c) };
+      }),
+      brainG('seq', 'Primzahlen', 'Numeri primi', (L) => {
+        const i = brainR(0, 6 + 2 * L);
+        return { text: bT('Welche Zahl setzt die Reihe fort?', 'Quale numero continua la serie?'),
+          seq: brainSeq(BRAIN_PRIMES.slice(i, i + 5)),
+          explain: bT(`Das sind Primzahlen. Nach ${BRAIN_PRIMES[i + 4]} kommt ${BRAIN_PRIMES[i + 5]}.`,
+                      `Sono numeri primi. Dopo ${BRAIN_PRIMES[i + 4]} viene ${BRAIN_PRIMES[i + 5]}.`),
+          ...brainNumOpts(BRAIN_PRIMES[i + 5]) };
+      }),
+      brainG('math', 'Textaufgabe', 'Problema', (L) => {
+        const v = brainPick([60, 70, 80, 90, 120]), t = brainR(2, 3 + L);
+        return { text: bT(`Ein Zug fährt mit ${v} km/h. Wie viele Kilometer legt er in ${t} Stunden zurück?`,
+                          `Un treno viaggia a ${v} km/h. Quanti chilometri percorre in ${t} ore?`),
+          explain: bT(`${v} × ${t} = ${v * t} km.`, `${v} × ${t} = ${v * t} km.`),
+          ...brainNumOpts(v * t) };
+      }),
+      brainG('math', 'Denkaufgabe', 'Indovinello', () => {
+        const k = brainPick([3, 4, 5, 6, 8]), m = brainPick([50, 100, 200]);
+        return { text: bT(`${k} Arbeiter bauen ${k} Mauern in ${k} Tagen. Wie viele Tage brauchen ${m} Arbeiter für ${m} Mauern?`,
+                          `${k} operai costruiscono ${k} muri in ${k} giorni. Quanti giorni servono a ${m} operai per ${m} muri?`),
+          explain: bT(`Ein Arbeiter braucht ${k} Tage für eine Mauer – egal, wie viele es sind. Also ${k} Tage.`,
+                      `Un operaio impiega ${k} giorni per un muro, quanti che siano. Quindi ${k} giorni.`),
+          ...brainNumOpts(k) };
+      }),
+      brainG('math', 'Prozentrechnen', 'Percentuali', (L) => {
+        const p = brainPick([10, 15, 20, 25, 30, 50]), y = brainR(2, 8 + 6 * L) * 20;
+        return { text: bT(`Wie viel sind ${p} % von ${y}?`, `Quanto è il ${p} % di ${y}?`),
+          explain: bT(`${p} % von ${y} = ${y} × ${p} ÷ 100 = ${y * p / 100}.`, `Il ${p} % di ${y} = ${y} × ${p} ÷ 100 = ${y * p / 100}.`),
+          ...brainNumOpts(y * p / 100) };
+      }),
+      brainG('math', 'Altersrätsel', 'Indovinello sull’età', (L) => {
+        const s = brainR(5, 10 + 2 * L), k = brainR(3, 5);
+        return { text: bT(`Ein Vater ist ${k} Mal so alt wie sein Sohn. Zusammen sind sie ${s * (k + 1)} Jahre alt. Wie alt ist der Sohn?`,
+                          `Un padre ha ${k} volte l’età del figlio. Insieme hanno ${s * (k + 1)} anni. Quanti anni ha il figlio?`),
+          explain: bT(`Sohn = 1 Teil, Vater = ${k} Teile, zusammen ${k + 1} Teile = ${s * (k + 1)}. Ein Teil = ${s}.`,
+                      `Figlio = 1 parte, padre = ${k} parti, insieme ${k + 1} parti = ${s * (k + 1)}. Una parte = ${s}.`),
+          ...brainNumOpts(s) };
+      }),
+      brainG('math', 'Durchschnitt', 'Media', (L) => {
+        const m = brainR(12, 20 + 5 * L);
+        let a, b, c, d;
+        do { a = m + brainR(-6, 6); b = m + brainR(-6, 6); c = m + brainR(-6, 6); d = 4 * m - a - b - c; } while (d <= 0);
+        return { text: bT(`Der Durchschnitt von vier Zahlen ist ${m}. Drei davon sind ${a}, ${b} und ${c}. Wie gross ist die vierte Zahl?`,
+                          `La media di quattro numeri è ${m}. Tre sono ${a}, ${b} e ${c}. Qual è il quarto numero?`),
+          explain: bT(`Alle vier zusammen: 4 × ${m} = ${4 * m}. ${4 * m} − ${a} − ${b} − ${c} = ${d}.`,
+                      `Tutti e quattro insieme: 4 × ${m} = ${4 * m}. ${4 * m} − ${a} − ${b} − ${c} = ${d}.`),
+          ...brainNumOpts(d) };
+      }),
+      brainG('math', 'Gleichung', 'Equazione', (L) => {
+        const x = brainR(2, 9 + 3 * L), a = brainR(2, 9), b = brainR(1, 20);
+        return { text: bT(`Wenn ${a}x + ${b} = ${a * x + b} gilt, wie gross ist x?`,
+                          `Se ${a}x + ${b} = ${a * x + b}, quanto vale x?`),
+          explain: bT(`${a}x = ${a * x + b} − ${b} = ${a * x}, also x = ${x}.`, `${a}x = ${a * x + b} − ${b} = ${a * x}, quindi x = ${x}.`),
+          ...brainNumOpts(x) };
+      }),
+      brainG('math', 'Kleinstes gemeinsames Vielfaches', 'Minimo comune multiplo', () => {
+        const p = brainPick([[4, 6, 12], [6, 8, 24], [4, 10, 20], [6, 9, 18], [8, 12, 24], [9, 12, 36], [10, 15, 30]]);
+        return { text: bT(`Welches ist die kleinste Zahl, die sowohl durch ${p[0]} als auch durch ${p[1]} teilbar ist?`,
+                          `Qual è il numero più piccolo divisibile sia per ${p[0]} sia per ${p[1]}?`),
+          explain: bT(`${p[2]} ist durch ${p[0]} und durch ${p[1]} teilbar, und keine kleinere Zahl schafft beides.`,
+                      `${p[2]} è divisibile per ${p[0]} e per ${p[1]}, e nessun numero più piccolo ci riesce.`),
+          ...brainNumOpts(p[2]) };
+      }),
+      brainG('logic', 'Logisches Schliessen', 'Ragionamento logico', () => {
+        const n = brainShuffle(BRAIN_NAMES).slice(0, 3), big = Math.random() < 0.5;
+        return { text: bT(`${n[0]} ist ${big ? 'grösser' : 'kleiner'} als ${n[1]}. ${n[1]} ist ${big ? 'grösser' : 'kleiner'} als ${n[2]}. Wer ist am ${big ? 'kleinsten' : 'grössten'}?`,
+                          `${n[0]} è ${big ? 'più grande' : 'più piccolo'} di ${n[1]}. ${n[1]} è ${big ? 'più grande' : 'più piccolo'} di ${n[2]}. Chi è il ${big ? 'più piccolo' : 'più grande'}?`),
+          explain: bT(`Die Reihenfolge ist ${big ? `${n[0]} > ${n[1]} > ${n[2]}` : `${n[0]} < ${n[1]} < ${n[2]}`}.`,
+                      `L’ordine è ${big ? `${n[0]} > ${n[1]} > ${n[2]}` : `${n[0]} < ${n[1]} < ${n[2]}`}.`),
+          ...brainTxtOpts([n[2], n[2]], n.map((x) => [x, x]), 3) };
+      }),
+      brainG('logic', 'Syllogismus', 'Sillogismo', () => {
+        const w = brainShuffle(['Bleks', 'Torps', 'Mirks', 'Lunks', 'Zorps', 'Fanks']);
+        const f = brainR(0, 2);
+        const T = [
+          [bT(`Alle ${w[0]} sind ${w[1]}. Alle ${w[1]} sind ${w[2]}. Sind alle ${w[0]} auch ${w[2]}?`,
+              `Tutti i ${w[0]} sono ${w[1]}. Tutti i ${w[1]} sono ${w[2]}. Tutti i ${w[0]} sono anche ${w[2]}?`),
+           ['Ja', 'Sì'],
+           bT(`Ja: ${w[0]} stecken in ${w[1]}, und ${w[1]} stecken in ${w[2]}.`, `Sì: i ${w[0]} stanno nei ${w[1]}, e i ${w[1]} nei ${w[2]}.`)],
+          [bT(`Alle ${w[0]} sind ${w[1]}. Einige ${w[1]} sind ${w[2]}. Sind einige ${w[0]} auch ${w[2]}?`,
+              `Tutti i ${w[0]} sono ${w[1]}. Alcuni ${w[1]} sono ${w[2]}. Alcuni ${w[0]} sono anche ${w[2]}?`),
+           ['Nicht sicher', 'Non si sa'],
+           bT(`Nicht sicher: Die ${w[2]} unter den ${w[1]} könnten alle keine ${w[0]} sein.`,
+              `Non si sa: i ${w[2]} tra i ${w[1]} potrebbero non essere ${w[0]}.`)],
+          [bT(`Kein ${w[0]} ist ${w[1]}. Alle ${w[2]} sind ${w[1]}. Kann ein ${w[0]} ein ${w[2]} sein?`,
+              `Nessun ${w[0]} è ${w[1]}. Tutti i ${w[2]} sono ${w[1]}. Un ${w[0]} può essere un ${w[2]}?`),
+           ['Nein', 'No'],
+           bT(`Nein: Jeder ${w[2]} ist ein ${w[1]}, aber kein ${w[0]} ist ein ${w[1]}.`,
+              `No: ogni ${w[2]} è un ${w[1]}, ma nessun ${w[0]} è un ${w[1]}.`)]
+        ][f];
+        const opts = [['Ja', 'Sì'], ['Nein', 'No'], ['Nicht sicher', 'Non si sa']];
+        return { text: T[0], explain: T[2],
+          options: { de: opts.map((o) => o[0]), it: opts.map((o) => o[1]) },
+          ans: opts.findIndex((o) => o[0] === T[1][0]) };
+      }),
+      brainG('logic', 'Rangfolge', 'Classifica', (L) => {
+        const o = brainShuffle(BRAIN_NAMES).slice(0, 4), k = brainR(2, 3);
+        const st = [0, 1, 2].map((i) => (Math.random() < 0.4 && L > 1)
+          ? bT(`${o[i + 1]} ist langsamer als ${o[i]}.`, `${o[i + 1]} è più lento di ${o[i]}.`)
+          : bT(`${o[i]} ist schneller als ${o[i + 1]}.`, `${o[i]} è più veloce di ${o[i + 1]}.`));
+        const shuffled = brainShuffle(st);
+        return { text: bT(shuffled.map((s) => s.de).join(' ') + ` Wer ist am ${k === 2 ? 'zweit' : 'dritt'}schnellsten?`,
+                          shuffled.map((s) => s.it).join(' ') + ` Chi è il ${k === 2 ? 'secondo' : 'terzo'} più veloce?`),
+          explain: bT(`Reihenfolge: ${o.join(' > ')}.`, `Ordine: ${o.join(' > ')}.`),
+          ...brainTxtOpts([o[k - 1], o[k - 1]], o.map((x) => [x, x]), 4) };
+      }),
+      brainG('logic', 'Wochentage', 'Giorni della settimana', (L) => {
+        const d = brainR(0, 6), n = brainR(10 + 10 * L, 40 + 30 * L), ans = (d + n) % 7;
+        return { text: bT(`Heute ist ${BRAIN_DAYS.de[d]}. Welcher Wochentag ist in ${n} Tagen?`,
+                          `Oggi è ${BRAIN_DAYS.it[d]}. Che giorno sarà tra ${n} giorni?`),
+          explain: bT(`${n} Tage = ${Math.floor(n / 7)} Wochen und ${n % 7} Tage weiter → ${BRAIN_DAYS.de[ans]}.`,
+                      `${n} giorni = ${Math.floor(n / 7)} settimane e ${n % 7} giorni in più → ${BRAIN_DAYS.it[ans]}.`),
+          ...brainTxtOpts([BRAIN_DAYS.de[ans], BRAIN_DAYS.it[ans]],
+            BRAIN_DAYS.de.map((x, i) => [x, BRAIN_DAYS.it[i]])) };
+      }),
+      brainG('word', 'Buchstabenreihe', 'Serie di lettere', (L) => {
+        const st = brainR(1, 2 + L), s0 = brainR(0, 25 - 5 * st);
+        const Lt = (i) => String.fromCharCode(65 + i), c = Lt(s0 + 5 * st);
+        const pool = [...Array(26).keys()].map(Lt).filter((x) => Math.abs(x.charCodeAt(0) - c.charCodeAt(0)) < 5 && x !== c);
+        return { text: bT('Welcher Buchstabe kommt als Nächstes?', 'Quale lettera viene dopo?'),
+          seq: brainSeq([0, 1, 2, 3, 4].map((i) => Lt(s0 + i * st))),
+          explain: bT(`Im Alphabet geht es immer ${st} ${st === 1 ? 'Schritt' : 'Schritte'} weiter: ${Lt(s0 + 4 * st)} → ${c}.`,
+                      `Nell’alfabeto si avanza sempre di ${st} ${st === 1 ? 'passo' : 'passi'}: ${Lt(s0 + 4 * st)} → ${c}.`),
+          ...brainTxtOpts([c, c], pool.map((x) => [x, x])) };
+      }),
+      brainG('word', 'Wortanalogie', 'Analogia di parole', () => {
+        const a = brainPick(BRAIN_ANA);
+        return { text: bT(`${a[0][0]} : ${a[1][0]} = ${a[2][0]} : ?`, `${a[0][1]} : ${a[1][1]} = ${a[2][1]} : ?`),
+          explain: bT(`Wie «${a[0][0]}» zu «${a[1][0]}» gehört, gehört «${a[2][0]}» zu «${a[3][0]}».`,
+                      `Come «${a[0][1]}» sta a «${a[1][1]}», così «${a[2][1]}» sta a «${a[3][1]}».`),
+          ...brainTxtOpts(a[3], BRAIN_ANA.map((x) => x[3])) };
+      }),
+      brainG('word', 'Ausreisser (Wörter)', 'Intruso (parole)', () => {
+        const a = brainPick(BRAIN_WC), b = brainPick(BRAIN_WC.filter((x) => x !== a));
+        const w = brainShuffle(a.words).slice(0, 4), o = brainPick(b.words);
+        const all = brainShuffle([...w, o]);
+        return { text: bT('Welches Wort passt nicht zu den anderen?', 'Quale parola non va con le altre?'),
+          explain: bT(`Die anderen sind ${a.de}, «${o[0]}» gehört zu ${b.de}.`,
+                      `Le altre sono ${a.it}, «${o[1]}» appartiene a ${b.it}.`),
+          options: { de: all.map((x) => x[0]), it: all.map((x) => x[1]) },
+          ans: all.indexOf(o) };
+      }),
+      brainG('word', 'Buchstabencode', 'Codice di lettere', (L) => {
+        const n = 2 + L, w = [...Array(n)].map(() => brainR(0, 5 + 3 * L));
+        const word = w.map((x) => String.fromCharCode(65 + x)).join('');
+        const s = w.reduce((acc, x) => acc + x + 1, 0);
+        return { text: bT(`Es gilt A = 1, B = 2, C = 3 und so weiter. Was ergibt die Summe der Buchstaben von „${word}“?`,
+                          `Vale A = 1, B = 2, C = 3 e così via. Quanto fa la somma delle lettere di «${word}»?`),
+          explain: bT(`${w.map((x) => String.fromCharCode(65 + x) + ' = ' + (x + 1)).join(', ')} → Summe ${s}.`,
+                      `${w.map((x) => String.fromCharCode(65 + x) + ' = ' + (x + 1)).join(', ')} → somma ${s}.`),
+          ...brainNumOpts(s) };
+      }),
+      brainG('fig', 'Figurenreihe', 'Serie di figure', () => {
+        const st = brainPick([45, 90, 135]), s0 = brainR(0, 7) * 45, a = (s0 + 4 * st) % 360;
+        const o = new Set([a]);
+        for (const p of brainShuffle([0, 45, 90, 135, 180, 225, 270, 315])) if (o.size < 5) o.add(p);
+        const arr = brainShuffle([...o]);
+        return { text: bT('Der Pfeil dreht sich nach einer festen Regel. Wie sieht der nächste aus?',
+                          'La freccia ruota secondo una regola fissa. Come sarà la prossima?'),
+          html: `<div class="brain-svgrow">${[0, 1, 2, 3].map((i) => brainArrow((s0 + i * st) % 360)).join('')}<b class="brain-qmark">?</b></div>`,
+          explain: bT(`Der Pfeil dreht sich jedes Mal um ${st}° im Uhrzeigersinn.`,
+                      `La freccia ruota ogni volta di ${st}° in senso orario.`),
+          options: arr.map(brainArrow), ans: arr.indexOf(a) };
+      }),
+      brainG('fig', 'Figurenmatrix', 'Matrice di figure', () => {
+        const base = brainR(3, 5), fl = Math.random() < 0.5;
+        const cell = (r, c) => (fl ? [base + r, c + 1] : [base + c, r + 1]);
+        const key = (p) => p.join('-'), ca = cell(2, 2);
+        const rows = [0, 1, 2].map((r) => '<tr>' + [0, 1, 2].map((c) =>
+          '<td>' + (r === 2 && c === 2 ? '<b class="brain-qmark">?</b>' : brainPolyD(...cell(r, c))) + '</td>').join('') + '</tr>').join('');
+        const pool = [];
+        for (let n = base; n <= base + 3; n++) for (let d = 1; d <= 4; d++) if (key([n, d]) !== key(ca)) pool.push([n, d]);
+        const o = brainShuffle([ca, ...brainShuffle(pool).slice(0, 4)]);
+        return { text: bT('In jeder Zeile und Spalte gilt eine feste Regel (Ecken und Punkte). Welche Figur fehlt unten rechts?',
+                          'In ogni riga e colonna vale una regola fissa (angoli e punti). Quale figura manca in basso a destra?'),
+          html: `<table class="brain-matrix">${rows}</table>`,
+          explain: bT(fl ? `Ecken wachsen nach unten (${base}, ${base + 1}, ${base + 2}), Punkte nach rechts (1, 2, 3): unten rechts ${ca[0]} Ecken, ${ca[1]} Punkte.`
+                         : `Ecken wachsen nach rechts (${base}, ${base + 1}, ${base + 2}), Punkte nach unten (1, 2, 3): unten rechts ${ca[0]} Ecken, ${ca[1]} Punkte.`,
+                      fl ? `Gli angoli crescono verso il basso (${base}, ${base + 1}, ${base + 2}), i punti verso destra (1, 2, 3): in basso a destra ${ca[0]} angoli, ${ca[1]} punti.`
+                         : `Gli angoli crescono verso destra (${base}, ${base + 1}, ${base + 2}), i punti verso il basso (1, 2, 3): in basso a destra ${ca[0]} angoli, ${ca[1]} punti.`),
+          options: o.map((p) => brainPolyD(...p)), ans: o.findIndex((p) => key(p) === key(ca)) };
+      }),
+      brainG('fig', 'Figuren-Ausreisser', 'Intruso tra le figure', (L) => {
+        const n = brainR(3, Math.min(7, 5 + L));
+        const m = L === 1 ? n + 2 : (n > 3 && Math.random() < 0.5 ? n - 1 : n + 1);
+        const rots = brainShuffle([0, 0.5, 1, 1.5, 2, 2.5]);
+        const sh = [0, 1, 2, 3].map((i) => brainPoly(n, rots[i]));
+        const pos = brainR(0, 4);
+        sh.splice(pos, 0, brainPoly(m, brainR(0, 5) * 0.5));
+        return { text: bT('Welche Figur passt nicht zu den anderen?', 'Quale figura non va con le altre?'),
+          explain: bT(`Alle anderen haben ${n} Ecken, diese hat ${m}.`, `Tutte le altre hanno ${n} angoli, questa ne ha ${m}.`),
+          options: sh, ans: pos };
+      }),
+      brainG('fig', 'Wachsende Figuren', 'Figure che crescono', () => {
+        const n0 = brainR(3, 4);
+        const o = brainShuffle([3, 4, 5, 6, 7, 8, 9, 10].filter((x) => x !== n0 + 4)).slice(0, 4);
+        const arr = brainShuffle([n0 + 4, ...o]);
+        return { text: bT('Die Figuren folgen einer Regel. Welche kommt als Nächstes?',
+                          'Le figure seguono una regola. Quale viene dopo?'),
+          html: `<div class="brain-svgrow">${[0, 1, 2, 3].map((i) => brainPoly(n0 + i)).join('')}<b class="brain-qmark">?</b></div>`,
+          explain: bT(`Jede Figur hat eine Ecke mehr: ${n0}, ${n0 + 1}, ${n0 + 2}, ${n0 + 3}, dann ${n0 + 4}.`,
+                      `Ogni figura ha un angolo in più: ${n0}, ${n0 + 1}, ${n0 + 2}, ${n0 + 3}, poi ${n0 + 4}.`),
+          options: arr.map((n) => brainPoly(n)), ans: arr.indexOf(n0 + 4) };
+      }),
+      brainG('fig', 'Spiegelung', 'Specchio', () => {
+        const r = brainPick([0, 90, 180, 270]);
+        const M = (a) => `translate(64 0) scale(-1 1) rotate(${a} 32 32)`;
+        const Rt = (a) => `rotate(${a % 360} 32 32)`;
+        const opt = brainShuffle([[M(r), 1], [Rt(r + 90)], [Rt(r + 180)], [Rt(r + 270)], [M(r + 180)]]);
+        return { text: bT('Welche Figur zeigt das Original an der senkrechten Achse gespiegelt?',
+                          'Quale figura mostra l’originale riflesso nell’asse verticale?'),
+          html: `<div class="brain-svgrow">${brainFlag(Rt(r))}</div>`,
+          explain: bT('Beim Spiegeln tauschen links und rechts, oben und unten bleiben gleich.',
+                      'Nello specchio sinistra e destra si scambiano, sopra e sotto restano uguali.'),
+          options: opt.map((o) => brainFlag(o[0])), ans: opt.findIndex((o) => o[1]) };
+      })
+    ];
+
+    let brainState = { phase: 'start', total: 15, order: [], idx: 0, lvl: 1, q: null, sel: null,
+      correct: 0, stars: 0, results: [], praise: null, startedAt: 0, elapsed: 0 };
+    function brainText() {
+      return currentLang === 'de' ? {
+        intro: '10 oder 15 Denkaufgaben: Zahlenreihen, Logik, Figuren und Wörter. Es wird nach richtigen Antworten schwerer und nach Fehlern leichter. Keine Uhr, kein Stress – nimm dir Zeit!',
+        tasks: 'Aufgaben:', start: '▶ Los geht’s!', taskOf: (i, n) => `Aufgabe ${i} von ${n}`,
+        level: (l) => `Stufe ${l}/3`, stars: 'Sterne', next: 'Weiter →', toResult: 'Zum Ergebnis →',
+        why: '💡 Warum?', correctAnswer: 'Richtig wäre:', yourAnswer: 'Deine Antwort:',
+        resultTitle: 'Geschafft! 🎉', ofCorrect: (n, t) => `${n} von ${t} Aufgaben richtig`,
+        best: 'Rekord', newRecord: '🏆 Neuer Rekord!', again: '🔄 Neuer Test mit neuen Aufgaben',
+        byCat: 'Deine Stärken', review: 'Das kannst du dir noch einmal anschauen:',
+        noErrors: 'Keine Fehler – perfekt gedacht! 🌟',
+        time: (s) => `Zeit: ${Math.floor(s / 60)} min ${Math.round(s % 60)} s (nur zur Info, sie zählt nicht)`,
+        msg: ['Stark gedacht! 🌟', 'Gut geknobelt! Weiter so!', 'Guter Anfang – Übung macht den Denksport-Meister!'],
+        restart: 'Neu starten', answer: 'Antwort'
+      } : {
+        intro: '10 o 15 sfide di logica: serie di numeri, logica, figure e parole. Dopo le risposte giuste diventa più difficile, dopo gli errori più facile. Niente orologio, niente stress: prenditi il tuo tempo!',
+        tasks: 'Sfide:', start: '▶ Si comincia!', taskOf: (i, n) => `Sfida ${i} di ${n}`,
+        level: (l) => `Livello ${l}/3`, stars: 'Stelle', next: 'Avanti →', toResult: 'Al risultato →',
+        why: '💡 Perché?', correctAnswer: 'La risposta giusta:', yourAnswer: 'La tua risposta:',
+        resultTitle: 'Fatto! 🎉', ofCorrect: (n, t) => `${n} sfide giuste su ${t}`,
+        best: 'Record', newRecord: '🏆 Nuovo record!', again: '🔄 Nuovo test con nuove sfide',
+        byCat: 'I tuoi punti forti', review: 'Queste puoi guardarle ancora una volta:',
+        noErrors: 'Nessun errore: ragionamento perfetto! 🌟',
+        time: (s) => `Tempo: ${Math.floor(s / 60)} min ${Math.round(s % 60)} s (solo per curiosità, non conta)`,
+        msg: ['Che ragionamento! 🌟', 'Benissimo, continua così!', 'Buon inizio: con la pratica si diventa campioni di logica!'],
+        restart: 'Ricomincia', answer: 'Risposta'
+      };
+    }
+    function brainOptions(q) {
+      return Array.isArray(q.options) ? q.options : q.options[currentLang];
+    }
+    function enterBrain() { renderBrain(); }
+    function startBrainTest() {
+      const cats = Object.keys(BRAIN_CATS);
+      const first = cats.map((c) => brainPick(BRAIN_GENS.map((g, i) => i).filter((i) => BRAIN_GENS[i].cat === c)));
+      const rest = brainShuffle(BRAIN_GENS.map((g, i) => i).filter((i) => !first.includes(i)))
+        .slice(0, brainState.total - first.length);
+      brainState = { phase: 'question', total: brainState.total, order: brainShuffle([...first, ...rest]),
+        idx: 0, lvl: 1, q: null, sel: null, correct: 0, stars: 0, results: [], praise: null,
+        startedAt: Date.now(), elapsed: 0 };
+      if (typeof mpResetMatch === 'function') mpResetMatch('brain');
+      brainNextQuestion(true);
+    }
+    function brainNextQuestion(first) {
+      if (!first && typeof mpNextQuestion === 'function') mpNextQuestion('brain');
+      const gen = BRAIN_GENS[brainState.order[brainState.idx]];
+      brainState.q = { ...gen.make(brainState.lvl), cat: gen.cat, type: gen.type, lvl: brainState.lvl };
+      brainState.sel = null;
+      brainState.phase = 'question';
+      renderBrain();
+    }
+    function brainAnswer(i) {
+      if (brainState.phase !== 'question') return;
+      const q = brainState.q;
+      const ok = i === q.ans;
+      brainState.sel = i;
+      brainState.phase = 'feedback';
+      brainState.results.push({ q, sel: i, ok });
+      if (ok) {
+        brainState.correct++;
+        brainState.stars += q.lvl;
+        brainState.praise = pickPraise('learnCorrect'); brainState.praiseCat = 'learnCorrect';
+        playTone(880, 0.16, 'triangle', 0.12, 1320);
+        speakText(brainState.praise.text, null, { clip: brainState.praise.clip });
+      } else {
+        brainState.praise = pickPraise('ttTryAgain'); brainState.praiseCat = 'ttTryAgain';
+        playTone(220, 0.35, 'sawtooth', 0.1, 140, true);
+        speakText(brainState.praise.text, null, { clip: brainState.praise.clip });
+      }
+      if (typeof mpCompleteQuestion === 'function') mpCompleteQuestion('brain', ok, q.lvl);
+      brainState.lvl = ok ? Math.min(3, brainState.lvl + 1) : Math.max(1, brainState.lvl - 1);
+      renderBrain();
+    }
+    function brainContinue() {
+      if (brainState.phase !== 'feedback') return;
+      brainState.idx++;
+      if (brainState.idx >= brainState.total) {
+        brainState.phase = 'result';
+        brainState.elapsed = (Date.now() - brainState.startedAt) / 1000;
+        const two = typeof mpState !== 'undefined' && mpState.brain && mpState.brain.players === 2;
+        brainState.newRecord = !two && typeof saveRecord === 'function' && saveRecord('brainBest', brainState.stars);
+        if (typeof updateRecordsBar === 'function') updateRecordsBar();
+        playSuccessFanfare();
+        renderBrain();
+      } else {
+        brainNextQuestion(false);
+      }
+    }
+    function brainSetTotal(n) {
+      brainState.total = n;
+      renderBrain();
+    }
+    function brainOptionContent(el, value) {
+      if (typeof value === 'string' && value.trim().startsWith('<svg')) el.innerHTML = value;
+      else el.textContent = value;
+    }
+    function renderBrain() {
+      const stage = document.getElementById('brain-stage');
+      if (!stage) return;
+      const t = brainText();
+      const st = brainState;
+      stage.textContent = '';
+      const card = document.createElement('div');
+      card.className = 'brain-card';
+      stage.appendChild(card);
+      const el = (tag, cls, text) => {
+        const e = document.createElement(tag);
+        if (cls) e.className = cls;
+        if (text !== undefined) e.textContent = text;
+        return e;
+      };
+      if (st.phase === 'start') {
+        card.appendChild(el('div', 'brain-big', '🧠'));
+        card.appendChild(el('p', 'brain-intro', t.intro));
+        const row = el('div', 'brain-row');
+        row.appendChild(el('span', 'brain-row-label', t.tasks));
+        [10, 15].forEach((n) => {
+          const b = el('button', 'brain-chip' + (st.total === n ? ' is-active' : ''), String(n));
+          b.type = 'button';
+          b.setAttribute('aria-pressed', st.total === n ? 'true' : 'false');
+          b.addEventListener('click', () => brainSetTotal(n));
+          row.appendChild(b);
+        });
+        card.appendChild(row);
+        const start = el('button', 'brain-main-btn', t.start);
+        start.type = 'button';
+        start.addEventListener('click', startBrainTest);
+        card.appendChild(start);
+        return;
+      }
+      if (st.phase === 'result') {
+        card.appendChild(el('div', 'brain-result-title font-display', t.resultTitle));
+        const two = typeof mpState !== 'undefined' && mpState.brain && mpState.brain.players === 2;
+        if (two) {
+          const s = mpState.brain.scores;
+          const win = el('div', 'brain-winner');
+          win.textContent = s[0] === s[1] ? mpText().tie : mpText().wins(mpName(s[0] > s[1] ? 0 : 1));
+          card.appendChild(win);
+        }
+        card.appendChild(el('div', 'brain-stars-big', '⭐ ' + st.stars));
+        card.appendChild(el('p', 'brain-result-sub', t.ofCorrect(st.correct, st.total)));
+        const ratio = st.correct / st.total;
+        card.appendChild(el('p', 'brain-msg', t.msg[ratio >= 0.8 ? 0 : ratio >= 0.5 ? 1 : 2]));
+        if (st.newRecord) card.appendChild(el('p', 'brain-record', t.newRecord));
+        else if (!two && typeof loadRecords === 'function' && loadRecords().brainBest) {
+          card.appendChild(el('p', 'brain-record', `🏆 ${t.best}: ⭐ ${loadRecords().brainBest}`));
+        }
+        card.appendChild(el('p', 'brain-time', t.time(st.elapsed)));
+        card.appendChild(el('h3', 'brain-h3', t.byCat));
+        const table = el('table', 'brain-table');
+        Object.keys(BRAIN_CATS).forEach((c) => {
+          const ix = st.results.filter((r) => r.q.cat === c);
+          if (!ix.length) return;
+          const tr = document.createElement('tr');
+          tr.appendChild(el('td', '', BRAIN_CATS[c][currentLang]));
+          tr.appendChild(el('td', '', ix.filter((r) => r.ok).length + ' / ' + ix.length));
+          table.appendChild(tr);
+        });
+        card.appendChild(table);
+        const wrong = st.results.filter((r) => !r.ok);
+        if (!wrong.length) {
+          card.appendChild(el('p', 'brain-msg', t.noErrors));
+        } else {
+          card.appendChild(el('h3', 'brain-h3', t.review));
+          wrong.forEach((r) => {
+            const box = el('div', 'brain-review');
+            box.appendChild(el('div', 'brain-type', r.q.type[currentLang]));
+            box.appendChild(el('div', 'brain-review-q', r.q.text[currentLang]));
+            if (r.q.seq) box.appendChild(el('div', 'brain-seq brain-seq-small', r.q.seq));
+            if (r.q.html) { const h = el('div', 'brain-html'); h.innerHTML = r.q.html; box.appendChild(h); }
+            const opts = brainOptions(r.q);
+            const your = el('div', 'brain-review-your');
+            your.appendChild(el('span', '', t.yourAnswer + ' '));
+            const yv = el('span', 'brain-review-val'); brainOptionContent(yv, opts[r.sel]); your.appendChild(yv);
+            box.appendChild(your);
+            const corr = el('div', 'brain-review-correct');
+            corr.appendChild(el('span', '', t.correctAnswer + ' '));
+            const cv = el('span', 'brain-review-val'); brainOptionContent(cv, opts[r.q.ans]); corr.appendChild(cv);
+            box.appendChild(corr);
+            box.appendChild(el('div', 'brain-explain', t.why + ' ' + r.q.explain[currentLang]));
+            card.appendChild(box);
+          });
+        }
+        const again = el('button', 'brain-main-btn', t.again);
+        again.type = 'button';
+        again.addEventListener('click', startBrainTest);
+        card.appendChild(again);
+        return;
+      }
+      // Frage / Feedback
+      const q = st.q;
+      const head = el('div', 'brain-head');
+      head.appendChild(el('span', '', t.taskOf(st.idx + 1, st.total) + ' · ' + t.level(q.lvl)));
+      head.appendChild(el('span', 'brain-stars', '⭐ ' + st.stars));
+      card.appendChild(head);
+      const bar = el('div', 'brain-bar');
+      bar.setAttribute('role', 'progressbar');
+      bar.setAttribute('aria-valuemin', '0');
+      bar.setAttribute('aria-valuemax', String(st.total));
+      bar.setAttribute('aria-valuenow', String(st.idx + (st.phase === 'feedback' ? 1 : 0)));
+      const fill = el('i', '');
+      fill.style.width = ((st.idx + (st.phase === 'feedback' ? 1 : 0)) / st.total * 100) + '%';
+      bar.appendChild(fill);
+      card.appendChild(bar);
+      card.appendChild(el('div', 'brain-type', q.type[currentLang]));
+      card.appendChild(el('div', 'brain-q', q.text[currentLang]));
+      if (q.seq) card.appendChild(el('div', 'brain-seq', q.seq));
+      if (q.html) { const h = el('div', 'brain-html'); h.innerHTML = q.html; card.appendChild(h); }
+      const opts = brainOptions(q);
+      const grid = el('div', 'brain-opts');
+      opts.forEach((o, i) => {
+        const b = el('button', 'brain-opt');
+        b.type = 'button';
+        brainOptionContent(b, o);
+        if (typeof o === 'string' && o.trim().startsWith('<svg')) {
+          b.setAttribute('aria-label', t.answer + ' ' + 'ABCDE'[i]);
+        }
+        if (st.phase === 'feedback') {
+          b.disabled = true;
+          if (i === q.ans) b.classList.add('is-correct');
+          if (i === st.sel && st.sel !== q.ans) b.classList.add('is-wrong', 'is-shaking');
+        } else {
+          b.addEventListener('click', () => brainAnswer(i));
+        }
+        grid.appendChild(b);
+      });
+      card.appendChild(grid);
+      if (st.phase === 'feedback') {
+        const ok = st.sel === q.ans;
+        const fb = el('div', 'brain-feedback ' + (ok ? 'is-good' : 'is-bad'));
+        fb.setAttribute('aria-live', 'polite');
+        const praiseVariant = st.praise && PRAISE_VARIANTS[st.praiseCat]
+          ? PRAISE_VARIANTS[st.praiseCat].find((v) => v.clip === st.praise.clip) : null;
+        fb.appendChild(el('div', 'brain-praise', praiseVariant ? praiseVariant[currentLang] : (st.praise ? st.praise.text : '')));
+        fb.appendChild(el('div', 'brain-explain', t.why + ' ' + q.explain[currentLang]));
+        card.appendChild(fb);
+        const next = el('button', 'brain-main-btn', st.idx + 1 >= st.total ? t.toResult : t.next);
+        next.type = 'button';
+        next.addEventListener('click', brainContinue);
+        card.appendChild(next);
+      } else {
+        const restart = el('button', 'brain-restart-btn', '🔄 ' + t.restart);
+        restart.type = 'button';
+        restart.addEventListener('click', () => { brainState.phase = 'start'; renderBrain(); });
+        card.appendChild(restart);
+      }
+    }
 
     /* =========================================================================
        APP 8: UHRZEIT-TRAINER (Ablesen & Zeiger stellen in 5er-Schritten)
@@ -9211,6 +9994,7 @@
       if (r.colorQuizBest) parts.push('🎨 ⭐ ' + r.colorQuizBest);
       if (r.shapeQuizBest) parts.push('🔷 ⭐ ' + r.shapeQuizBest);
       if (r.numberQuizBest) parts.push('🧮 ⭐ ' + r.numberQuizBest);
+      if (r.brainBest) parts.push('🧠 ⭐ ' + r.brainBest);
       if (parts.length === 1) parts.push(de ? 'Spiele los und sammle Sterne!' : 'Gioca e raccogli stelle!');
       el.textContent = parts.join('  ·  ');
       const il = document.getElementById('install-label');

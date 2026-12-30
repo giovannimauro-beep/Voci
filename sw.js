@@ -1,8 +1,8 @@
 /* Offline-Cache fuer die Kinder Spielesammlung */
-const CACHE = 'spielesammlung-v25';
-const AUDIO_VERSION = '20261227-learn-1';
+const CACHE = 'spielesammlung-v26';
+const AUDIO_VERSION = '20261230-brain-1';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon.svg',
-  './voci-audio.js?v=' + AUDIO_VERSION, './voci-audio-de.js?v=' + AUDIO_VERSION, './animal-sounds.js?v=' + AUDIO_VERSION];
+  './voci-audio.js?v=' + AUDIO_VERSION, './voci-audio-de.js?v=' + AUDIO_VERSION, './animal-sounds.js?v=' + AUDIO_VERSION, './IQ-Test.html'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
 });
